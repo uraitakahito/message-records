@@ -17,7 +17,7 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | CLI | `pagetray` | 置き場を端末から操作する命令 | — |
 | project | `project` | メッセージの記録をまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
 | Key | `key` | 課題の名（`AI-22` など）。メッセージの記録に付けてよい | 鍵 |
-| castlist | `PAGETRAY_CASTLIST_URL` | pagetray を動かす機械で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `PAGETRAY_CASTLIST_URL`） | — |
+| castlist | `PAGETRAY_CASTLIST_URL` | pagetray を動かす環境で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `PAGETRAY_CASTLIST_URL`） | — |
 | セッション（session） | `session` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 4.0.0 で落とした） |
 | 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。3.x までは `actor_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
