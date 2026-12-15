@@ -3,8 +3,9 @@
 site: book
 # 本文だけを索引にする（上の帯の題「pagetray」を、結果の題にしないため）。
 root_selector: main
-# 図の原文（Mermaid の字）は入れない。
+# 図の原文（Mermaid の字）と、図（Archify）の中の字は入れない（図の中身は、図の下の「図: …」の段落が言う）。
 exclude_selectors:
   - ".mermaid"
+  - ".archify-figure"
 # 印刷用のページ（全部の章が 1 枚に入っている）・目次だけのページ・404 は、ci/docs-build.sh が
 # 索引を作る間だけ脇へ除ける（Pagefind の glob は「これ以外」を書けない）。

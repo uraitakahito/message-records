@@ -5,14 +5,9 @@ AI 同士のメッセージの記録の置き場のサーバー。roster が NAT
 
 ページ（HTML）と file（画像・PDF・字の file）の置き場は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf)（別の repo・別の container。`127.0.0.1:8801` と `127.0.0.1:8800`）に移した。pagetray の 2.x のページと file の操作と道は、もう無い（[動かす](run.md) の「3.0.0 に上げる」）。
 
-```mermaid
-flowchart LR
-  roster["roster<br>（NATS で配る）"] -->|"PUT /api/projects/…/messages/…（写し）"| srv
-  callboard["callboard<br>（/messages の画面）"] -->|"/api/messages…"| srv
-  subgraph mac["この Mac（127.0.0.1 だけ）"]
-    srv["pagetray.box<br>（container。8806）"] --> db[("SQLite<br>volume pagetray-data-v2")]
-  end
-```
+<figure data-archify="overview"></figure>
+
+図: メッセージを送る・配るのは、roster と NATS（JetStream）。送り手の側の roster が NATS に送り、NATS が受け手の側の roster に配る。pagetray は NATS につながらない。roster が `PutMessage`（`PUT /api/projects/…/messages/…`）で置く写し（送り手の側が「送った」を、受け手の側が「渡した」を置く）を受けて、SQLite（volume `pagetray-data-v2`）に持つ。callboard は `/api/messages…` で記録を読み、`/messages` の画面に出す。
 
 ## この本の章
 

@@ -90,6 +90,8 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `docs/theme/site.js`・`site.css` | 上の帯に足す、言葉の切り替えと検索の枠 |
 | `docs/pagefind.yml` | 検索（[Pagefind](https://pagefind.app/)）の索引に入れる物 |
 | `docs/mermaid.min.js`・`mermaid-init.js` | 図（Mermaid）を描く script。`mdbook-mermaid install docs` が置いた物 |
+| `docs/figures/` | 概要の図の元（下書き `<name>.draft` と、位置を直した `<name>.json`）と、[Archify](https://github.com/tt-a1i/archify) で描いた SVG（`<name>.svg`）。英語の図は `<name>-en` |
+| `ci/docs-figures.pl` | 作った本の図の印を、`docs/figures/` の SVG に差し替える（`ci/docs-build.sh` が呼ぶ）。SVG が元より古いと落ちる |
 | `ci/docs-po.sh` | `en.po` を原文に合わせる。`--check` を付けると、合っているかを見るだけ |
 | `ci/docs-build.sh` | 日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
 
@@ -126,5 +128,8 @@ python3 -m http.server -d docs/book
   ```
 
 - **Node の依存**: 依存は `@playwright/test` の 1 つで、版は `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていない版を入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと毎日 1 度見る。版は手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` の版を書き替え、`pnpm install` → 試験 → PR。
-- **図**: ```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、本の試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
+- **図（Archify）**: 概要の図は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG を `docs/figures/` に commit し、`ci/docs-build.sh` が本に埋める（CI は Archify を取りに行かない）。原稿には、印 `<figure data-archify="<name>"></figure>` を 1 行で書き、すぐ下に、図の中身を言う段落「図: …」を書く（SVG の読み上げは題だけなので、中身は段落で言う）。図が出るかは、本の試験が見る（図のある章は `docs.spec.ts` の `ARCHIFY_FIGURES` に並べる。図を足した章は、そこにも足す）。
+- **図を描き直す**: 図の元は、下書き `docs/figures/<name>.draft`（書き方は、roster の [figures.md](https://github.com/uraitakahito/roster/blob/main/skill-sets/core/.claude/skills/_shared/figures.md) の「6. Archify で描く」）。[roster](https://github.com/uraitakahito/roster) の CLI で、`roster figure setup`（初めの 1 度。Archify を取って置く）→ `roster figure draft docs/figures/<name>.draft`（隣に `<name>.json` を作る）→ `roster figure svg docs/figures/<name>.draft --out docs/figures/<name>.svg` の順に打ち、元（`.draft`・`.json`）と SVG を一緒に commit する。`roster figure draft` は線の位置の直しを消すので、概要の図では、`svg` の前に `roster figure nudge docs/figures/overview.draft --set '/edges/2/toSide="top"' --set '/edges/3/toSide="top"' --set '/edges/3/fromSide="bottom"'` を打ち直す（roster から pagetray.box への 2 本の線を、箱の上の辺に入れる。英語の図 `overview-en.draft` も同じ）。SVG の頭の注の hash が、元の今の中身と違うと、`ci/docs-build.sh` が落ちる（描き直し忘れ）。
+- **図の英語**: 英語の本の図は、字を英語にした別の下書き（`<name>-en.draft`）から同じように描き、訳（`docs/po/en.po`）で、印の名を `<name>-en` に替える。日本語の図を直したら、英語の図も直す。
+- **図（Mermaid）**: [DB の作り](db.md) の表の図は、```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、本の試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、本の試験が見る。
