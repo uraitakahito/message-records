@@ -20,7 +20,7 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// 置き場の URL の既定（README の「動かす」の port。3.0.0 から 8806）。
+/// 置き場の URL の既定（docs の「動かす」の章の port。3.0.0 から 8806）。
 const DEFAULT_URL: &str = "http://127.0.0.1:8806";
 
 // help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
