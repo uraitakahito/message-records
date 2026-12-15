@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # この本（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
-# 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・pagefind_extended か pagefind。
+# 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・perl・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
 # 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
 set -euo pipefail
@@ -20,6 +20,9 @@ rm -rf book
 mdbook build
 # 訳は /<言葉>/ に出る。po/<言葉>.po に訳の無い所は、原文のまま出る。
 MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/pagetray/en/ mdbook build -d book/en
+# 図の印（<figure data-archify="<名>"></figure>）を、Archify で描いた SVG（docs/figures/<名>.svg）に差し替える。
+# SVG が無い・元（下書きと JSON）より古いと、ここで落ちる。
+perl ../ci/docs-figures.pl
 
 if [ "$index" = 1 ]; then
   # 日本語を語に切れるのは extended の方（Homebrew と npm の pagefind は extended）。

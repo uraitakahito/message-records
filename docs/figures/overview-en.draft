@@ -1,0 +1,16 @@
+題: pagetray and the tools around it
+帯 mq: Message delivery (outside pagetray)
+帯 store: Record copies
+帯 view: Viewing records
+箱 mq.from: roster | sender side | 今 | @0
+箱 mq.nats: NATS | JetStream | 今 | @1
+箱 mq.to: roster | recipient side | 今 | @2
+箱 store.srv: pagetray.box | 127.0.0.1:8806 | 新 | @1
+箱 store.db: SQLite | pagetray-data-v2 | 今 | @2
+箱 view.cb: callboard | /messages screen | 今 | @1
+線 mq.from -> mq.nats: send
+線 mq.nats -> mq.to: deliver
+線 mq.from -> store.srv: copy (sent)
+線 mq.to -> store.srv: copy (delivered)
+線 store.srv -> store.db
+線 view.cb -> store.srv: /api/messages…

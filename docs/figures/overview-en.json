@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "pagetray and the tools around it",
+    "output": "x.html"
+  },
+  "lanes": [
+    {
+      "id": "mq",
+      "label": "Message delivery (outside pagetray)"
+    },
+    {
+      "id": "store",
+      "label": "Record copies"
+    },
+    {
+      "id": "view",
+      "label": "Viewing records"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mq_from",
+      "lane": "mq",
+      "col": 0,
+      "type": "external",
+      "label": "roster",
+      "sublabel": "sender side"
+    },
+    {
+      "id": "mq_nats",
+      "lane": "mq",
+      "col": 1,
+      "type": "external",
+      "label": "NATS",
+      "sublabel": "JetStream"
+    },
+    {
+      "id": "mq_to",
+      "lane": "mq",
+      "col": 2,
+      "type": "external",
+      "label": "roster",
+      "sublabel": "recipient side"
+    },
+    {
+      "id": "store_srv",
+      "lane": "store",
+      "col": 1,
+      "type": "backend",
+      "label": "pagetray.box",
+      "sublabel": "127.0.0.1:8806"
+    },
+    {
+      "id": "store_db",
+      "lane": "store",
+      "col": 2,
+      "type": "external",
+      "label": "SQLite",
+      "sublabel": "pagetray-data-v2"
+    },
+    {
+      "id": "view_cb",
+      "lane": "view",
+      "col": 1,
+      "type": "external",
+      "label": "callboard",
+      "sublabel": "/messages screen"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "mq_from",
+      "to": "mq_nats",
+      "label": "send"
+    },
+    {
+      "id": "e2",
+      "from": "mq_nats",
+      "to": "mq_to",
+      "label": "deliver"
+    },
+    {
+      "id": "e3",
+      "from": "mq_from",
+      "to": "store_srv",
+      "label": "copy (sent)",
+      "toSide": "top"
+    },
+    {
+      "id": "e4",
+      "from": "mq_to",
+      "to": "store_srv",
+      "label": "copy (delivered)",
+      "toSide": "top",
+      "fromSide": "bottom"
+    },
+    {
+      "id": "e5",
+      "from": "store_srv",
+      "to": "store_db"
+    },
+    {
+      "id": "e6",
+      "from": "view_cb",
+      "to": "store_srv",
+      "label": "/api/messages…"
+    }
+  ]
+}

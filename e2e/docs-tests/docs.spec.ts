@@ -5,7 +5,9 @@ import { expect, test, type Page } from '@playwright/test';
 /** 目次（docs/src/SUMMARY.md）の章。章を足したら、ここにも足す（下の試験が、目次と合っているかを見る）。 */
 const CHAPTERS = ['index', 'run', 'cli', 'api', 'glossary', 'development', 'release', 'db'];
 /** 図（Mermaid）のある章。図を足したら、ここにも足す。 */
-const FIGURES = ['index', 'db'];
+const FIGURES = ['db'];
+/** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
+const ARCHIFY_FIGURES = ['index'];
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -62,6 +64,27 @@ for (const { lang, root } of LANGS) {
         // 描けると、塊の中が svg に替わる。構文の誤りは、誤りの絵（class に error）になる。
         await expect(figure.locator('svg')).toBeVisible();
         await expect(figure.locator('svg[aria-roledescription="error"]')).toHaveCount(0);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const chapter of ARCHIFY_FIGURES) {
+    test(`${lang}: ${chapter} の図（Archify）が出る`, async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto(`${root}${chapter}.html`);
+      // 差し替えられなかった印（<figure data-archify>）が残っていない。
+      await expect(page.locator('figure[data-archify]')).toHaveCount(0);
+      const figures = page.locator('figure.archify-figure svg[data-fig="archify"]');
+      await expect(figures).not.toHaveCount(0);
+      for (const figure of await figures.all()) {
+        await expect(figure).toBeVisible();
+        // 図の言葉は、本の言葉と同じ。
+        await expect(figure).toHaveAttribute('lang', lang);
+        // 色の変数が本の色に結ばれている（結ばれていないと、字の色が決まらず黒になる。暗い theme で読めない）。
+        const text = figure.locator('text').first();
+        await expect(text).toBeVisible();
+        expect(await figure.evaluate((svg) => getComputedStyle(svg).getPropertyValue('--line').trim())).not.toBe('');
       }
       expect(errors).toEqual([]);
     });

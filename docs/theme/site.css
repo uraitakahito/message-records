@@ -6,3 +6,19 @@
   --pagefind-ui-scale: 0.9; --pagefind-ui-primary: var(--links); --pagefind-ui-text: var(--fg);
   --pagefind-ui-background: var(--bg); --pagefind-ui-border: var(--table-border-color); --pagefind-ui-tag: var(--quote-bg);
 }
+
+/* Archify の図（docs/figures/*.svg を ci/docs-figures.pl が埋めた物）の色。
+   roster figure svg が整えた SVG は、色の変数（--fg・--mute・--line・--bg・--card・--a・--ok・--mid・--ng）を読む。
+   --bg と --fg は mdBook の物がそのまま当たる。残りを、ここで本の色に結ぶ（theme の明るい・暗いに付いていく）。 */
+svg[data-fig="archify"] {
+  --mute: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 30%, var(--bg));
+  --card: var(--quote-bg);
+  --a: var(--links);
+  --ok: #1a7f37; --mid: #bf8700; --ng: #cf222e;
+  display: block; height: auto; margin-inline: auto;
+}
+html:is(.coal, .navy, .ayu) svg[data-fig="archify"] { --ok: #3fb950; --mid: #d29922; --ng: #f85149; }
+svg[data-fig="archify"] text { fill: var(--fg); }
+/* 図は本文の欄に合わせて縮むが、字が 9px を割る幅までは縮めない（最小の幅は ci/docs-figures.pl が図ごとに書く）。欄より広い分は横に送る。 */
+.archify-figure { margin: 1.6rem 0; overflow-x: auto; }
