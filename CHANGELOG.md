@@ -2,6 +2,12 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.7
+
+API の版: 無い。API の形は変わらない。
+
+- docs の「API の参照」のページの頭で、呼ぶ側の roster と callboard を、それぞれの GitHub の repo への link にした（日本語と英語）。
+
 ## 4.0.6
 
 API の版: 無い。API の形は変わらない。
