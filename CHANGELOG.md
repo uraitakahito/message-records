@@ -2,6 +2,17 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.2
+
+API の版: 無い。API の形は変わらない。
+
+- **CLI の `pagetray backup -o <file>` は、DB の写しを作る時から mode 600 にする**（t-9z75）: 前は umask のままの mode（644 になりうる）で作っていた。前からある同じ名の file に書き直す時も 600 にする。docs（動かす・CLI）の写しの取り方は、置き場を `~/pagetray-backups/`（無ければ 700 で作る）にそろえた。
+- castlist を呼ぶ crate（`crates/castlist-client`）を、castlist 5.1.1 の定義（`model/castlist/`）で作り直した（t-3xtr）。castlist 5.1.0 が足した `GetUsageFrame` の操作と型が足される。呼ぶ操作（`ResolveSessions`）とその形は変わらない。
+- docs とコードの注で、コンピューターを指す「機械」を「環境」「host」「OS・CPU」などに替えた（t-3xtr。英語の本の訳も）。
+- docs の概要の図を [Archify](https://github.com/tt-a1i/archify) で描き直し、NATS を足した（roster（送り手の側）→ NATS（JetStream）→ roster（受け手の側）。pagetray は NATS につながらず、roster が置く写しを受ける）。図の元と SVG は `docs/figures/` にあり、`ci/docs-build.sh` が本に埋める。
+- README を、短い説明と docs の site への link だけにした（動かし方・CLI の入れ方は docs の site にある）。
+- `ci/` の script（`gen.sh` など 8 つ）は、macOS の bash 3.2 で `set -u` の誤りで止まった時に、0 で終わらない（t-4qug）。`ci/gen.sh` の `common_shape` は、trait の行と形の行の間の空の行を飛ばす。
+
 ## 4.0.1
 
 API の版: 無い。API の形は変わらない（t-2gjz。artifact-shelf 2.0.1 と同じ）。
