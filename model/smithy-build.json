@@ -10,6 +10,7 @@
       "software.amazon.smithy:smithy-aws-traits:1.74.1",
       "software.amazon.smithy:smithy-protocol-test-traits:1.74.1",
       "software.amazon.smithy:smithy-validation-model:1.74.1",
+      "software.amazon.smithy:smithy-openapi:1.74.1",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0",
       "software.amazon.smithy.rust:codegen-server:0.1.40",
       "software.amazon.smithy.rust:codegen-client:0.1.40"
@@ -40,6 +41,11 @@
       "moduleDescription": "pagetray の定義（model/）から smithy-rs が作った呼ぶ側の crate（人が打つ CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
       "moduleAuthors": ["pagetray"],
       "license": "MIT"
+    },
+    "openapi": {
+      "service": "ai.pagetray#Pagetray",
+      "protocol": "aws.protocols#restJson1",
+      "version": "3.1.0"
     }
   }
 }

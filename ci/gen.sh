@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # 定義（model/）から、server の骨（crates/pagetray-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
-# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）を作り直す。
+# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）と、ドキュメントの API の参照のページが読む OpenAPI
+# （docs/api-reference/pagetray.openapi.json）を作り直す。
 # 生成した物は repo に入れ、手で直さない。
-#   ci/gen.sh           castlist の定義（model/castlist/）を下の tag から取り直し、3 つの crate を作り直して置き換える
+#   ci/gen.sh           castlist の定義（model/castlist/）を下の tag から取り直し、3 つの crate と OpenAPI を作り直して置き換える
 #   ci/gen.sh --check   castlist から取った定義が下の digest と合うか、作り直した物と入れてある物が同じかを見る（CI が流す）。違えば exit 1。
 #                       castlist には取りに行かない（入れてある物を digest で見る）
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
@@ -474,5 +475,25 @@ for pair in $crates; do
     echo "作り直した: $dir/"
   fi
 done
+# 7. OpenAPI（ドキュメントの「API の参照」のページが読む。docs/src/api.md の「API の参照（OpenAPI）」）。
+# 生成器 smithy-openapi（model/smithy-build.json の openapi）が作る 1 つの JSON を、字の並びを jq でそろえて
+# docs/api-reference/pagetray.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
+openapi_made="$build/smithy/source/openapi/Pagetray.openapi.json"
+openapi_out="$root/docs/api-reference/pagetray.openapi.json"
+[ -f "$openapi_made" ] || ng "OpenAPI が作られていない（model/build/smithy/source/openapi/Pagetray.openapi.json が無い）"
+jq --indent 2 . "$openapi_made" >"$work/openapi.json" || ng "作った OpenAPI を JSON として読めない"
+if $check; then
+  if ! diff "$work/openapi.json" "$openapi_out" >"$work/diff.txt" 2>&1; then
+    head -50 "$work/diff.txt" >&2
+    echo "NG: docs/api-reference/pagetray.openapi.json が定義と合わない。ci/gen.sh を流して、作り直した物を commit する" >&2
+    bad=1
+  else
+    echo "docs/api-reference/pagetray.openapi.json は定義（model/）と合っている"
+  fi
+else
+  mkdir -p "$(dirname "$openapi_out")"
+  cp "$work/openapi.json" "$openapi_out"
+  echo "作り直した: docs/api-reference/pagetray.openapi.json"
+fi
 [ "$bad" = 0 ] || exit 1
 finish

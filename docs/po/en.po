@@ -193,14 +193,17 @@ msgstr "API quick reference"
 
 #: src/index.md
 msgid ""
-"呼ぶ側が頼ってよい形は [API の仕様](api.md)。ここは早見。API は Smithy の定義"
-"から作り、protocol は restJson1（欄の名は camelCase、誤りは header `X-Amzn-"
+"呼ぶ側が頼ってよい形は [API の仕様](api.md)、欄ごとの形は定義から作った [API "
+"の参照（OpenAPI）](api-reference/index.html)。ここは早見。API は Smithy の定"
+"義から作り、protocol は restJson1（欄の名は camelCase、誤りは header `X-Amzn-"
 "Errortype` と本文の `message`）。"
 msgstr ""
-"The shapes callers may rely on are in the [API specification](api.md). This "
-"is a quick reference. The API is built from the Smithy model, and the "
-"protocol is restJson1 (field names are camelCase; errors are the header `X-"
-"Amzn-Errortype` and the body's `message`)."
+"The shapes callers may rely on are in the [API specification](api.md), and "
+"the shape of each field is in the [API reference "
+"(OpenAPI)](api-reference/index.html) generated from the model. This is a "
+"quick reference. The API is built from the Smithy model, and the protocol "
+"is restJson1 (field names are camelCase; errors are the header "
+"`X-Amzn-Errortype` and the body's `message`)."
 
 #: src/index.md src/api.md
 msgid "道"
@@ -1848,6 +1851,51 @@ msgstr ""
 "uraitakahito/artifact-shelf) in 3.0.0. pagetray's routes for them return the "
 "generated layer's 404 `UnknownOperationException` (the same as an unknown "
 "route)."
+
+#: src/api.md
+msgid "API の参照（OpenAPI）"
+msgstr "API reference (OpenAPI)"
+
+#: src/api.md
+msgid ""
+"[API の参照（OpenAPI）](api-reference/index.html) のページは、定義から作った "
+"OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物。操作ご"
+"との道・引数・本文の欄・答え・誤りの形を、定義のとおりに見られる。"
+msgstr ""
+"The [API reference (OpenAPI)](api-reference/index.html) page renders the "
+"OpenAPI (3.1) document generated from the model with "
+"[Redoc](https://github.com/Redocly/redoc). It shows each operation's route, "
+"parameters, body fields, responses and errors exactly as the model defines "
+"them."
+
+#: src/api.md
+msgid ""
+"説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開"
+"いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。"
+msgstr ""
+"The descriptions are the doc text written in the model, as is (Japanese). "
+"Even when you open the page from the English documentation, the "
+"descriptions are in Japanese, while Redoc's own labels (headings such as "
+"`Responses`) are in English."
+
+#: src/api.md
+msgid ""
+"載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・"
+"logs）・守りの層・書き足しの決まりは、この章にだけ書く。"
+msgstr ""
+"It lists only the 4 operations in the model (\"Operation\" below) and their "
+"errors. The hand-written routes (SSE, backup, logs), the guard layer and "
+"the rules for appending are described only in this chapter."
+
+#: src/api.md
+msgid ""
+"OpenAPI の JSON は `docs/api-reference/pagetray.openapi.json`。`ci/gen.sh` が"
+"定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発]"
+"(development.md) の「定義と生成」）。"
+msgstr ""
+"The OpenAPI JSON is `docs/api-reference/pagetray.openapi.json`. `ci/gen.sh` "
+"generates it from the model, and `ci/gen.sh --check` in CI checks that it "
+"matches the model (\"Model and generation\" in [Development](development.md))."
 
 #: src/api.md
 msgid "共通の決まり"
@@ -4388,10 +4436,11 @@ msgstr "`model/`, `ci/gen.sh`"
 
 #: src/development.md
 msgid ""
-"API の Smithy の定義と、そこから crate を作る script（下の「定義と生成」）"
+"API の Smithy の定義と、そこから crate と OpenAPI を作る script（下の「定義と"
+"生成」）"
 msgstr ""
-"The Smithy model of the API, and the script that makes crates from it (see "
-"\"Model and generation\" below)"
+"The Smithy model of the API, and the script that makes crates and the "
+"OpenAPI document from it (see \"Model and generation\" below)"
 
 #: src/development.md
 msgid ""
@@ -4759,6 +4808,25 @@ msgstr ""
 "characters a caller escapes (such as `:`) already escaped as `%3A` (written "
 "unescaped, the calling crate's tests do not match and fail; the server "
 "skeleton's tests unescape before comparing, so they pass either way)."
+
+#: src/development.md
+msgid ""
+"OpenAPI（`docs/api-reference/pagetray.openapi.json`。ドキュメントの [API の参"
+"照（OpenAPI）](api-reference/index.html) のページが読む）も、`ci/gen.sh` が生"
+"成器 `smithy-openapi`（`model/smithy-build.json` の `openapi`）で作り、字の並"
+"びを `jq` でそろえて置く。crate と同じく**手で直さない**。定義を替えたら `ci/"
+"gen.sh` を流し、作り直した OpenAPI も同じ commit に入れる（`ci/gen.sh --"
+"check` が、定義と合わないと落ちる）。説明の文は定義の doc の字（日本語）がそ"
+"のまま入る。"
+msgstr ""
+"The OpenAPI document (`docs/api-reference/pagetray.openapi.json`, read by "
+"the [API reference (OpenAPI)](api-reference/index.html) page of this "
+"documentation) is also made by `ci/gen.sh`, with the `smithy-openapi` "
+"generator (`openapi` in `model/smithy-build.json`), and formatted with "
+"`jq`. Like the crates, **do not edit it by hand**. When you change the "
+"model, run `ci/gen.sh` and put the regenerated OpenAPI document in the same "
+"commit (`ci/gen.sh --check` fails if it does not match the model). The "
+"descriptions are the model's doc text (Japanese), as is."
 
 #: src/development.md
 msgid ""
@@ -5180,6 +5248,35 @@ msgstr ""
 "docs`"
 
 #: src/development.md
+msgid "`docs/api-reference/`"
+msgstr "`docs/api-reference/`"
+
+#: src/development.md
+msgid ""
+"API の参照（OpenAPI）のページ（mdBook の外の HTML。日本語 `index.html`・英語 "
+"`en/index.html`）と、それが読む OpenAPI（`ci/gen.sh` が作る）・`init.js`・"
+"`style.css`・Redoc（`redoc/`。`ci/docs-redoc.sh` が置いた物）"
+msgstr ""
+"The API reference (OpenAPI) pages (HTML outside mdBook; Japanese "
+"`index.html`, English `en/index.html`) and what they read: the OpenAPI "
+"document (made by `ci/gen.sh`), `init.js`, `style.css` and Redoc (`redoc/`, "
+"placed by `ci/docs-redoc.sh`)"
+
+#: src/development.md
+msgid "`ci/docs-redoc.sh`"
+msgstr "`ci/docs-redoc.sh`"
+
+#: src/development.md
+msgid ""
+"Redoc を npm の tarball から取り、integrity を見て `docs/api-reference/redoc/"
+"` に置く。`--check` を付けると、置いてある物が固めた sha256 と同じかを見るだ"
+"け（`ci/docs-build.sh` が流す）"
+msgstr ""
+"Fetches Redoc from its npm tarball, checks the integrity and places it in "
+"`docs/api-reference/redoc/`. With `--check` it only checks that the placed "
+"files match the pinned SHA-256 values (`ci/docs-build.sh` runs this)"
+
+#: src/development.md
 msgid "`docs/figures/`"
 msgstr "`docs/figures/`"
 
@@ -5223,15 +5320,17 @@ msgstr "`ci/docs-build.sh`"
 
 #: src/development.md
 msgid ""
-"日本語版を `docs/book/` に、英語版を `docs/book/en/` に作り、"
-"検索の索引を `docs/book/pagefind/` に作る（`--no-index` "
-"を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster "
-"push` が push の前に流す形）"
+"日本語版を `docs/book/` に、英語版を `docs/book/en/` に作り、検索の索引を "
+"`docs/book/pagefind/` に作り、API の参照のページを `docs/book/api-reference/"
+"`・`docs/book/en/api-reference/` に置く（`--no-index` を付けると索引だけを作"
+"らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形）"
 msgstr ""
-"Builds the Japanese version into `docs/book/`, the English version "
-"into `docs/book/en/`, and the search index into `docs/book/pagefind/` "
-"(with `--no-index` it skips only the index; this is how roster's "
-"`roster push` runs it before a push on a machine without pagefind)"
+"Builds the Japanese version into `docs/book/`, the English version into "
+"`docs/book/en/`, and the search index into `docs/book/pagefind/`, and "
+"places the API reference pages in `docs/book/api-reference/` and "
+"`docs/book/en/api-reference/` (with `--no-index` it skips only the index; "
+"this is how roster's `roster push` runs it before a push on a machine "
+"without pagefind)"
 
 #: src/development.md
 msgid ""
@@ -5464,6 +5563,35 @@ msgstr ""
 "and the translation (`docs/po/en.po`) changes the name in the "
 "marker to `<name>-en`. When you change the Japanese diagram, change "
 "the English one too."
+
+#: src/development.md
+msgid ""
+"**API の参照（OpenAPI）**: `docs/api-reference/` のページは、定義から作った "
+"OpenAPI を [Redoc](https://github.com/Redocly/redoc)（2.x の standalone。"
+"MIT）で描く。Redoc と OpenAPI は日本語のページの側に 1 つだけ置き、英語のペー"
+"ジはそれを読む（説明の文は日本語のまま）。読む人の browser から外へ取りに行か"
+"せない: ページの頭の `Content-Security-Policy` が、この site のほかへの読み込"
+"みと送り出しをみな止める（Redoc の左の欄の下の「API docs by Redocly」の印の画"
+"像も、それで止まる）。Redoc の 3.x は使わない（既定で使われ方を Redocly へ送"
+"り、画像を cdn.redocly.com から取る）。Redoc を上げる時は、`ci/docs-redoc."
+"sh` の版・integrity・sha256 を替えて流し、置き直した物を commit する（公開か"
+"ら 2 日たった版だけ）。ページが描けて外へ取りに行かないことは、ドキュメントの"
+"試験が見る。"
+msgstr ""
+"**API reference (OpenAPI)**: The page in `docs/api-reference/` renders the "
+"OpenAPI document generated from the model with "
+"[Redoc](https://github.com/Redocly/redoc) (the 2.x standalone build; MIT). "
+"Redoc and the OpenAPI document are placed once, beside the Japanese page, "
+"and the English page reads them (the descriptions stay in Japanese). The "
+"page never makes the reader's browser fetch anything from elsewhere: the "
+"`Content-Security-Policy` at the top of the page blocks every load from, "
+"and every send to, anywhere but this site (it also blocks the \"API docs by "
+"Redocly\" logo image at the bottom of Redoc's left column). Redoc 3.x is not "
+"used (by default it sends usage data to Redocly and loads images from "
+"cdn.redocly.com). To update Redoc, change the version, integrity and "
+"SHA-256 values in `ci/docs-redoc.sh`, run it, and commit the replaced files "
+"(only versions published at least 2 days ago). The documentation tests "
+"check that the page renders and fetches nothing from elsewhere."
 
 #: src/development.md
 msgid ""

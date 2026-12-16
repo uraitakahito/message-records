@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- API の参照（OpenAPI）のページ（日本語）。ci/docs-build.sh が docs/book/api-reference/ に置く。
+     描くのは Redoc（redoc/。ci/docs-redoc.sh が置いた物）、中身は Smithy の定義から作った OpenAPI（pagetray.openapi.json。ci/gen.sh が作る）。
+     読む人の browser から外へ取りに行かせない: 下の Content-Security-Policy が、この site のほかへの読み込み・送り出しをみな止める
+     （Redoc の左の欄の下の印の img も止まる。ci/docs-redoc.sh の頭）。英語のページは en/index.html。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>API の参照（OpenAPI） - pagetray</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="api-reference-bar">
+  <a href="../api.html">← pagetray のドキュメント（API の仕様）</a>
+  <span class="api-reference-note">Smithy の定義から作った OpenAPI。手の道（SSE・backup・logs）は載らない。</span>
+  <a class="api-reference-lang" href="../en/api-reference/index.html" lang="en" hreflang="en">English</a>
+</header>
+<div id="redoc-container" data-spec-url="pagetray.openapi.json"></div>
+<script src="redoc/redoc.standalone.js"></script>
+<script src="init.js"></script>
+</body>
+</html>

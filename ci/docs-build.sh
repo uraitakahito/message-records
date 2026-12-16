@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # このドキュメント（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
+# API の参照（OpenAPI）のページを docs/book/api-reference/ と docs/book/en/api-reference/ に。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・perl・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
 # 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「ドキュメントを直す」。
@@ -43,8 +44,18 @@ if [ "$index" = 1 ]; then
   done
 fi
 
+# API の参照（OpenAPI）のページ（docs/api-reference/。Redoc が描く）を、日本語は book/api-reference/、英語は book/en/api-reference/ に置く。
+# Redoc と OpenAPI は日本語の側に 1 つだけ置き、英語のページはそれを読む。mdBook の外のページで、検索の索引の後に置く
+# （中身は browser の中で Redoc が描くので、索引に入れても題しか引けない）。
+# Redoc は ci/docs-redoc.sh が置いた物のままか（手で直していないか）を、先に見る。OpenAPI が定義と合うかは ci/gen.sh --check が見る。
+../ci/docs-redoc.sh --check
+mkdir -p book/api-reference book/en/api-reference
+cp -R api-reference/index.html api-reference/init.js api-reference/style.css api-reference/pagetray.openapi.json api-reference/redoc book/api-reference/
+cp api-reference/en/index.html book/en/api-reference/index.html
+
 # 出した物に、要る物があるか。
-for f in index.html run.html cli.html api.html glossary.html db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html; do
+for f in index.html run.html cli.html api.html glossary.html db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html \
+  api-reference/index.html api-reference/pagetray.openapi.json api-reference/redoc/redoc.standalone.js en/api-reference/index.html; do
   [ -s "book/$f" ] || { echo "docs/book/$f が無い" >&2; exit 1; }
 done
 if [ "$index" = 1 ]; then

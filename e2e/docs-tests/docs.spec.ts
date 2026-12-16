@@ -8,6 +8,10 @@ const CHAPTERS = ['index', 'run', 'cli', 'api', 'glossary', 'development', 'rele
 const FIGURES = ['db'];
 /** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
 const ARCHIFY_FIGURES = ['index'];
+/** API の参照（OpenAPI）のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
+const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
+/** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
+const REDOCLY_LOGO_BLOCKED = "Refused to load the image 'https://cdn.redoc.ly/";
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -89,6 +93,33 @@ for (const { lang, root } of LANGS) {
       expect(errors).toEqual([]);
     });
   }
+
+  test(`${lang}: API の参照（OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
+    // Redoc の左の欄の下の印（img。cdn.redoc.ly）は、ページの Content-Security-Policy が止め、console に断りが出る。それだけは除く。
+    const errors = collectErrors(page);
+    const outside: string[] = [];
+    const origin = new URL(baseURL!).origin;
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== origin) outside.push(request.url());
+    });
+    // 章（API の仕様）の link から開ける。
+    await page.goto(`${root}api.html`);
+    await page.locator('main a[href="api-reference/index.html"]').click();
+    await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    // 定義の 4 つの操作が、左の欄と本文に出る。説明の文は定義の日本語のまま（英語版でも）。
+    for (const operation of OPERATIONS) {
+      await expect(page.locator(`[data-section-id="operation/${operation}"]`)).toBeVisible();
+    }
+    await expect(page.locator('#redoc-container')).toContainText('メッセージの記録');
+    // 上の帯の言葉の link が、もう一方の言葉のページへ行く。
+    await page.locator('a.api-reference-lang').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'ja' ? 'en' : 'ja');
+    await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
+    expect(outside).toEqual([]);
+    expect(errors.filter((error) => !error.startsWith(REDOCLY_LOGO_BLOCKED))).toEqual([]);
+  });
 }
 
 test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語は当たらない', async ({ page }) => {
