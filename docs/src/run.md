@@ -46,7 +46,7 @@ container run -d --name pagetray.box \
   ghcr.io/uraitakahito/pagetray:v<version>
 ```
 
-- container の名は `pagetray.box`（1.2.0 から、この本はこの名で書く）。同じ network の container（画面を出す callboard）が、名 `pagetray.box` で pagetray に届く（Apple Container の DNS は、domain `box` の付いた名だけを答える。`pagetray` の名では引けない）。host からの URL は `http://127.0.0.1:8806`。前の名 `pagetray` で動かしている container は、下の「版を上げる」の時に、前の名で止めて消してから、この名で起こす（volume はそのまま付く）。
+- container の名は `pagetray.box`（1.2.0 から、このドキュメントはこの名で書く）。同じ network の container（画面を出す callboard）が、名 `pagetray.box` で pagetray に届く（Apple Container の DNS は、domain `box` の付いた名だけを答える。`pagetray` の名では引けない）。host からの URL は `http://127.0.0.1:8806`。前の名 `pagetray` で動かしている container は、下の「版を上げる」の時に、前の名で止めて消してから、この名で起こす（volume はそのまま付く）。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 
 > [!WARNING]

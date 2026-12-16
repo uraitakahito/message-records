@@ -1,4 +1,4 @@
-// 文書の本（docs/book）の試験の設定。先に ci/docs-build.sh で本を作っておく。作った本を、そのまま配って見る。
+// ドキュメント（docs/book）の試験の設定。先に ci/docs-build.sh でドキュメントを作っておく。作ったドキュメントを、そのまま配って見る。
 //   PAGETRAY_E2E_DOCS_PORT  配る port（既定 18803）
 //   PAGETRAY_E2E_CHANNEL    この環境に入っている browser を使う時の名（chrome など）。無ければ Playwright の Chromium
 import { defineConfig } from '@playwright/test';
