@@ -6,6 +6,14 @@ pagetray を呼ぶ側（roster・callboard・[CLI](cli.md) の `pagetray` など
 
 ページと file（2.x の `CreatePage`・`ListPages`・`SetReplyState`・`AddReviewMarks`・`DeletePages`・`CreateFile`・`ListFiles`・`DeleteFiles`・`GetPageFacets`・`ListReviews`・`GetFileRules` と、ページの本文・file の中身の道）は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した。pagetray のそれらの道は、生成した層の 404 `UnknownOperationException`（知らない道と同じ）を返す。
 
+## API の参照（OpenAPI）
+
+[API の参照（OpenAPI）](api-reference/index.html) のページは、定義から作った OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物。操作ごとの道・引数・本文の欄・答え・誤りの形を、定義のとおりに見られる。
+
+- 説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。
+- 載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・logs）・守りの層・書き足しの決まりは、この章にだけ書く。
+- OpenAPI の JSON は `docs/api-reference/pagetray.openapi.json`。`ci/gen.sh` が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](development.md) の「定義と生成」）。
+
 ## 共通の決まり
 
 castlist の API の「[共通の決まり](https://uraitakahito.github.io/castlist/api.html)」と同じ決まりに従う。共通の形（誤り・時刻・ページ送り）は、castlist の定義の `ai.common` を、castlist の release の tag で固めて取る（下の「定義の取り方」）。

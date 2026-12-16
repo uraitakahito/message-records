@@ -8,6 +8,13 @@ const CHAPTERS = ['index', 'run', 'cli', 'api', 'glossary', 'development', 'rele
 const FIGURES = ['db'];
 /** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
 const ARCHIFY_FIGURES = ['index'];
+/** API の参照（OpenAPI）のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
+const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
+/** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
+const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
+// CSP が止めた時の console の断り（Chromium の文言）。
+const isRedoclyLogoBlocked = (error: string) =>
+  error.startsWith(`Loading the image '${REDOCLY_LOGO}' violates the following Content Security Policy directive: "img-src`);
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -89,6 +96,42 @@ for (const { lang, root } of LANGS) {
       expect(errors).toEqual([]);
     });
   }
+
+  test(`${lang}: API の参照（OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
+    // Redoc の左の欄の下の印（img。cdn.redoc.ly）だけは取りに行こうとするが、ページの Content-Security-Policy が止める。
+    // そのため request は起きても外へは出ず（requestfailed になる）、console に断りが出る。それだけは除く。
+    const errors = collectErrors(page);
+    const outside: string[] = [];
+    const failed: string[] = [];
+    const origin = new URL(baseURL!).origin;
+    const isOutside = (href: string) => {
+      const url = new URL(href);
+      return !['data:', 'blob:'].includes(url.protocol) && url.origin !== origin;
+    };
+    page.on('request', (request) => {
+      if (isOutside(request.url())) outside.push(request.url());
+    });
+    page.on('requestfailed', (request) => {
+      if (isOutside(request.url())) failed.push(request.url());
+    });
+    // 章（API の仕様）の link から開ける。
+    await page.goto(`${root}api.html`);
+    await page.locator('main a[href="api-reference/index.html"]').click();
+    await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    // 定義の 4 つの操作が、左の欄と本文に出る。説明の文は定義の日本語のまま（英語版でも）。
+    for (const operation of OPERATIONS) {
+      await expect(page.locator(`[data-section-id="operation/${operation}"]`)).toBeVisible();
+    }
+    await expect(page.locator('#redoc-container')).toContainText('メッセージの記録');
+    // 上の帯の言葉の link が、もう一方の言葉のページへ行く。
+    await page.locator('a.api-reference-lang').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'ja' ? 'en' : 'ja');
+    await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
+    expect(outside.filter((url) => url !== REDOCLY_LOGO)).toEqual([]);
+    await expect.poll(() => failed).toEqual(outside);
+    expect(errors.filter((error) => !isRedoclyLogoBlocked(error))).toEqual([]);
+  });
 }
 
 test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語は当たらない', async ({ page }) => {

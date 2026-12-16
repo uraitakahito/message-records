@@ -23,7 +23,7 @@ AI 同士のメッセージの記録の置き場のサーバー。roster が NAT
 
 ## API の早見
 
-呼ぶ側が頼ってよい形は [API の仕様](api.md)。ここは早見。API は Smithy の定義から作り、protocol は restJson1（欄の名は camelCase、誤りは header `X-Amzn-Errortype` と本文の `message`）。
+呼ぶ側が頼ってよい形は [API の仕様](api.md)、欄ごとの形は定義から作った [API の参照（OpenAPI）](api-reference/index.html)。ここは早見。API は Smithy の定義から作り、protocol は restJson1（欄の名は camelCase、誤りは header `X-Amzn-Errortype` と本文の `message`）。
 
 | 道 | 中身 |
 |---|---|
