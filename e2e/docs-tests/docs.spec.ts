@@ -11,7 +11,8 @@ const ARCHIFY_FIGURES = ['index'];
 /** API の参照（OpenAPI）のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
 const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
 /** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
-const REDOCLY_LOGO_BLOCKED = "Refused to load the image 'https://cdn.redoc.ly/";
+const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
+const REDOCLY_LOGO_BLOCKED = `Refused to load the image '${REDOCLY_LOGO}'`;
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -95,13 +96,21 @@ for (const { lang, root } of LANGS) {
   }
 
   test(`${lang}: API の参照（OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
-    // Redoc の左の欄の下の印（img。cdn.redoc.ly）は、ページの Content-Security-Policy が止め、console に断りが出る。それだけは除く。
+    // Redoc の左の欄の下の印（img。cdn.redoc.ly）だけは取りに行こうとするが、ページの Content-Security-Policy が止める。
+    // そのため request は起きても外へは出ず（requestfailed になる）、console に断りが出る。それだけは除く。
     const errors = collectErrors(page);
     const outside: string[] = [];
+    const failed: string[] = [];
     const origin = new URL(baseURL!).origin;
+    const isOutside = (href: string) => {
+      const url = new URL(href);
+      return !['data:', 'blob:'].includes(url.protocol) && url.origin !== origin;
+    };
     page.on('request', (request) => {
-      const url = new URL(request.url());
-      if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== origin) outside.push(request.url());
+      if (isOutside(request.url())) outside.push(request.url());
+    });
+    page.on('requestfailed', (request) => {
+      if (isOutside(request.url())) failed.push(request.url());
     });
     // 章（API の仕様）の link から開ける。
     await page.goto(`${root}api.html`);
@@ -117,7 +126,8 @@ for (const { lang, root } of LANGS) {
     await page.locator('a.api-reference-lang').click();
     await expect(page.locator('html')).toHaveAttribute('lang', lang === 'ja' ? 'en' : 'ja');
     await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
-    expect(outside).toEqual([]);
+    expect(outside.filter((url) => url !== REDOCLY_LOGO)).toEqual([]);
+    await expect.poll(() => failed).toEqual(outside);
     expect(errors.filter((error) => !error.startsWith(REDOCLY_LOGO_BLOCKED))).toEqual([]);
   });
 }
