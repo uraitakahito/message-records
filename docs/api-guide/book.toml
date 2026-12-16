@@ -1,0 +1,19 @@
+# API の参照のページ（docs/api-reference/）の、手で書いた決まり（src/guide.md）を Markdown にするための小さな本。
+# ci/docs-build.sh が日本語と英語（MDBOOK_BOOK__LANGUAGE=en）の Markdown を作り、api-reference の guide.md に置く。
+# Redoc がそれを OpenAPI の頭の説明として描く（docs/api-reference/init.js）。訳はドキュメントと同じ ../po/en.po。
+[book]
+title = "pagetray API"
+language = "ja"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+# ../po/<言葉>.po の訳を当てる。訳の無い所は原文のまま出る。
+[preprocessor.gettext]
+after = ["links"]
+po-dir = "../po"
+
+# HTML にはしない。Markdown（book/guide.md）だけを出す。
+[output.markdown]

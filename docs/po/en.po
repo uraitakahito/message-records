@@ -30,9 +30,9 @@ msgstr "Running"
 msgid "CLI"
 msgstr "CLI"
 
-#: src/SUMMARY.md src/api.md
-msgid "API の仕様"
-msgstr "API specification"
+#: src/SUMMARY.md src/api-reference/index.md
+msgid "API の参照"
+msgstr "API reference"
 
 #: src/SUMMARY.md
 msgid "作る"
@@ -120,7 +120,8 @@ msgstr "Documentation structure"
 msgid "章"
 msgstr "Chapter"
 
-#: src/index.md src/run.md src/cli.md src/api.md src/development.md
+#: src/index.md src/run.md src/cli.md src/api-reference/index.md
+#: src/development.md
 msgid "中身"
 msgstr "Contents"
 
@@ -147,12 +148,15 @@ msgstr ""
 "list of commands"
 
 #: src/index.md
-msgid "[API の仕様](api.md)"
-msgstr "[API specification](api.md)"
+msgid "[API の参照](api-reference/index.html)"
+msgstr "[API reference](api-reference/index.html)"
 
 #: src/index.md
-msgid "呼ぶ側が頼ってよい形（操作・誤り・守りの層）"
-msgstr "The shapes callers may rely on (operations, errors, the guard layer)"
+msgid "呼ぶ側が頼ってよい形。手で書いた決まり（操作・誤り・書き足し・新着の知らせ・守りの層）と、定義から作った OpenAPI"
+msgstr ""
+"The shapes callers may rely on: the hand-written rules (operations, errors, "
+"appending, new-arrival notices, the guard layer) and the OpenAPI document "
+"generated from the model"
 
 #: src/index.md
 msgid "[release を出す](release.md)"
@@ -186,152 +190,6 @@ msgstr "[Glossary](glossary.md)"
 #: src/index.md
 msgid "文書と code で使う語と、使わない言い方"
 msgstr "Terms used in the docs and the code, and the wording not to use"
-
-#: src/index.md
-msgid "API の早見"
-msgstr "API quick reference"
-
-#: src/index.md
-msgid ""
-"呼ぶ側が頼ってよい形は [API の仕様](api.md)、欄ごとの形は定義から作った [API "
-"の参照（OpenAPI）](api-reference/index.html)。ここは早見。API は Smithy の定"
-"義から作り、protocol は restJson1（欄の名は camelCase、誤りは header `X-Amzn-"
-"Errortype` と本文の `message`）。"
-msgstr ""
-"The shapes callers may rely on are in the [API specification](api.md), and "
-"the shape of each field is in the [API reference "
-"(OpenAPI)](api-reference/index.html) generated from the model. This is a "
-"quick reference. The API is built from the Smithy model, and the protocol "
-"is restJson1 (field names are camelCase; errors are the header "
-"`X-Amzn-Errortype` and the body's `message`)."
-
-#: src/index.md src/api.md
-msgid "道"
-msgstr "Route"
-
-#: src/index.md
-msgid "`PUT /api/projects/<project>/messages/<id>`"
-msgstr "`PUT /api/projects/<project>/messages/<id>`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を置く・書き足す（`PutMessage`）。本文は JSON。初めての id "
-"は `201`、もうある id は書き足して `200`。置き場は見せるだけ（配らない・状態"
-"を決めない）"
-msgstr ""
-"Puts or appends to a message record (`PutMessage`). The body is JSON. A new "
-"id is `201`; an existing id is appended to and is `200`. The store only "
-"shows the records (it does not deliver messages or decide states)"
-
-#: src/index.md
-msgid "`GET /api/messages`"
-msgstr "`GET /api/messages`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を探す（`ListMessages`）。`project`・`key`・`to`・`from`・"
-"`state`・`heading`・`q`・`sort` で絞る。`maxResults` と `nextToken` で頁を送"
-"る。`{\"messages\":[…]}`"
-msgstr ""
-"Searches message records (`ListMessages`). Filter with `project`, `key`, "
-"`to`, `from`, `state`, `heading`, `q`, and `sort`. Page through with "
-"`maxResults` and `nextToken`. `{\"messages\":[…]}`"
-
-#: src/index.md
-msgid "`GET /api/messages/facets`"
-msgstr "`GET /api/messages/facets`"
-
-#: src/index.md
-msgid ""
-"絞り込みの候補と件数（`GetMessageFacets`。状態・受け手・送り手・Key・project "
-"ごと）"
-msgstr ""
-"Filter choices and counts (`GetMessageFacets`; per state, recipient, sender, "
-"Key, and project)"
-
-#: src/index.md
-msgid "`GET /api/events`"
-msgstr "`GET /api/events`"
-
-#: src/index.md
-msgid ""
-"置かれるたび・書き足されるたびに 1 件を push（SSE。`event: message-record`）"
-msgstr ""
-"Pushes one record each time a record is put or appended to (SSE; `event: "
-"message-record`)"
-
-#: src/index.md
-msgid "`GET /api/backup`"
-msgstr "`GET /api/backup`"
-
-#: src/index.md
-msgid "DB の写し"
-msgstr "DB backup"
-
-#: src/index.md
-msgid "`GET /api/logs`"
-msgstr "`GET /api/logs`"
-
-#: src/index.md
-msgid "残した記録"
-msgstr "The kept logs"
-
-#: src/index.md
-msgid "`GET /healthz`"
-msgstr "`GET /healthz`"
-
-#: src/index.md
-msgid ""
-"生きているかと、サーバーの版（`{\"status\":\"ok\",\"version\":\"<version>\","
-"\"legacySenderQueries\":<数>}`。数は、送り手の古い名で来た要求の数）"
-msgstr ""
-"Whether it is alive, and the server version (`{\"status\":\"ok\",\"version\":"
-"\"<version>\",\"legacySenderQueries\":<count>}`; the count is the number of "
-"requests that used the old sender names)"
-
-#: src/index.md
-msgid ""
-"**この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、"
-"`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの"
-"層」）。"
-msgstr ""
-"**Only from this Mac**: requests whose `Host` is not `127.0.0.1` or "
-"`localhost`, and write requests that carry an `Origin`, are rejected (there "
-"is no exception; see \"Guard layer\" in the [API specification](api.md))."
-
-#: src/index.md
-msgid ""
-"**誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語"
-"（`ja` か `en`）で返す（2.1.0 から）。言語を付けない頼みには、英語。CLI"
-"（`pagetray`）の help と出力は、`--lang` か環境変数 `PAGETRAY_LANG` の言語で"
-"出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。"
-msgstr ""
-"**Language of error messages**: The error `message` is returned in the "
-"language of the request's `Accept-Language` (`ja` or `en`; since 2.1.0). A "
-"request that names no language gets English. The CLI (`pagetray`) prints its "
-"help and output in the language given by `--lang` or the `PAGETRAY_LANG` "
-"environment variable; without them it follows the language of the "
-"environment, and falls back to English (\"Language\" in [CLI](cli.md))."
-
-#: src/index.md
-msgid ""
-"**画面**: pagetray は画面を持たない（2.0.0 から）。メッセージの一覧は "
-"callboard の `http://127.0.0.1:8803/messages` にあり、前の画面の道（`/`・`/"
-"<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。"
-msgstr ""
-"**Screens**: pagetray has no screens (since 2.0.0). The message list is in "
-"callboard at `http://127.0.0.1:8803/messages`, and the former screen paths "
-"(`/`, `/<project>/`, `/<project>/<key>/`, `/messages`) return `404`."
-
-#: src/index.md
-msgid ""
-"**2.x の道**: ページと file の操作（`/api/pages`・`/api/files`・`/api/"
-"reviews` など）と、ページの本文・file の中身の道は、`404`"
-"（`UnknownOperationException`）。"
-msgstr ""
-"**2.x routes**: The page and file operations (`/api/pages`, `/api/files`, `/"
-"api/reviews`, and so on) and the routes for page bodies and file contents "
-"return `404` (`UnknownOperationException`)."
 
 #: src/run.md
 msgid ""
@@ -401,7 +259,7 @@ msgstr ""
 "during the upgrade: see \"Upgrading to 3.0.0\" below). No Mac folder is "
 "mounted"
 
-#: src/run.md src/api.md
+#: src/run.md src/api-reference/index.md
 msgid "記録"
 msgstr "Logs"
 
@@ -525,17 +383,17 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`PAGETRAY_CASTLIST_URL` を書くと、付随する id を付けて置かれたメッセージの記"
-"録（「送った側」の書き込み）の送り手を、受けたその時に castlist に聞いて残す"
-"（[API の仕様](api.md) の「送り手」）。本番では、下の「起こす」の `container "
-"run` に `-e PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を足す。"
+"`PAGETRAY_CASTLIST_URL` を書くと、付随する id "
+"を付けて置かれたメッセージの記録（「送った側」の書き込み）の送り手を、受けたその時に castlist に聞いて残す（[API "
+"の参照](api-reference/index.html) の「送り手」）。本番では、下の「起こす」の `container run` に `-e "
+"PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を足す。"
 msgstr ""
 "When `PAGETRAY_CASTLIST_URL` is set, for a message record put with an "
-"attached id (a write from the sending side), the store asks castlist for the "
-"sender at the moment it receives it, and records the answer (\"Senders\" in "
-"the [API specification](api.md)). In production, add `-e "
-"PAGETRAY_CASTLIST_URL=http://castlist.box:8080` to the `container run` in "
-"\"Start\" below."
+"attached id (a write from the sending side), the store asks castlist for "
+"the sender at the moment it receives it, and records the answer "
+"(\"Senders\" in the [API reference](api-reference/index.html)). In "
+"production, add `-e PAGETRAY_CASTLIST_URL=http://castlist.box:8080` to the "
+"`container run` in \"Start\" below."
 
 #: src/run.md
 msgid ""
@@ -1222,14 +1080,15 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する"
-"命令。置き場の API（[API の仕様](api.md)）を HTTP で呼ぶ。相手は、この Mac の"
-"中（`127.0.0.1`）の置き場だけで、認証も設定の file も無い。"
+"`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（[API "
+"の参照](api-reference/index.html)）を HTTP で呼ぶ。相手は、この Mac "
+"の中（`127.0.0.1`）の置き場だけで、認証も設定の file も無い。"
 msgstr ""
 "`pagetray` is a command for operating the store (the store of message "
 "records between AIs) from a terminal. It calls the store's API ([API "
-"specification](api.md)) over HTTP. It only talks to a store on this Mac "
-"(`127.0.0.1`); there is no authentication and no configuration file."
+"reference](api-reference/index.html)) over HTTP. It only talks to a store "
+"on this Mac (`127.0.0.1`); there is no authentication and no configuration "
+"file."
 
 #: src/cli.md
 msgid ""
@@ -1582,18 +1441,18 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"**サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-"
-"Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) "
-"の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの "
-"CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけ"
-"が英語になる。"
+"**サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` "
+"の命令も）。置き場の誤りの文（[API の参照](api-reference/index.html) "
+"の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 "
+"からの置き場に向けると、置き場の誤りの文だけが英語になる。"
 msgstr ""
 "**The language is also sent to the server**: The decided language is added "
 "to every request as `Accept-Language` (including the `api` command). The "
 "store's error messages (\"Language of error messages\" under \"Common "
-"rules\" in the [API specification](api.md)) then match the language of the "
-"CLI. A CLI up to 2.0.0 sends no language, so when it is pointed at a store "
-"from 2.1.0 on, only the store's error messages are in English."
+"rules\" in the [API reference](api-reference/index.html)) then match the "
+"language of the CLI. A CLI up to 2.0.0 sends no language, so when it is "
+"pointed at a store from 2.1.0 on, only the store's error messages are in "
+"English."
 
 #: src/cli.md
 msgid ""
@@ -1652,22 +1511,22 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"HTTP の設定は、置き場が castlist を呼ぶ時（[API の仕様](api.md) の「送り"
-"手」）と同じ: TLS の無い HTTP/1.1（features は `default-client` だけ）・接続"
-"を使い回さない（`pool_max_idle_per_host(0)`）・送り直さない"
-"（`RetryConfig::disabled()`）・環境変数の proxy を使わない・`Host: 127.0.0.1:"
-"<port>`（port は `--url` の物。無ければ付けない）で送り `Origin` は付けない"
-"（置き場は `Host` の port を外して 127.0.0.1・localhost でない要求を断る。"
-"CLI は browser でないので、つなぐ先の名がどうでも届くようにする）。"
+"HTTP の設定は、置き場が castlist を呼ぶ時（[API の参照](api-reference/index.html) "
+"の「送り手」）と同じ: TLS の無い HTTP/1.1（features は `default-client` "
+"だけ）・接続を使い回さない（`pool_max_idle_per_host(0)`）・送り直さない（`RetryConfig::disabled()`）"
+"・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`（port は `--url` の物。無ければ付けない）で送り "
+"`Origin` は付けない（置き場は `Host` の port を外して 127.0.0.1・localhost でない要求を断る。CLI は "
+"browser でないので、つなぐ先の名がどうでも届くようにする）。"
 msgstr ""
-"The HTTP settings are the same as when the store calls castlist (\"Senders\" "
-"in the [API specification](api.md)): HTTP/1.1 without TLS (only the `default-"
-"client` feature), no connection reuse (`pool_max_idle_per_host(0)`), no "
-"retries (`RetryConfig::disabled()`), no proxy from environment variables, "
-"and requests are sent with `Host: 127.0.0.1:<port>` (the port from `--url`; "
-"none if it has none) and no `Origin` (the store drops the port from `Host` "
-"and refuses requests that are not 127.0.0.1 or localhost; the CLI is not a "
-"browser, so it should reach the store whatever name it connects to)."
+"The HTTP settings are the same as when the store calls castlist "
+"(\"Senders\" in the [API reference](api-reference/index.html)): HTTP/1.1 "
+"without TLS (only the `default-client` feature), no connection reuse "
+"(`pool_max_idle_per_host(0)`), no retries (`RetryConfig::disabled()`), no "
+"proxy from environment variables, and requests are sent with `Host: "
+"127.0.0.1:<port>` (the port from `--url`; none if it has none) and no "
+"`Origin` (the store drops the port from `Host` and refuses requests that "
+"are not 127.0.0.1 or localhost; the CLI is not a browser, so it should "
+"reach the store whatever name it connects to)."
 
 #: src/cli.md
 msgid ""
@@ -1778,16 +1637,15 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"API には版の header が無く、形の版は定義の release の tag との `smithy diff` "
-"が守る（[API の仕様](api.md) の「共通の決まり」）。置き場の版が CLI より古く"
-"て困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、"
-"code 4 の「置き場を上げる」と分けて出す。"
+"API には版の header が無く、形の版は定義の release の tag との `smithy diff` が守る（[API "
+"の参照](api-reference/index.html) の「共通の決まり」）。置き場の版が CLI より古くて困るのは、CLI "
+"の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。"
 msgstr ""
-"The API has no version header, and the shape's version is guarded by `smithy "
-"diff` against the model's release tag (\"Common rules\" in the [API "
-"specification](api.md)). A store older than the CLI only causes trouble when "
-"it lacks an operation the CLI calls. That case is reported as code 4, "
-"\"upgrade the store\", separate from a code 1 refusal."
+"The API has no version header, and the shape's version is guarded by "
+"`smithy diff` against the model's release tag (\"Common rules\" in the [API "
+"reference](api-reference/index.html)). A store older than the CLI only "
+"causes trouble when it lacks an operation the CLI calls. That case is "
+"reported as code 4, \"upgrade the store\", separate from a code 1 refusal."
 
 #: src/cli.md
 msgid ""
@@ -1815,440 +1673,439 @@ msgstr ""
 "has no command to put messages. Pages and files belong to artifact-shelf "
 "(see artifact-shelf's docs for how to use it)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"pagetray を呼ぶ側（roster・callboard・[CLI](cli.md) の `pagetray` など）が"
-"頼ってよい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前"
-"空間 `ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。"
+"pagetray を呼ぶ側（roster・callboard・[CLI](../cli.html) の `pagetray` "
+"など）が頼ってよい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前空間 "
+"`ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。"
 msgstr ""
-"This chapter describes the shapes that callers of pagetray (roster, "
-"callboard, the `pagetray` command of the [CLI](cli.md), and so on) may rely "
-"on. The API is built from the Smithy model (`model/model/pagetray.smithy`; "
+"This page describes the shapes that callers of pagetray (roster, callboard, "
+"the `pagetray` command of the [CLI](../cli.html), and so on) may rely on. "
+"The API is built from the Smithy model (`model/model/pagetray.smithy`; "
 "namespace `ai.pagetray`). The protocol is `aws.protocols#restJson1`."
 
-#: src/api.md
-msgid ""
-"守るのは、データ（メッセージの記録と、その送り手）と、そこから決まる振る舞い"
-"（書き足しは届く順に依らない・状態は前へだけ進む など）。"
+#: src/api-reference/index.md
+msgid "守るのは、データ（メッセージの記録と、その送り手）と、そこから決まる振る舞い（書き足しは届く順に依らない・状態は前へだけ進む など）。"
 msgstr ""
 "What is guaranteed is the data (message records and their senders) and the "
 "behavior that follows from it (appends do not depend on the order of "
 "arrival, states only move forward, and so on)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"ページと file（2.x の `CreatePage`・`ListPages`・`SetReplyState`・"
-"`AddReviewMarks`・`DeletePages`・`CreateFile`・`ListFiles`・`DeleteFiles`・"
-"`GetPageFacets`・`ListReviews`・`GetFileRules` と、ページの本文・file の中身"
-"の道）は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-"
-"shelf) に移した。pagetray のそれらの道は、生成した層の 404 "
-"`UnknownOperationException`（知らない道と同じ）を返す。"
+"ページと file（2.x の "
+"`CreatePage`・`ListPages`・`SetReplyState`・`AddReviewMarks`・`DeletePages`・`Cre"
+"ateFile`・`ListFiles`・`DeleteFiles`・`GetPageFacets`・`ListReviews`・`GetFileRul"
+"es` と、ページの本文・file の中身の道）は、3.0.0 で "
+"[artifact-shelf](https://github.com/uraitakahito/artifact-shelf) "
+"に移した。pagetray のそれらの道は、生成した層の 404 `UnknownOperationException`（知らない道と同じ）を返す。"
 msgstr ""
 "Pages and files (the 2.x `CreatePage`, `ListPages`, `SetReplyState`, "
 "`AddReviewMarks`, `DeletePages`, `CreateFile`, `ListFiles`, `DeleteFiles`, "
 "`GetPageFacets`, `ListReviews`, `GetFileRules`, and the routes for page "
-"bodies and file contents) were moved to [artifact-shelf](https://github.com/"
-"uraitakahito/artifact-shelf) in 3.0.0. pagetray's routes for them return the "
-"generated layer's 404 `UnknownOperationException` (the same as an unknown "
-"route)."
+"bodies and file contents) were moved to "
+"[artifact-shelf](https://github.com/uraitakahito/artifact-shelf) in 3.0.0. "
+"pagetray's routes for them return the generated layer's 404 "
+"`UnknownOperationException` (the same as an unknown route)."
 
-#: src/api.md
-msgid "API の参照（OpenAPI）"
-msgstr "API reference (OpenAPI)"
-
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"[API の参照（OpenAPI）](api-reference/index.html) のページは、定義から作った "
-"OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物。操作ご"
-"との道・引数・本文の欄・答え・誤りの形を、定義のとおりに見られる。"
+"このページの上の章（「共通の決まり」から「定義の取り方」まで）は、手で書いた決まり。その下の操作ごとの道・引数・本文の欄・答え・誤りの形は、定義から作っ"
+"た OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) "
+"で描いた物で、定義のとおりに見られる。"
 msgstr ""
-"The [API reference (OpenAPI)](api-reference/index.html) page renders the "
-"OpenAPI (3.1) document generated from the model with "
-"[Redoc](https://github.com/Redocly/redoc). It shows each operation's route, "
-"parameters, body fields, responses and errors exactly as the model defines "
-"them."
+"The sections at the top of this page (from \"Common rules\" to \"How the "
+"model is fetched\") are the hand-written rules. Below them, the route, "
+"parameters, body fields, responses and error shapes of each operation are "
+"the OpenAPI document (3.1) generated from the model, rendered with "
+"[Redoc](https://github.com/Redocly/redoc), so you can see them exactly as "
+"the model defines them."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開"
-"いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。"
+"操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開いても説明は日本語で、Redoc "
+"の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語版では英語。"
 msgstr ""
-"The descriptions are the doc text written in the model, as is (Japanese). "
-"Even when you open the page from the English documentation, the "
-"descriptions are in Japanese, while Redoc's own labels (headings such as "
-"`Responses`) are in English."
+"The description of each operation is the doc text written in the model, as "
+"is (Japanese). Even on the English page, those descriptions are in "
+"Japanese, while Redoc's own labels (headings such as `Responses`) are in "
+"English. The hand-written sections are in English on the English page."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・"
-"logs）・守りの層・書き足しの決まりは、この章にだけ書く。"
+"OpenAPI に載るのは定義の 4 "
+"つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・logs）・守りの層・書き足しの決まりは、手で書いた章にだけある。"
 msgstr ""
-"It lists only the 4 operations in the model (\"Operation\" below) and their "
-"errors. The hand-written routes (SSE, backup, logs), the guard layer and "
-"the rules for appending are described only in this chapter."
+"The OpenAPI document lists the model's 4 operations (\"Operation\" below) "
+"and their errors. The hand-written routes (SSE, backup, logs), the guard "
+"layer and the appending rules are only in the hand-written sections."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"OpenAPI の JSON は `docs/api-reference/pagetray.openapi.json`。`ci/gen.sh` が"
-"定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発]"
-"(development.md) の「定義と生成」）。"
+"手で書いた章の原文は `docs/api-guide/src/guide.md`（英語は `docs/po/en.po` "
+"の訳）。`ci/docs-build.sh` が日本語と英語の Markdown にして、このページの OpenAPI の頭の説明に入れる。"
+msgstr ""
+"The source of the hand-written sections is `docs/api-guide/src/guide.md` "
+"(the English comes from the translation in `docs/po/en.po`). "
+"`ci/docs-build.sh` turns it into Japanese and English Markdown and puts it "
+"into the top description of the OpenAPI document on this page."
+
+#: src/api-reference/index.md
+msgid ""
+"OpenAPI の JSON は `docs/api-reference/pagetray.openapi.json`。`ci/gen.sh` "
+"が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](../development.html) "
+"の「定義と生成」）。"
 msgstr ""
 "The OpenAPI JSON is `docs/api-reference/pagetray.openapi.json`. `ci/gen.sh` "
 "generates it from the model, and `ci/gen.sh --check` in CI checks that it "
-"matches the model (\"Model and generation\" in [Development](development.md))."
+"matches the model (\"Model and generation\" in "
+"[Development](../development.html))."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "共通の決まり"
 msgstr "Common rules"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"castlist の API の「[共通の決まり](https://uraitakahito.github.io/castlist/"
-"api.html)」と同じ決まりに従う。共通の形（誤り・時刻・ページ送り）は、"
-"castlist の定義の `ai.common` を、castlist の release の tag で固めて取る（下"
-"の「定義の取り方」）。"
+"castlist の API "
+"の「[共通の決まり](https://uraitakahito.github.io/castlist/api.html)」と同じ決まりに従う。共通の形（"
+"誤り・時刻・ページ送り）は、castlist の定義の `ai.common` を、castlist の release の tag "
+"で固めて取る（下の「定義の取り方」）。"
 msgstr ""
-"pagetray follows the same rules as \"[Common rules](https://"
-"uraitakahito.github.io/castlist/api.html)\" in castlist's API. The common "
-"shapes (errors, time, paging) are castlist's `ai.common`, fetched and pinned "
-"at a castlist release tag (see \"How the model is fetched\" below)."
+"pagetray follows the same rules as \"[Common "
+"rules](https://uraitakahito.github.io/castlist/api.html)\" in castlist's "
+"API. The common shapes (errors, time, paging) are castlist's `ai.common`, "
+"fetched and pinned at a castlist release tag (see \"How the model is "
+"fetched\" below)."
 
-#: src/api.md src/release.md
+#: src/api-reference/index.md src/release.md
 msgid "決まり"
 msgstr "Rule"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "形"
 msgstr "Shape"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "道の頭"
 msgstr "Path prefix"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "API は `/api/` の下。`/healthz` だけは外"
 msgstr "The API lives under `/api/`. Only `/healthz` is outside it"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "protocol"
 msgstr "protocol"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`aws.protocols#restJson1`。誤りの種類は header `X-Amzn-Errortype` と本文の "
-"`message`"
+"`aws.protocols#restJson1`。誤りの種類は header `X-Amzn-Errortype` と本文の `message`"
 msgstr ""
-"`aws.protocols#restJson1`. The kind of an error is in the header `X-Amzn-"
-"Errortype`, with `message` in the body"
+"`aws.protocols#restJson1`. The kind of an error is in the header "
+"`X-Amzn-Errortype`, with `message` in the body"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "欄と引数の名"
 msgstr "Names of fields and parameters"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"camelCase（`sessionIssuer`・`sessionRef`・`sentAt`・`deliveredAt`・"
-"`replyTo`・`createdAt`・`updatedAt`・`maxResults`・`nextToken`）"
+"camelCase（`sessionIssuer`・`sessionRef`・`sentAt`・`deliveredAt`・`replyTo`・`cre"
+"atedAt`・`updatedAt`・`maxResults`・`nextToken`）"
 msgstr ""
 "camelCase (`sessionIssuer`, `sessionRef`, `sentAt`, `deliveredAt`, "
 "`replyTo`, `createdAt`, `updatedAt`, `maxResults`, `nextToken`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "時刻"
 msgstr "Time"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻"
-"（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字"
-"（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる"
+"RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 "
+"で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる"
 msgstr ""
-"RFC 3339 in UTC (ending in `Z`; `ai.common#DateTime`). A time with an offset "
-"(`+09:00`) is refused with 400 by the generated layer. Stored strings are "
-"normalized to UTC, to the millisecond, 24 characters "
+"RFC 3339 in UTC (ending in `Z`; `ai.common#DateTime`). A time with an "
+"offset (`+09:00`) is refused with 400 by the generated layer. Stored "
+"strings are normalized to UTC, to the millisecond, 24 characters "
 "(`2026-11-24T00:00:00.000Z`), so string order is time order"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "誤り"
 msgstr "Errors"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"定義に書いた型だけ: 400 `ValidationException`・500 `InternalError`（server の"
-"中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 "
-"`Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。"
-"`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 "
-"`Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成し"
-"た層の外の道（SSE・backup・logs）の誤りも、同じ形で返す（logs の 404 "
-"`NotFound` も）。生成した層が自分で返す物は、知らない道の 404 "
-"`UnknownOperationException`（本文は `{}`）・知っている道の違う method の "
-"405・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 "
+"定義に書いた型だけ: 400 `ValidationException`・500 `InternalError`（server "
+"の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 "
+"`Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 "
+"`Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` "
+"に置き、どの操作の誤りにも入る。生成した層の外の道（SSE・backup・logs）の誤りも、同じ形で返す（logs の 404 `NotFound` "
+"も）。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・知っている道の違う "
+"method の 405・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 "
 "`UnsupportedMediaTypeException`"
 msgstr ""
 "Only the types written in the model: 400 `ValidationException`, 500 "
-"`InternalError` (a failure inside the server; the reason goes to the log and "
-"the response is a fixed message; no `@retryable`), 503 `Unavailable` (busy, "
-"timed out, or castlist, which it calls, not answering; `@retryable`). The "
-"403 `Forbidden`, 413 `PayloadTooLarge`, and 503 `Unavailable` that the guard "
-"layer returns are in the service's `errors`, so they are part of every "
-"operation's errors. Routes outside the generated layer (SSE, backup, logs) "
-"return errors in the same shape (including the 404 `NotFound` of logs). The "
-"generated layer itself returns 404 `UnknownOperationException` for an "
-"unknown route (the body is `{}`), 405 for a known route with a different "
-"method, 400 `SerializationException` for parameters it cannot read, and 415 "
-"`UnsupportedMediaTypeException` for a wrong `Content-Type`"
+"`InternalError` (a failure inside the server; the reason goes to the log "
+"and the response is a fixed message; no `@retryable`), 503 `Unavailable` "
+"(busy, timed out, or castlist, which it calls, not answering; "
+"`@retryable`). The 403 `Forbidden`, 413 `PayloadTooLarge`, and 503 "
+"`Unavailable` that the guard layer returns are in the service's `errors`, "
+"so they are part of every operation's errors. Routes outside the generated "
+"layer (SSE, backup, logs) return errors in the same shape (including the "
+"404 `NotFound` of logs). The generated layer itself returns 404 "
+"`UnknownOperationException` for an unknown route (the body is `{}`), 405 "
+"for a known route with a different method, 400 `SerializationException` for "
+"parameters it cannot read, and 415 `UnsupportedMediaTypeException` for a "
+"wrong `Content-Type`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "誤りの文の言語"
 msgstr "Language of error messages"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言"
-"語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ"
-"（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初"
-"めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、"
-"英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と "
-"roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-"
-"Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（backup・logs）"
-"が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の "
-"400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 "
-"`SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言"
-"語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発]"
-"(development.md) の「外に出す文」）"
+"誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 "
+"から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と "
+"`q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` "
+"など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](../cli.html) と roster "
+"と callboard "
+"は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（backup・logs）が"
+"断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 "
+"`SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は "
+"`crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](../development.html) "
+"の「外に出す文」）"
 msgstr ""
-"The error `message` is returned in the language of the request's `Accept-"
-"Language` (since 2.1.0). The languages are Japanese (`ja`) and English "
-"(`en`). The list is read from the front and the first match is chosen (`ja-"
-"JP` means `ja`. The weights `;q=` and `q=0` are ignored. If there are two "
-"header lines, only the first is read). **No header, `*`, or a language that "
-"is neither (such as `fr`) gives English.** To receive Japanese, send `Accept-"
-"Language: ja` (the [CLI](cli.md), roster, and callboard always send a "
-"language). The error type (`X-Amzn-Errortype`) and the status code do not "
-"change with the language. Refusals from the guard layer and from the hand-"
-"written routes (backup, logs) follow the same rule. Messages the generated "
-"layer returns by itself (the 400 from validating the model's shapes, a body "
-"the generated layer cannot read, an unknown route) are always in English "
-"(even for the same 400 `SerializationException`, the message for a body the "
-"guard layer cannot read to the end is in the request's language). The "
-"messages are in `crates/server/locales/{en,ja}/main.ftl` (see \"User-facing "
-"text\" in [Development](development.md) for how to add one)"
+"The error `message` is returned in the language of the request's "
+"`Accept-Language` (since 2.1.0). The languages are Japanese (`ja`) and "
+"English (`en`). The list is read from the front and the first match is "
+"chosen (`ja-JP` means `ja`. The weights `;q=` and `q=0` are ignored. If "
+"there are two header lines, only the first is read). **No header, `*`, or a "
+"language that is neither (such as `fr`) gives English.** To receive "
+"Japanese, send `Accept-Language: ja` (the [CLI](../cli.html), roster, and "
+"callboard always send a language). The error type (`X-Amzn-Errortype`) and "
+"the status code do not change with the language. Refusals from the guard "
+"layer and from the hand-written routes (backup, logs) follow the same rule. "
+"Messages the generated layer returns by itself (the 400 from validating the "
+"model's shapes, a body the generated layer cannot read, an unknown route) "
+"are always in English (even for the same 400 `SerializationException`, the "
+"message for a body the guard layer cannot read to the end is in the "
+"request's language). The messages are in "
+"`crates/server/locales/{en,ja}/main.ftl` (see \"User-facing text\" in "
+"[Development](../development.html) for how to add one)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "ページ送り"
 msgstr "Paging"
 
-#: src/api.md
-msgid ""
-"`@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` を"
-"そのまま渡す"
+#: src/api-reference/index.md
+msgid "`@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す"
 msgstr ""
 "`@paginated`. Pass `maxResults` (1 to 1000; default 100) and the previous "
 "response's `nextToken` as is"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "状態の数"
 msgstr "Status codes"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"決まっている物は `@http` の `code`。答えで替わる物だけ `@httpResponseCode`"
-"（`PutMessage` の 201・200）"
+"決まっている物は `@http` の `code`。答えで替わる物だけ `@httpResponseCode`（`PutMessage` の "
+"201・200）"
 msgstr ""
 "A fixed one is the `code` of `@http`. Only a code that depends on the "
 "outcome uses `@httpResponseCode` (the 201 and 200 of `PutMessage`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "決まった字の欄"
 msgstr "Fields with fixed values"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"メッセージの記録の `state` などは、enum でなく `@pattern` の字で書く"
-"（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る "
-"enum を空の字から作って落ちる）"
+"メッセージの記録の `state` などは、enum でなく `@pattern` の字で書く（castlist と同じ訳: "
+"codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って落ちる）"
 msgstr ""
 "The `state` of a message record and the like are written as `@pattern` "
-"strings, not enums (for the same reason as castlist: the protocol tests that "
-"codegen-server 0.1.40 generates build a required enum from an empty string "
-"and fail)"
+"strings, not enums (for the same reason as castlist: the protocol tests "
+"that codegen-server 0.1.40 generates build a required enum from an empty "
+"string and fail)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "知らない欄と引数"
 msgstr "Unknown fields and parameters"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "restJson1 は読み飛ばす。重ねられない引数を 2 度付ければ初めの物を使う"
 msgstr ""
 "restJson1 skips them. If a parameter that cannot repeat is given twice, the "
 "first one is used"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "版"
 msgstr "Versions"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"版の header と版だけを返す道は無い。形の版は、service の版（`GET /healthz` "
-"の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --"
-"diff`。壊す変わりで落ちる）で守る"
+"版の header と版だけを返す道は無い。形の版は、service の版（`GET /healthz` の `version`）と、定義の "
+"release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る"
 msgstr ""
 "There is no version header and no route that returns only the version. The "
 "shape is versioned by the service version (`version` of `GET /healthz`) and "
-"guarded by `smithy diff` against the model at the release tag (`ci/gen.sh --"
-"diff`; it fails on breaking changes)"
+"guarded by `smithy diff` against the model at the release tag (`ci/gen.sh "
+"--diff`; it fails on breaking changes)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の"
-"数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語と版で変わ"
-"る: 上の表の「誤りの文の言語」）。"
+"呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` "
+"で見分ける。`message` の字は、頼みの言語と版で変わる: 上の表の「誤りの文の言語」）。"
 msgstr ""
-"Callers must skip fields they do not know and must not branch on the text of "
-"`message` (tell errors apart by the status code and `X-Amzn-Errortype`. The "
-"text of `message` changes with the request's language and with the version: "
-"see \"Language of error messages\" in the table above)."
+"Callers must skip fields they do not know and must not branch on the text "
+"of `message` (tell errors apart by the status code and `X-Amzn-Errortype`. "
+"The text of `message` changes with the request's language and with the "
+"version: see \"Language of error messages\" in the table above)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "操作"
 msgstr "Operation"
 
-#: src/api.md
+#: src/api-reference/index.md
+msgid "道"
+msgstr "Route"
+
+#: src/api-reference/index.md
 msgid "`GetHealth`"
 msgstr "`GetHealth`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`GET /healthz`（`{\"status\":\"ok\",\"version\":…,\"legacySenderQueries\":…}"
-"`。数は下の「送り手の古い名」）"
+"`GET /healthz`（`{\"status\":\"ok\",\"version\":…,\"legacySenderQueries\":…}`"
+"。数は下の「送り手の古い名」）"
 msgstr ""
-"`GET /healthz` (`{\"status\":\"ok\",\"version\":…,\"legacySenderQueries\":…}"
-"`; the count is under \"Old sender names\" below)"
+"`GET /healthz` "
+"(`{\"status\":\"ok\",\"version\":…,\"legacySenderQueries\":…}`; the count "
+"is under \"Old sender names\" below)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`PutMessage`"
 msgstr "`PutMessage`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "`PUT /api/projects/{project}/messages/{id}`（本文は JSON。引数 "
-"`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` は 4.0.0 か"
-"ら 400）"
+"`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` は 4.0.0 から 400）"
 msgstr ""
 "`PUT /api/projects/{project}/messages/{id}` (the body is JSON; parameters "
-"`sessionIssuer`, `sessionRef`; the old names `actorIssuer`, `actorRef` are a "
-"400 from 4.0.0)"
+"`sessionIssuer`, `sessionRef`; the old names `actorIssuer`, `actorRef` are "
+"a 400 from 4.0.0)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`ListMessages`"
 msgstr "`ListMessages`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`GET /api/messages`（引数 `project`・`key`・`to`・`from`・`state`・"
-"`heading`・`q`・`sort`・`maxResults`・`nextToken`）"
+"`GET /api/messages`（引数 "
+"`project`・`key`・`to`・`from`・`state`・`heading`・`q`・`sort`・`maxResults`・`nextT"
+"oken`）"
 msgstr ""
 "`GET /api/messages` (parameters `project`, `key`, `to`, `from`, `state`, "
 "`heading`, `q`, `sort`, `maxResults`, `nextToken`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`GetMessageFacets`"
 msgstr "`GetMessageFacets`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`GET /api/messages/facets`（引数 `to`・`from`・`key`。1.2.0 から）"
 msgstr ""
 "`GET /api/messages/facets` (parameters `to`, `from`, `key`; since 1.2.0)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"手の道（Smithy の外）: 新着の知らせ `GET /api/events`（SSE）・`GET /api/"
-"backup`・`GET /api/logs`。画面の道は無い（2.0.0 で外した。下の「画面」）。"
+"手の道（Smithy の外）: 新着の知らせ `GET /api/events`（SSE）・`GET /api/backup`・`GET "
+"/api/logs`。画面の道は無い（2.0.0 で外した。下の「画面」）。"
 msgstr ""
 "Hand-written routes (outside Smithy): new-arrival notices `GET /api/events` "
 "(SSE), `GET /api/backup`, and `GET /api/logs`. There are no screen routes "
 "(removed in 2.0.0; see \"Screens\" below)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`/api/` の下の道は、みな生成した層か、名指した手の道に行く。名指していない道"
-"（2.x のページの本文 `/{project}/{key}/{kind}-{n}.html`・file の中身 `/"
-"{project}/{key}/files/…` も）は、生成した層が 404 "
-"`UnknownOperationException` で答える。"
+"`/api/` の下の道は、みな生成した層か、名指した手の道に行く。名指していない道（2.x のページの本文 "
+"`/{project}/{key}/{kind}-{n}.html`・file の中身 `/{project}/{key}/files/…` "
+"も）は、生成した層が 404 `UnknownOperationException` で答える。"
 msgstr ""
-"Every path under `/api/` goes to the generated layer or to a named hand-"
-"written route. Paths that are not named (including the 2.x page bodies `/"
-"{project}/{key}/{kind}-{n}.html` and file contents `/{project}/{key}/files/…"
-"`) are answered by the generated layer with 404 `UnknownOperationException`."
+"Every path under `/api/` goes to the generated layer or to a named "
+"hand-written route. Paths that are not named (including the 2.x page bodies "
+"`/{project}/{key}/{kind}-{n}.html` and file contents "
+"`/{project}/{key}/files/…`) are answered by the generated layer with 404 "
+"`UnknownOperationException`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file"
-"（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開"
-"いてから名を消し（作る・開く・名を消すは別の task でするので、写しを作る間に"
-"時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める"
-"合図で、写しを作る途中に process が終わった時だけは残り得る）、`application/"
-"vnd.sqlite3`（`Content-Disposition: attachment; filename=\"pages.db\"`）で読"
-"みながら送る。読む接続で作る（写しを作る間、書く物を待たせない）。誤りは "
-"restJson1 の形の 503 `Unavailable`・500 `InternalError`。時間切れは答えの頭ま"
-"で（写しを作る間）を数え、送る間は数えない（下の「守りの層」）。写しを作るの"
-"に 5 秒を過ぎれば 503 `Unavailable`。"
+"`GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の "
+"file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` "
+"で揃ったバックアップを作り、開いてから名を消し（作る・開く・名を消すは別の task でするので、写しを作る間に時間切れで 503 "
+"を返しても、client が切っても、一時の file は残らない。止める合図で、写しを作る途中に process "
+"が終わった時だけは残り得る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; "
+"filename=\"pages.db\"`）で読みながら送る。読む接続で作る（写しを作る間、書く物を待たせない）。誤りは restJson1 の形の "
+"503 `Unavailable`・500 "
+"`InternalError`。時間切れは答えの頭まで（写しを作る間）を数え、送る間は数えない（下の「守りの層」）。写しを作るのに 5 秒を過ぎれば "
+"503 `Unavailable`。"
 msgstr ""
 "`GET /api/backup` (`crates/server/src/hand.rs`): it makes a consistent "
-"backup with `VACUUM INTO` in a temporary file next to the DB (`<DB>.backup-"
-"<pid>-<seq>`), opens it, removes the name (making, opening and removing the "
-"name run in a separate task, so the temporary file is not left behind even "
-"when the timeout answers 503 while the copy is being made, or the client "
-"hangs up; it can be left behind only when the process ends on a stop signal "
-"in the middle of making the copy), and streams it as `application/"
-"vnd.sqlite3` (`Content-Disposition: attachment; filename=\"pages.db\"`). It "
-"is made on a read connection (writers are not kept waiting while the copy is "
-"made). Errors are a 503 `Unavailable` or a 500 `InternalError` in the "
-"restJson1 shape. The timeout counts up to the response head (while the copy "
-"is made), not the time spent sending (see \"Guard layer\" below). If making "
-"the copy takes more than 5 seconds, the answer is a 503 `Unavailable`."
+"backup with `VACUUM INTO` in a temporary file next to the DB "
+"(`<DB>.backup-<pid>-<seq>`), opens it, removes the name (making, opening "
+"and removing the name run in a separate task, so the temporary file is not "
+"left behind even when the timeout answers 503 while the copy is being made, "
+"or the client hangs up; it can be left behind only when the process ends on "
+"a stop signal in the middle of making the copy), and streams it as "
+"`application/vnd.sqlite3` (`Content-Disposition: attachment; "
+"filename=\"pages.db\"`). It is made on a read connection (writers are not "
+"kept waiting while the copy is made). Errors are a 503 `Unavailable` or a "
+"500 `InternalError` in the restJson1 shape. The timeout counts up to the "
+"response head (while the copy is made), not the time spent sending (see "
+"\"Guard layer\" below). If making the copy takes more than 5 seconds, the "
+"answer is a 503 `Unavailable`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`GET /api/logs`: `text/plain; charset=utf-8` で、終わり方の印と、古い順の記録"
-"（中身の形は [動かす](run.md) の「落ちた後に調べる」。行の形は仕様に入らな"
-"い）。記録の置き場が無い時（Router を直に呼ぶ試験）は 404（形は restJson1 の "
-"`NotFound`）。"
+"`GET /api/logs`: `text/plain; charset=utf-8` で、終わり方の印と、古い順の記録（中身の形は "
+"[動かす](../run.html) の「落ちた後に調べる」。行の形は仕様に入らない）。記録の置き場が無い時（Router を直に呼ぶ試験）は "
+"404（形は restJson1 の `NotFound`）。"
 msgstr ""
-"`GET /api/logs`: `text/plain; charset=utf-8`, with the run marks and the log "
-"lines oldest first (the format is in \"Investigating after a crash\" in "
-"[Running](run.md); the line format is not part of the specification). "
+"`GET /api/logs`: `text/plain; charset=utf-8`, with the run marks and the "
+"log lines oldest first (the format is in \"Investigating after a crash\" in "
+"[Running](../run.html); the line format is not part of the specification). "
 "Without a log place (tests that call the Router directly), it is a 404 (in "
 "the restJson1 `NotFound` shape)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "送り手"
 msgstr "Senders"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随す"
-"る id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](glossary.md)（セッ"
-"ションの本当の id と名を持つ、pagetray を動かす環境の別の container のサー"
-"バー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、"
-"残した物は変えない。"
+"メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する "
+"id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](../glossary.html)（セッションの本当の "
+"id と名を持つ、pagetray を動かす環境の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist "
+"の答えが変わっても、残した物は変えない。"
 msgstr ""
 "When an attached id (`sessionIssuer`, `sessionRef`) is written on a write "
 "from the sending side of a message record (\"Rules for appending\" below), "
-"the store asks [castlist](glossary.md) (a server in another container in the "
-"environment that runs pagetray, holding the true id and name of each "
+"the store asks [castlist](../glossary.html) (a server in another container "
+"in the environment that runs pagetray, holding the true id and name of each "
 "session) for the sender and records the answer with it. Even if castlist's "
 "answer changes later, what was recorded is not changed."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:"
-"<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無"
-"い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす "
-"binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に "
-"`Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 "
-"`PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても"
-"読まない。形の違う値でも起きる）。"
+"castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの "
+"`/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist "
+"は無い。起こす binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` "
+"で見て、形が違えば止まる。画面の link の頭 `PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 "
+"で画面と一緒に無くした（書いてあっても読まない。形の違う値でも起きる）。"
 msgstr ""
 "castlist's location is `PAGETRAY_CASTLIST_URL` (where to ask). Only the "
 "shape `http://<host>:<port>` is accepted (a trailing `/` is fine; a path, a "
@@ -2260,12 +2117,11 @@ msgstr ""
 "2.0.0 together with the screens (it is not read even if set; the server "
 "starts even with a malformed value)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "聞くのは `ResolveSessions`（`POST /api/sessions/resolve`、本文 "
-"`{\"issuer\":…,\"refs\":[…]}`）を 1 度。castlist の定義から作った client"
-"（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待"
-"つ間、書く接続を握らない）。"
+"`{\"issuer\":…,\"refs\":[…]}`）を 1 度。castlist の定義から作った "
+"client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。"
 msgstr ""
 "pagetray calls `ResolveSessions` (`POST /api/sessions/resolve`, body "
 "`{\"issuer\":…,\"refs\":[…]}`) once, with the client generated from "
@@ -2273,53 +2129,49 @@ msgstr ""
 "write transaction (the write connection is not held while waiting for "
 "castlist)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "HTTP の client は、`aws-smithy-http-client` の hyper の作りの、TLS の無い "
-"HTTP/1.1（`Builder::new().build_http()`。features は `default-client` だけ。"
-"`default-client` は証明書を読む crate（`rustls-native-certs`・`rustls-pki-"
-"types`）を引くが、TLS の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は"
-"使い回さない（`pool_max_idle_per_host(0)`。1 度ごとにつなぐので、castlist が"
-"閉じた古い接続で落ちることがない）。"
+"HTTP/1.1（`Builder::new().build_http()`。features は `default-client` "
+"だけ。`default-client` は証明書を読む "
+"crate（`rustls-native-certs`・`rustls-pki-types`）を引くが、TLS "
+"の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は使い回さない（`pool_max_idle_per_host(0)`。1 "
+"度ごとにつなぐので、castlist が閉じた古い接続で落ちることがない）。"
 msgstr ""
-"The HTTP client is the hyper-based, TLS-less HTTP/1.1 client of `aws-smithy-"
-"http-client` (`Builder::new().build_http()`; only the `default-client` "
-"feature. `default-client` pulls in crates that read certificates (`rustls-"
-"native-certs`, `rustls-pki-types`), but no TLS implementation (rustls, aws-"
-"lc, ring, s2n)). Connections are not reused (`pool_max_idle_per_host(0)`; "
-"each call opens a new connection, so a stale connection that castlist closed "
-"cannot make a call fail)."
+"The HTTP client is the hyper-based, TLS-less HTTP/1.1 client of "
+"`aws-smithy-http-client` (`Builder::new().build_http()`; only the "
+"`default-client` feature. `default-client` pulls in crates that read "
+"certificates (`rustls-native-certs`, `rustls-pki-types`), but no TLS "
+"implementation (rustls, aws-lc, ring, s2n)). Connections are not reused "
+"(`pool_max_idle_per_host(0)`; each call opens a new connection, so a stale "
+"connection that castlist closed cannot make a call fail)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の "
 "`operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の "
-"`Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決め"
-"る）。"
+"`Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決める）。"
 msgstr ""
-"Each call waits at most 1 second (connecting, sending, and reading the whole "
-"answer; the client's `operation_timeout`). There are no retries "
+"Each call waits at most 1 second (connecting, sending, and reading the "
+"whole answer; the client's `operation_timeout`). There are no retries "
 "(`RetryConfig::disabled()`; castlist's `Unavailable` is `@retryable`, but "
 "whether to resend is up to pagetray's caller)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` の付いた書"
-"く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付"
-"けない。"
+"castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` "
+"の付いた書く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付けない。"
 msgstr ""
 "castlist refuses requests whose `Host` is not 127.0.0.1 or localhost and "
-"write requests with an `Origin`, so pagetray always sends `Host: 127.0.0.1`, "
-"wherever it connects, and never sends `Origin`."
+"write requests with an `Origin`, so pagetray always sends `Host: "
+"127.0.0.1`, wherever it connects, and never sends `Origin`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答"
-"えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物"
-"とする）・セッションの `id` が `ai.common#SessionId` の形でない（答えに入れて"
-"返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持"
-"つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切"
-"れに任せる。"
+"答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` "
+"の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・セッションの `id` が `ai.common#SessionId` "
+"の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 "
+"字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。"
 msgstr ""
 "Checking the answer: it is treated as unreadable if there is no result for "
 "the asked `ref`, `asOf` is missing (the generated client fills missing "
@@ -2329,446 +2181,432 @@ msgstr ""
 "1 to 128 characters or has control characters. There is no limit on the "
 "answer size; the 1-second timeout bounds it instead."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "castlist の答え"
 msgstr "castlist's answer"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "pagetray の答え"
 msgstr "pagetray's response"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "残す物"
 msgstr "What is stored"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "送り手を知っている"
 msgstr "Knows the sender"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"201 か 200。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`）・"
-"`resolvedAt`（答えの `asOf`）"
+"201 か 200。`sender` に "
+"`issuer`・`ref`・`session`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`）"
 msgstr ""
 "201 or 200. `sender` has `issuer`, `ref`, `session` (`id`, `name`, `kind`), "
 "and `resolvedAt` (the answer's `asOf`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "記録と、送り手の行（答えた時刻は残す字の 24 字）"
 msgstr ""
-"The record and a sender row (the answer time in the stored 24-character form)"
+"The record and a sender row (the answer time in the stored 24-character "
+"form)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "送り手を知らない（`session` が無い）"
 msgstr "Does not know the sender (no `session`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送"
-"り手（…）」。`fieldList` の path は `/sessionRef`）"
+"400 `ValidationException`（`message` は、日本語なら「castlist "
+"に登録の無い送り手（…）」。`fieldList` の path は `/sessionRef`）"
 msgstr ""
 "400 `ValidationException` (`message` says the sender is not registered in "
 "castlist, in the request's language; the `fieldList` path is `/sessionRef`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "何も残さない（書き足しなら何も替えない）"
 msgstr "Nothing is kept (for an append, nothing changes)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "つながらない・1 秒で答えない・2xx でない・読めない"
 msgstr "Cannot connect, no answer within 1 second, not 2xx, or unreadable"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語"
-"なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言"
-"語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は "
-"`no answer within 1 second`・`cannot connect`・`castlist returned <status>`・"
-"`cannot read the answer`・`the answer has an unexpected shape`・`the answer "
-"lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤"
-"りの細かい字（hyper の誤り）は、答えにも記録にも書かない）"
+"503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist "
+"に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect "
+"ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist "
+"returned <status>`・`cannot read the answer`・`the answer has an unexpected "
+"shape`・`the answer lacks the sender that was asked for` の 6 "
+"つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない）"
 msgstr ""
 "503 `Unavailable` (`message` is one sentence per reason castlist cannot be "
 "asked, in the request's language, and tells the caller to wait a moment and "
-"send again. The reason is also written to the log. The log reason is a fixed "
-"English string that does not depend on the request's language (in the form "
-"`castlist: cannot connect ref=…`; the six reasons are `no answer within 1 "
-"second`, `cannot connect`, `castlist returned <status>`, `cannot read the "
-"answer`, `the answer has an unexpected shape`, and `the answer lacks the "
-"sender that was asked for`), as coarse as the answer. The fine detail of "
-"connection errors (hyper's errors) is written neither to the answer nor to "
-"the log)"
+"send again. The reason is also written to the log. The log reason is a "
+"fixed English string that does not depend on the request's language (in the "
+"form `castlist: cannot connect ref=…`; the six reasons are `no answer "
+"within 1 second`, `cannot connect`, `castlist returned <status>`, `cannot "
+"read the answer`, `the answer has an unexpected shape`, and `the answer "
+"lacks the sender that was asked for`), as coarse as the answer. The fine "
+"detail of connection errors (hyper's errors) is written neither to the "
+"answer nor to the log)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "何も残さない"
 msgstr "Nothing"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "castlist が無い（`PAGETRAY_CASTLIST_URL` が空）"
 msgstr "No castlist (`PAGETRAY_CASTLIST_URL` is empty)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "201 か 200。`sender` は `issuer`・`ref` だけ"
 msgstr "201 or 200. `sender` has only `issuer` and `ref`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "記録と、答えの欄の空の送り手の行"
 msgstr "The record and a sender row with empty answer columns"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"呼び手は、`fieldList` に `/sessionRef` のある 400 を「castlist に登録が無い送"
-"り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少"
-"し待ってから送り直す。"
+"呼び手は、`fieldList` に `/sessionRef` のある 400 を「castlist に登録が無い送り手（session が "
+"castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。"
 msgstr ""
-"Callers tell a 400 with `/sessionRef` in `fieldList` apart as \"a sender not "
-"registered in castlist (resend once the session is registered in castlist)"
-"\". On a 503, wait a little and resend."
+"Callers tell a 400 with `/sessionRef` in `fieldList` apart as \"a sender "
+"not registered in castlist (resend once the session is registered in "
+"castlist)\". On a 503, wait a little and resend."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"知らない送り手を 400 にするのは、castlist の `PutEvent` が、引けない `by` を "
-"400 `ValidationException` にするのと同じにするため（誤りの型を増やさない）。"
+"知らない送り手を 400 にするのは、castlist の `PutEvent` が、引けない `by` を 400 "
+"`ValidationException` にするのと同じにするため（誤りの型を増やさない）。"
 msgstr ""
 "An unknown sender is 400 to match castlist's `PutEvent`, which answers an "
 "unresolvable `by` with 400 `ValidationException` (no new error type is "
 "added)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"送り手の行は足すだけ（trigger が書き換えと消すのを断る）で、記録の送り手を入"
-"れるたびに 1 行（同じ送り手でもまとめない）。記録と同じ取引で足す。2.x のペー"
-"ジと file の送り手の行は、3.0.0 の移行でページと file の表を落とした後も残る"
-"（足すだけの表なので消さない）。"
+"送り手の行は足すだけ（trigger が書き換えと消すのを断る）で、記録の送り手を入れるたびに 1 "
+"行（同じ送り手でもまとめない）。記録と同じ取引で足す。2.x のページと file の送り手の行は、3.0.0 の移行でページと file "
+"の表を落とした後も残る（足すだけの表なので消さない）。"
 msgstr ""
 "Sender rows are append-only (triggers refuse updates and deletes), one row "
-"each time the sender of a record is set (the same sender is not merged). The "
-"row is added in the same transaction as the record. The sender rows of 2.x "
-"pages and files remain after the 3.0.0 migration drops the page and file "
-"tables (the table is append-only, so they are not deleted)."
+"each time the sender of a record is set (the same sender is not merged). "
+"The row is added in the same transaction as the record. The sender rows of "
+"2.x pages and files remain after the 3.0.0 migration drops the page and "
+"file tables (the table is append-only, so they are not deleted)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "`sender` は `ai.pagetray#Sender`（`ref` は castlist と同じ "
-"`ai.common#SessionRef`、`session` は `ai.common#SessionSummary`）。server の"
-"骨は、答えにだけ使う形の決まり（`SessionSummary` の `id`・`kind` の "
-"`@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の"
-"頭に `#![allow(dead_code)]` を足す。"
+"`ai.common#SessionRef`、`session` は `ai.common#SessionSummary`）。server "
+"の骨は、答えにだけ使う形の決まり（`SessionSummary` の `id`・`kind` の "
+"`@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に "
+"`#![allow(dead_code)]` を足す。"
 msgstr ""
 "`sender` is `ai.pagetray#Sender` (`ref` is `ai.common#SessionRef` and "
 "`session` is `ai.common#SessionSummary`, the same as castlist). The server "
 "skeleton generates unused validation functions even for constraints used "
-"only in responses (the `@pattern` of `SessionSummary`'s `id` and `kind`), so "
-"`ci/gen.sh` adds `#![allow(dead_code)]` at the top of the skeleton's "
+"only in responses (the `@pattern` of `SessionSummary`'s `id` and `kind`), "
+"so `ci/gen.sh` adds `#![allow(dead_code)]` at the top of the skeleton's "
 "`lib.rs`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "送り手の古い名"
 msgstr "Old sender names"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"3.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist "
-"4.1.0・artifact-shelf 1.1.0 と同じ。t-2gjz）。3.1.0 は古い名と新しい名の両方"
-"を受けた。4.0.0 は古い名を断る（artifact-shelf 2.0.0 と同じ）。"
+"3.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist 4.1.0・artifact-shelf 1.1.0 "
+"と同じ。t-2gjz）。3.1.0 は古い名と新しい名の両方を受けた。4.0.0 は古い名を断る（artifact-shelf 2.0.0 と同じ）。"
 msgstr ""
 "In 3.1.0 the sender was renamed from \"actor\" to \"session\" (the same as "
 "castlist 4.1.0 and artifact-shelf 1.1.0; t-2gjz). 3.1.0 accepted both the "
-"old and the new names. 4.0.0 refuses the old names (the same as artifact-"
-"shelf 2.0.0)."
+"old and the new names. 4.0.0 refuses the old names (the same as "
+"artifact-shelf 2.0.0)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "古い名"
 msgstr "Old name"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "新しい名"
 msgstr "New name"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "3.1.0"
 msgstr "3.1.0"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "4.0.0"
 msgstr "4.0.0"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "引数 `actorIssuer`・`actorRef`（`PutMessage`）"
 msgstr "Parameters `actorIssuer`, `actorRef` (`PutMessage`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sessionIssuer`・`sessionRef`"
 msgstr "`sessionIssuer`, `sessionRef`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "両方受けた"
 msgstr "Both were accepted"
 
-#: src/api.md
-msgid ""
-"古い名が 1 つでもあれば（新しい名と同じ値でも）400 `ValidationException`"
-"（下）"
+#: src/api-reference/index.md
+msgid "古い名が 1 つでもあれば（新しい名と同じ値でも）400 `ValidationException`（下）"
 msgstr ""
 "400 `ValidationException` if any old name is present (even with the same "
 "value as the new name; below)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "答えと新着の知らせの `sender.actor`"
 msgstr "`sender.actor` in answers and new-arrival notifications"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sender.session`"
 msgstr "`sender.session`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "両方載せた（同じ物）"
 msgstr "Both were included (the same value)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`session` だけ"
 msgstr "Only `session`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "DB の列 `senders.actor_*`・索引 `senders_actor`"
 msgstr "DB columns `senders.actor_*`, index `senders_actor`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`session_*`・`senders_session`"
 msgstr "`session_*`, `senders_session`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "替えない"
 msgstr "Not changed"
 
-#: src/api.md
-msgid "移行 `0004_rename_session.sql` で替える（[DB](db.md) の `senders`）"
+#: src/api-reference/index.md
+msgid "移行 `0004_rename_session.sql` で替える（[DB](../db.html) の `senders`）"
 msgstr ""
-"Renamed by migration `0004_rename_session.sql` (`senders` in [DB](db.md))"
+"Renamed by migration `0004_rename_session.sql` (`senders` in "
+"[DB](../db.html))"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古"
-"い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と "
-"sessionRef を使う」。`fieldList` の path は古い名（`actorRef` があれば `/"
-"actorRef`、無ければ `/actorIssuer`）。"
+"古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古い名 actorIssuer・actorRef "
+"は、4.0.0 から受けない。sessionIssuer と sessionRef を使う」。`fieldList` の path "
+"は古い名（`actorRef` があれば `/actorRef`、無ければ `/actorIssuer`）。"
 msgstr ""
 "Refusing the old names: nothing is placed and castlist is not asked. "
 "`message` says, in the request's language, that the old names actorIssuer "
-"and actorRef are refused from 4.0.0 and to use sessionIssuer and sessionRef. "
-"The `fieldList` path is the old name (`/actorRef` if `actorRef` is present, "
-"otherwise `/actorIssuer`)."
+"and actorRef are refused from 4.0.0 and to use sessionIssuer and "
+"sessionRef. The `fieldList` path is the old name (`/actorRef` if `actorRef` "
+"is present, otherwise `/actorIssuer`)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行"
-"書き（`operation=PutMessage issuer=<送り手の issuer か ->`。ref の値は書かな"
-"い）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。"
-"server.log は回るので、数は `/healthz` で見る）。呼ぶ側に古い名が残っていない"
-"かを、この数で見る。"
+"断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 "
+"行書き（`operation=PutMessage issuer=<送り手の issuer か ->`。ref の値は書かない）、`/healthz` "
+"の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` "
+"で見る）。呼ぶ側に古い名が残っていないかを、この数で見る。"
 msgstr ""
-"A refused request writes one warn line `legacy-sender-query` to `logs/"
-"server.log` (`operation=PutMessage issuer=<the sender's issuer or ->`; the "
-"ref value is not written) and adds 1 to `legacySenderQueries` in `/healthz` "
-"(counted since start; server.log rotates, so read the count from `/"
-"healthz`). Use this count to see whether callers still use the old names."
+"A refused request writes one warn line `legacy-sender-query` to "
+"`logs/server.log` (`operation=PutMessage issuer=<the sender's issuer or "
+"->`; the ref value is not written) and adds 1 to `legacySenderQueries` in "
+"`/healthz` (counted since start; server.log rotates, so read the count from "
+"`/healthz`). Use this count to see whether callers still use the old names."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"定義（`model/model/pagetray.smithy`）には、断るために古い名の引数を "
-"`@deprecated` のまま残した（形を持たないと、生成した層が知らない引数として読"
-"み捨てる）。"
+"定義（`model/model/pagetray.smithy`）には、断るために古い名の引数を `@deprecated` "
+"のまま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。"
 msgstr ""
-"The definitions (`model/model/pagetray.smithy`) keep the old parameters with "
-"`@deprecated` so that they can be refused (without a shape, the generated "
-"layer would drop them as unknown parameters)."
+"The definitions (`model/model/pagetray.smithy`) keep the old parameters "
+"with `@deprecated` so that they can be refused (without a shape, the "
+"generated layer would drop them as unknown parameters)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "メッセージの記録（PutMessage・ListMessages）"
 msgstr "Message records (PutMessage, ListMessages)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"ほかの道具（roster。AI の担当どうしのメッセージを NATS で配る）が、「誰が誰に"
-"何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。callboard "
-"の `/messages` が、この記録を見せる。置き場は**見せるだけ**: メッセージを配ら"
-"ず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そ"
-"のまま残して返す。消す操作は無い。"
+"ほかの道具（roster。AI の担当どうしのメッセージを NATS "
+"で配る）が、「誰が誰に何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。callboard の `/messages` "
+"が、この記録を見せる。置き場は**見せるだけ**: "
+"メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そのまま残して返す。消す操作は無い。"
 msgstr ""
 "Another tool (roster, which delivers messages between AI roles over NATS) "
 "puts into the store a copy of the record of \"who sent what to whom, and "
 "when it arrived\" (since 1.1.0). callboard's `/messages` shows these "
-"records. The store **only shows** the records: it does not deliver messages, "
-"does not compare times to decide a state, and has no expiry. The state is "
-"the string the caller wrote, kept and returned as it is. There is no delete "
-"operation."
+"records. The store **only shows** the records: it does not deliver "
+"messages, does not compare times to decide a state, and has no expiry. The "
+"state is the string the caller wrote, kept and returned as it is. There is "
+"no delete operation."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "置く・書き足す（PutMessage）"
 msgstr "Putting and appending (PutMessage)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`PUT /api/projects/{project}/messages/{id}`。同じ project と id に、何度打っ"
-"てもよい。初めての id なら作って 201、もうある id なら書き足して 200。答え"
-"は、書いた後の記録（下の「記録」）。"
+"`PUT /api/projects/{project}/messages/{id}`。同じ project と id に、何度打ってもよい。初めての "
+"id なら作って 201、もうある id なら書き足して 200。答えは、書いた後の記録（下の「記録」）。"
 msgstr ""
 "`PUT /api/projects/{project}/messages/{id}`. It may be sent any number of "
 "times for the same project and id. A new id is created and answered with "
 "201; an existing id is appended to and answered with 200. The response is "
 "the record after the write (\"The record\" below)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "欄・引数"
 msgstr "Field or parameter"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`project`（道）"
 msgstr "`project` (path)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "英数字と `.` `_` `-` で 1〜255 字。`.`・`..`・`api` は 400（server）"
 msgstr ""
-"Alphanumerics and `.` `_` `-`, 1 to 255 characters. `.`, `..`, and `api` are "
-"400 (server)"
+"Alphanumerics and `.` `_` `-`, 1 to 255 characters. `.`, `..`, and `api` "
+"are 400 (server)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`id`（道）"
 msgstr "`id` (path)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"英数字と `.` `_` `-` で 1〜128 字。呼ぶ側が付ける（project の中で 1 つ）。"
-"`.`・`..` は 400（server）"
+"英数字と `.` `_` `-` で 1〜128 字。呼ぶ側が付ける（project の中で 1 つ）。`.`・`..` は 400（server）"
 msgstr ""
 "Alphanumerics and `.` `_` `-`, 1 to 128 characters. The caller assigns it "
 "(unique within the project). `.` and `..` are 400 (server)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sessionIssuer`・`sessionRef`（引数）"
 msgstr "`sessionIssuer`, `sessionRef` (parameters)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"送り手の付随する id（古い名 `actorIssuer`・`actorRef` は 400。下の「送り手の"
-"古い名」）。`sessionIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、"
-"`sessionRef` の形は `ai.common#SessionRef`（castlist と同じ。`種類:値` で、値"
-"は制御字の無い 1〜256 字。空白や `/` も通る）。両方書くか、両方書かない（片方"
-"だけは 400）。castlist に聞いて残すのは、「送った側」の書き込みの時だけ（下の"
-"「書き足しの決まり」）"
+"送り手の付随する id（古い名 `actorIssuer`・`actorRef` は 400。下の「送り手の古い名」）。`sessionIssuer` "
+"は英小文字・数字・`-`・`.` で 1〜64 字、`sessionRef` の形は `ai.common#SessionRef`（castlist "
+"と同じ。`種類:値` で、値は制御字の無い 1〜256 字。空白や `/` も通る）。両方書くか、両方書かない（片方だけは 400）。castlist "
+"に聞いて残すのは、「送った側」の書き込みの時だけ（下の「書き足しの決まり」）"
 msgstr ""
-"The sender's attached id (the old names `actorIssuer`, `actorRef` are a 400; "
-"\"Old sender names\" below). `sessionIssuer` is 1 to 64 lowercase letters, "
-"digits, `-`, and `.`; `sessionRef` has the shape `ai.common#SessionRef` "
-"(same as castlist: `kind:value`, where the value is 1 to 256 characters "
-"without control characters; spaces and `/` pass). Give both or neither (only "
-"one is 400). castlist is asked and the answer recorded only on a write from "
-"the sending side (\"Rules for appending\" below)"
+"The sender's attached id (the old names `actorIssuer`, `actorRef` are a "
+"400; \"Old sender names\" below). `sessionIssuer` is 1 to 64 lowercase "
+"letters, digits, `-`, and `.`; `sessionRef` has the shape "
+"`ai.common#SessionRef` (same as castlist: `kind:value`, where the value is "
+"1 to 256 characters without control characters; spaces and `/` pass). Give "
+"both or neither (only one is 400). castlist is asked and the answer "
+"recorded only on a write from the sending side (\"Rules for appending\" "
+"below)"
 
-#: src/api.md src/db.md src/glossary.md
+#: src/api-reference/index.md src/db.md src/glossary.md
 msgid "`key`"
 msgstr "`key`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "任意。Key（課題の名）。`project` と同じ形（`.`・`..` は 400）"
 msgstr ""
 "Optional. Key (the name of an issue). The same shape as `project` (`.` and "
 "`..` are 400)"
 
-#: src/api.md src/db.md
+#: src/api-reference/index.md src/db.md
 msgid "`heading`"
 msgstr "`heading`"
 
-#: src/api.md
-msgid ""
-"要る。メッセージの見出しの名。英小文字で始まり、英小文字・数字・`-` で 1〜32 "
-"字（名の一覧は server が持たない）"
+#: src/api-reference/index.md
+msgid "要る。メッセージの見出しの名。英小文字で始まり、英小文字・数字・`-` で 1〜32 字（名の一覧は server が持たない）"
 msgstr ""
 "Required. The name of the message heading. Starts with a lowercase letter, "
 "then lowercase letters, digits, and `-`, 1 to 32 characters (the server "
 "holds no list of names)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`from`・`to`"
 msgstr "`from`, `to`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "要る。送り手・受け手の名。1〜200 字"
 msgstr ""
 "Required. The names of the sender and the recipient. 1 to 200 characters"
 
-#: src/api.md src/db.md
+#: src/api-reference/index.md src/db.md
 msgid "`text`"
 msgstr "`text`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "要る。本文。1〜8000 字。字のまま持つ（HTML として解釈しない）"
 msgstr ""
 "Required. The body text. 1 to 8000 characters. Kept as plain text (not "
 "interpreted as HTML)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sentAt`"
 msgstr "`sentAt`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "要る。送った時刻。UTC の RFC 3339 で、ミリ秒まで（細かい時刻は 400）"
 msgstr ""
 "Required. The time it was sent. RFC 3339 in UTC, down to milliseconds (a "
 "finer time is 400)"
 
-#: src/api.md src/db.md src/glossary.md
+#: src/api-reference/index.md src/db.md src/glossary.md
 msgid "`state`"
 msgstr "`state`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "要る。下の「状態」のどれか"
 msgstr "Required. One of the states in \"States\" below"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`deliveredAt`"
 msgstr "`deliveredAt`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "任意。届いた時刻（`sentAt` と同じ形）"
 msgstr "Optional. The time it arrived (the same shape as `sentAt`)"
 
-#: src/api.md src/db.md
+#: src/api-reference/index.md src/db.md
 msgid "`via`"
 msgstr "`via`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "任意。どの時に渡したかの名（`heading` と同じ形）"
 msgstr ""
-"Optional. The name of the moment at which it was handed over (the same shape "
-"as `heading`)"
+"Optional. The name of the moment at which it was handed over (the same "
+"shape as `heading`)"
 
-#: src/api.md src/db.md
+#: src/api-reference/index.md src/db.md
 msgid "`deliveries`"
 msgstr "`deliveries`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上"
 msgstr ""
 "Optional. The number of times the body text was shown to the recipient "
 "(counted and written by the caller). 1 or more"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`replyTo`"
 msgstr "`replyTo`"
 
-#: src/api.md
-msgid ""
-"任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない）"
+#: src/api-reference/index.md
+msgid "任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない）"
 msgstr ""
-"Optional. The id of the message this one replies to (the same shape as `id`; "
-"whether that record exists is not checked)"
+"Optional. The id of the message this one replies to (the same shape as "
+"`id`; whether that record exists is not checked)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生"
-"成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻"
-"（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。"
+"字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 "
+"`ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は "
+"400 `SerializationException`。"
 msgstr ""
 "Lengths are counted in characters (Unicode code points), not bytes. A wrong "
 "length or shape gets 400 `ValidationException` from the generated layer "
@@ -2776,192 +2614,177 @@ msgstr ""
 "offset, or a number) and a body that is not JSON get 400 "
 "`SerializationException`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id "
-"の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・"
-"500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。"
+"検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id の組（400）→ "
+"castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist "
+"に聞かない・何も替えない）。"
 msgstr ""
 "Order of checks: the shapes of the parameters and the body (400) → `.`, "
 "`..`, `api`, the precision of the times, and the attached id pair (400) → "
-"castlist (400, 503; only for a write from the sending side) → DB (503, 500). "
-"A refusal at an earlier step skips the later ones (castlist is not asked and "
-"nothing changes)."
+"castlist (400, 503; only for a write from the sending side) → DB (503, "
+"500). A refusal at an earlier step skips the later ones (castlist is not "
+"asked and nothing changes)."
 
-#: src/api.md
-msgid ""
-"混んでいて書く接続を 2 秒待っても取れなければ 503 `Unavailable`。409 は無い"
-"（同じ id は書き足す）。"
+#: src/api-reference/index.md
+msgid "混んでいて書く接続を 2 秒待っても取れなければ 503 `Unavailable`。409 は無い（同じ id は書き足す）。"
 msgstr ""
 "If the store is busy and the write connection cannot be taken within 2 "
 "seconds, the response is 503 `Unavailable`. There is no 409 (the same id is "
 "appended to)."
 
-#: src/api.md
-msgid ""
-"だれが置いてよいかは、呼ぶ側が持つ。browser の中のページからは書けない（守り"
-"の層が `Origin` の付いた要求を 403）。"
+#: src/api-reference/index.md
+msgid "だれが置いてよいかは、呼ぶ側が持つ。browser の中のページからは書けない（守りの層が `Origin` の付いた要求を 403）。"
 msgstr ""
 "Who may put a record is decided by the caller. A page inside a browser "
 "cannot write (the guard layer answers 403 to requests with an `Origin`)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "状態"
 msgstr "States"
 
-#: src/api.md src/db.md src/glossary.md
+#: src/api-reference/index.md src/db.md src/glossary.md
 msgid "意味"
 msgstr "Meaning"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`waiting`"
 msgstr "`waiting`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "まだ届いていない"
 msgstr "Not delivered yet"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`delivered`"
 msgstr "`delivered`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "届いた"
 msgstr "Delivered"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`undeliverable`"
 msgstr "`undeliverable`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "渡せない"
 msgstr "Cannot be delivered"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`expired`"
 msgstr "`expired`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "期限切れ"
 msgstr "Expired"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`carried`"
 msgstr "`carried`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "ほかの道具で運んだ"
 msgstr "Carried by another tool"
 
-#: src/api.md
-msgid ""
-"置き場は、時刻を比べて状態を決めない。ただし、書き足しでは、状態は前へだけ進"
-"む（下の「書き足しの決まり」）。"
+#: src/api-reference/index.md
+msgid "置き場は、時刻を比べて状態を決めない。ただし、書き足しでは、状態は前へだけ進む（下の「書き足しの決まり」）。"
 msgstr ""
 "The store does not compare times to decide a state. On an append, however, "
 "the state only moves forward (\"Rules for appending\" below)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "書き足しの決まり"
 msgstr "Rules for appending"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "「送った」の記録は送り手の process が、「渡した」の記録は受け手の process "
-"が、別々に・後からまとめて写すことがある。だから「渡した」が「送った」より先"
-"に届くことが、ふつうにある。書き足しは、届く順に依らず、同じ記録になるように"
+"が、別々に・後からまとめて写すことがある。だから「渡した」が「送った」より先に届くことが、ふつうにある。書き足しは、届く順に依らず、同じ記録になるように"
 "する。"
 msgstr ""
 "The record of the send may be copied by the sender's process and the record "
-"of the delivery by the recipient's process, separately and in batches later. "
-"So it is normal for the delivery to arrive before the send. Appending gives "
-"the same record regardless of the order of arrival."
+"of the delivery by the recipient's process, separately and in batches "
+"later. So it is normal for the delivery to arrive before the send. "
+"Appending gives the same record regardless of the order of arrival."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "欄"
 msgstr "Field"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "もうある id に打った時"
 msgstr "When sent for an existing id"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"前へだけ進む。強さは `waiting`＝`carried`（0）＜ `expired`＝`undeliverable`"
-"（1）＜ `delivered`（2）で、今より強い時だけ替える（同じ強さ・弱い時は今のま"
-"ま）。初めて置く時は、来た `state` のまま"
+"前へだけ進む。強さは `waiting`＝`carried`（0）＜ `expired`＝`undeliverable`（1）＜ "
+"`delivered`（2）で、今より強い時だけ替える（同じ強さ・弱い時は今のまま）。初めて置く時は、来た `state` のまま"
 msgstr ""
 "Only moves forward. The strengths are `waiting` = `carried` (0) < `expired` "
 "= `undeliverable` (1) < `delivered` (2), and it changes only when the new "
 "state is stronger than the current one (the same strength or weaker leaves "
 "it as it is). On the first put, the `state` is taken as it comes"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "大きい方を保つ。書かなければ前のまま"
 msgstr "Keeps the larger value. When not written, it stays as it was"
 
-#: src/api.md
-msgid ""
-"`state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無"
-"い）"
+#: src/api-reference/index.md
+msgid "`state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無い）"
 msgstr ""
 "Set only when the `state` changed or while it is still empty. When not "
 "written, it stays as it was (there is no way to clear it)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ"
 msgstr ""
-"Set only while it is still empty. Once set, the first time is kept even when "
-"a different time arrives"
+"Set only while it is still empty. Once set, the first time is kept even "
+"when a different time arrives"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo`"
 msgstr "`key`, `heading`, `from`, `to`, `text`, `sentAt`, `replyTo`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時"
-"も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない"
+"初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時も見る）。初めに書かなかった `key`・`replyTo` "
+"を、後から入れることもしない"
 msgstr ""
 "Keep the values first put. A different value changes nothing and is not an "
 "error (the shapes are still checked when appending). A `key` or `replyTo` "
 "that was not written at first is not filled in later either"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sender`"
 msgstr "`sender`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り"
-"手だけを残す。まだ空なら入れ、もう入っていれば替えない"
+"「送った側」の書き込み（`state` が `waiting` か `carried` "
+"の書き込み）の送り手だけを残す。まだ空なら入れ、もう入っていれば替えない"
 msgstr ""
 "Only the sender of a write from the sending side (a write whose `state` is "
 "`waiting` or `carried`) is kept. It is set while still empty and is not "
 "replaced once set"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`createdAt`・`updatedAt`"
 msgstr "`createdAt`, `updatedAt`"
 
-#: src/api.md
-msgid ""
-"`createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする"
-"（値が替わらなくても）"
+#: src/api-reference/index.md
+msgid "`createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする（値が替わらなくても）"
 msgstr ""
 "`createdAt` stays the time the record was first received. `updatedAt` "
 "becomes the current time on every append (even when no value changes)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"**送り手と castlist**: castlist に聞くのは、「送った側」の書き込み"
-"（`waiting`・`carried`）に付随する id を書いた時だけ（置く時も書き足す時も。"
-"登録の無い送り手は 400、聞けなければ 503 で、何も替えない）。ほかの `state` "
-"の書き込みは、付随する id が付いていても castlist に聞かず、送り手として残さ"
-"ない（castlist が止まっていても、渡した時刻の書き足しは通る）。初めて行を作っ"
-"た書き込みが「渡した側」なら、送り手は空のままで、後から来た「送った側」の書"
-"き込みの送り手で埋まる。送り手の行（`senders`）を足すのは、記録の送り手を入れ"
-"る時だけ。"
+"**送り手と castlist**: castlist に聞くのは、「送った側」の書き込み（`waiting`・`carried`）に付随する id "
+"を書いた時だけ（置く時も書き足す時も。登録の無い送り手は 400、聞けなければ 503 で、何も替えない）。ほかの `state` "
+"の書き込みは、付随する id が付いていても castlist に聞かず、送り手として残さない（castlist "
+"が止まっていても、渡した時刻の書き足しは通る）。初めて行を作った書き込みが「渡した側」なら、送り手は空のままで、後から来た「送った側」の書き込みの送り手"
+"で埋まる。送り手の行（`senders`）を足すのは、記録の送り手を入れる時だけ。"
 msgstr ""
 "**Sender and castlist**: castlist is asked only when a write from the "
 "sending side (`waiting`, `carried`) has an attached id (on a put and on an "
@@ -2969,198 +2792,183 @@ msgstr ""
 "503, and nothing changes). A write with any other `state` does not ask "
 "castlist and is not kept as the sender, even with an attached id (appending "
 "a delivered time works even while castlist is down). When the write that "
-"first made the row came from the delivering side, the sender stays empty and "
-"is filled by a later write from the sending side. A sender row (`senders`) "
-"is added only when the record's sender is set."
+"first made the row came from the delivering side, the sender stays empty "
+"and is filled by a later write from the sending side. A sender row "
+"(`senders`) is added only when the record's sender is set."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "見る・書く・答えの記録を読むは、書く接続の 1 つの取引。"
 msgstr ""
 "Checking, writing, and reading the answer record happen in one transaction "
 "on the write connection."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-"
-"record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。"
+"`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data "
+"は、同じメッセージの記録（`ai.pagetray#Message`）。"
 msgstr ""
 "The response of `PutMessage`, a row of `ListMessages`, and the data of the "
 "new-arrival notice (`message-record`) are the same message record "
 "(`ai.pagetray#Message`)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・"
-"`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足さ"
-"れた時刻）。"
+"いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`create"
+"dAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。"
 msgstr ""
 "Fields that are always present: `project`, `id`, `heading`, `from`, `to`, "
 "`text`, `sentAt`, `state`, `createdAt` (the time the store first received "
 "it), `updatedAt` (the time of the last append)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・"
-"`sender`（`ai.pagetray#Sender`。上の「送り手」）。"
+"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`sender`（`ai.paget"
+"ray#Sender`。上の「送り手」）。"
 msgstr ""
 "Only when they have a value: `key`, `deliveredAt`, `via`, `deliveries`, "
 "`replyTo`, `sender` (`ai.pagetray#Sender`; \"Senders\" above)."
 
-#: src/api.md
-msgid ""
-"本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、"
-"開く URL は無い）。"
+#: src/api-reference/index.md
+msgid "本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。"
 msgstr ""
 "The body text (`text`) is the text as it was put. There is no `url` or "
 "`path` (a message record has no URL to open)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "探す（ListMessages）"
 msgstr "Searching (ListMessages)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "引数"
 msgstr "Parameter"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`project`・`key`・`to`・`from`・`state`・`heading`"
 msgstr "`project`, `key`, `to`, `from`, `state`, `heading`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "同じ値の物。形は置く時と同じ（違えば 400）"
 msgstr ""
 "Records with the same value. The shapes are the same as when putting "
 "(otherwise 400)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`q`"
 msgstr "`q`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物"
-"（`instr`。大小を分ける。全文の索引は使わない）"
+"前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物（`instr`。大小を分ける。全文の索引は使わない）"
 msgstr ""
 "Leading and trailing spaces are dropped; empty means no filter. Records "
 "whose body text, `from`, or `to` contains `q` (`instr`; case-sensitive; the "
 "full-text index is not used)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`sort`"
 msgstr "`sort`"
 
-#: src/api.md
-msgid ""
-"`-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置い"
-"た順（新しい順なら、後に置いた物が先）"
+#: src/api-reference/index.md
+msgid "`-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先）"
 msgstr ""
 "`-sentAt` (newest sent time first; default) or `sentAt` (oldest first). "
 "Equal times follow the order they were put (newest first puts the later one "
 "first)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`maxResults`・`nextToken`"
 msgstr "`maxResults`, `nextToken`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"上の「ページ送り」（keyset。印の頭は `messages` で、前の頁の最後の行の "
-"`sentAt` と行の id。ほかの検索の印（2.x のページと file の検索の物も）・"
-"`sort` の違う印は 400）"
+"上の「ページ送り」（keyset。印の頭は `messages` で、前の頁の最後の行の `sentAt` と行の id。ほかの検索の印（2.x "
+"のページと file の検索の物も）・`sort` の違う印は 400）"
 msgstr ""
 "\"Paging\" above (keyset; the token starts with `messages` and holds the "
 "`sentAt` and the row id of the last row of the previous page; a token of "
 "another search (including those of the 2.x page and file searches) or of a "
 "different `sort` is 400)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決め"
-"る。辿る間に、前の頁より新しい `sentAt` の記録が置かれても、新しい順の続きに"
-"は出ない。"
+"並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前の頁より新しい `sentAt` "
+"の記録が置かれても、新しい順の続きには出ない。"
 msgstr ""
 "Both the order and the continuation use the `sentAt` the caller wrote, not "
 "the time the store received the record. A record put while walking, with a "
 "`sentAt` newer than the previous page, does not appear in the rest of a "
 "newest-first walk."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤"
-"りは 500。`explain query plan` の試験（`crates/server/tests/messages.rs`）"
-"が、messages を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は"
-"送った時刻の索引（`messages_sent`）の順に読むことを見る。"
+"読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500。`explain "
+"query plan` の試験（`crates/server/tests/messages.rs`）が、messages "
+"を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むことを見る。"
 msgstr ""
 "If a read connection cannot be obtained within 3 seconds (`READ_WAIT`), 503 "
-"`Unavailable`; a DB error is 500. The `explain query plan` test (`crates/"
-"server/tests/messages.rs`) checks that messages are never read end to end "
-"without an index, and that a list without conditions and `nextToken` read in "
-"the order of the sent-time index (`messages_sent`)."
+"`Unavailable`; a DB error is 500. The `explain query plan` test "
+"(`crates/server/tests/messages.rs`) checks that messages are never read end "
+"to end without an index, and that a list without conditions and `nextToken` "
+"read in the order of the sent-time index (`messages_sent`)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "絞り込みの候補と件数（GetMessageFacets）"
 msgstr "Filter choices and counts (GetMessageFacets)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"callboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」"
-"に使う数（1.2.0 から）。`GET /api/messages/facets` の答えは、5 つの並び。どの"
-"並びも `{\"value\":…,\"count\":…}` の並びで、**置き場の全部を数える**（引数で"
-"は絞らない）。件数が 0 の値は出さない。"
+"callboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」に使う数（1.2.0 から）。`GET "
+"/api/messages/facets` の答えは、5 つの並び。どの並びも `{\"value\":…,\"count\":…}` "
+"の並びで、**置き場の全部を数える**（引数では絞らない）。件数が 0 の値は出さない。"
 msgstr ""
 "The numbers callboard's message list screen uses for its filter column and "
-"for \"n not delivered yet\" (since 1.2.0). The answer of `GET /api/messages/"
-"facets` is five lists. Each is a list of `{\"value\":…,\"count\":…}` and "
-"**counts the whole store** (the parameters do not narrow it). Values with a "
-"count of 0 are not listed."
+"for \"n not delivered yet\" (since 1.2.0). The answer of `GET "
+"/api/messages/facets` is five lists. Each is a list of "
+"`{\"value\":…,\"count\":…}` and **counts the whole store** (the parameters "
+"do not narrow it). Values with a count of 0 are not listed."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`states`"
 msgstr "`states`"
 
-#: src/api.md
-msgid ""
-"状態ごとの数。`waiting`・`delivered`・`undeliverable`・`expired`・`carried` "
-"の順"
+#: src/api-reference/index.md
+msgid "状態ごとの数。`waiting`・`delivered`・`undeliverable`・`expired`・`carried` の順"
 msgstr ""
 "The count per state, in the order `waiting`, `delivered`, `undeliverable`, "
 "`expired`, `carried`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`to`・`from`"
 msgstr "`to`, `from`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "受け手・送り手の名ごとの数。件数の多い順（同じなら名の順）に 100 まで"
 msgstr ""
 "The count per recipient name and per sender name. Up to 100, most records "
 "first (by name when equal)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`keys`"
 msgstr "`keys`"
 
-#: src/api.md
-msgid ""
-"Key ごとの数。新しく送られた順に 100 まで（Key を書かずに置いた記録は数えな"
-"い）"
+#: src/api-reference/index.md
+msgid "Key ごとの数。新しく送られた順に 100 まで（Key を書かずに置いた記録は数えない）"
 msgstr ""
 "The count per Key. Up to 100, most recently sent first (records put without "
 "a Key are not counted)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "`projects`"
 msgstr "`projects`"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "project ごとの数。件数の多い順（同じなら名の順）"
 msgstr "The count per project, most records first (by name when equal)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"引数 `to`・`from`・`key` は、画面が今絞っている値。絞らない。書いた値が、その"
-"並びの 100 件に入っていなければ、その値と件数（置き場に無ければ 0）を並びの後"
-"ろに足す（画面が、その値を候補に出して、押して外せるように）。形は "
+"引数 `to`・`from`・`key` は、画面が今絞っている値。絞らない。書いた値が、その並びの 100 "
+"件に入っていなければ、その値と件数（置き場に無ければ 0）を並びの後ろに足す（画面が、その値を候補に出して、押して外せるように）。形は "
 "`ListMessages` の同じ名の引数と同じ（違えば 400）。"
 msgstr ""
 "The parameters `to`, `from`, and `key` are the values the screen is "
@@ -3170,366 +2978,349 @@ msgstr ""
 "value as a choice that can be clicked to clear). Their shapes are the same "
 "as the parameters of the same names in `ListMessages` (400 otherwise)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"5 つの並びは、読む接続の 1 つの取引で読む（同じ時点の数）。`ListMessages` の"
-"答えとは別の時点なので、間に記録が置かれると、数と行が 1 件ずれることがある。"
+"5 つの並びは、読む接続の 1 つの取引で読む（同じ時点の数）。`ListMessages` の答えとは別の時点なので、間に記録が置かれると、数と行が "
+"1 件ずれることがある。"
 msgstr ""
-"The five lists are read in one transaction on the read connection (counts at "
-"the same instant). That instant differs from the answer of `ListMessages`, "
-"so when a record is put in between, the counts and the rows can differ by "
-"one."
+"The five lists are read in one transaction on the read connection (counts "
+"at the same instant). That instant differs from the answer of "
+"`ListMessages`, so when a record is put in between, the counts and the rows "
+"can differ by one."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "誤りは `ListMessages` と同じ。"
 msgstr "Errors are the same as `ListMessages`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "新着の知らせ（SSE）"
 msgstr "Push of new arrivals (SSE)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`GET /api/events`（手の道。`text/event-stream`）。聞き始めた後に、メッセージ"
-"の記録を置く・書き足すたび（`PutMessage`。替わらなかった時も）に、書いた後の"
-"メッセージの記録を 1 件ずつ流す（`crates/server/src/events.rs`）。event の名"
-"は `message-record`、data は `PutMessage` の答えと同じ記録（`ListMessages` の"
-"行と同じ。`status` は入らない）。"
+"`GET /api/events`（手の道。`text/event-stream`）。聞き始めた後に、メッセージの記録を置く・書き足すたび（`PutMe"
+"ssage`。替わらなかった時も）に、書いた後のメッセージの記録を 1 "
+"件ずつ流す（`crates/server/src/events.rs`）。event の名は `message-record`、data は "
+"`PutMessage` の答えと同じ記録（`ListMessages` の行と同じ。`status` は入らない）。"
 msgstr ""
 "`GET /api/events` (a hand-written route; `text/event-stream`). After you "
 "start listening, each time a message record is put or appended to "
 "(`PutMessage`, even when nothing changed), the message record as written is "
 "streamed, one at a time (`crates/server/src/events.rs`). The event name is "
 "`message-record`, and the data is the same record as the answer of "
-"`PutMessage` (the same as a row of `ListMessages`; `status` is not included)."
+"`PutMessage` (the same as a row of `ListMessages`; `status` is not "
+"included)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"2.x の、ページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・"
-"`review`）は、3.0.0 でページと file と一緒に artifact-shelf に移した。"
-"pagetray の流れには、もう来ない。"
+"2.x の、ページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・`review`）は、3.0.0 でページと "
+"file と一緒に artifact-shelf に移した。pagetray の流れには、もう来ない。"
 msgstr ""
 "The 2.x notices for pages, files, replies, and marks (the unnamed event, "
 "`file`, `reply`, `review`) were moved to artifact-shelf together with pages "
 "and files in 3.0.0. They no longer come on pagetray's stream."
 
-#: src/api.md
-msgid ""
-"断った書き込み（400・503 など）は送らない。答えの記録に直せてから送る（直せず"
-"に 500 を返す書き込みは知らせない）。"
+#: src/api-reference/index.md
+msgid "断った書き込み（400・503 など）は送らない。答えの記録に直せてから送る（直せずに 500 を返す書き込みは知らせない）。"
 msgstr ""
 "Refused writes (400, 503, and so on) send nothing. A notice is sent only "
 "after the response record has been built (a write that returns 500 because "
 "the record cannot be built is not announced)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"記録の形は API の答えと同じ camelCase（`sentAt`・`deliveredAt`・"
-"`sender.resolvedAt` など。時刻は答えと同じ字）。"
+"記録の形は API の答えと同じ camelCase（`sentAt`・`deliveredAt`・`sender.resolvedAt` "
+"など。時刻は答えと同じ字）。"
 msgstr ""
 "The records have the same camelCase shape as the API responses (`sentAt`, "
-"`deliveredAt`, `sender.resolvedAt`, and so on; times are the same text as in "
-"the responses)."
+"`deliveredAt`, `sender.resolvedAt`, and so on; times are the same text as "
+"in the responses)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"event の名は `message-record`（`message` は、`EventSource` の既定の event の"
-"型と同じ名なので使わない）。"
+"event の名は `message-record`（`message` は、`EventSource` の既定の event "
+"の型と同じ名なので使わない）。"
 msgstr ""
-"The event name is `message-record` (`message` is not used, because it is the "
-"same name as the default event type of `EventSource`)."
+"The event name is `message-record` (`message` is not used, because it is "
+"the same name as the default event type of `EventSource`)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"broadcast の channel（容量 64）。聞き手が無くても失敗にしない。遅れて取りこぼ"
-"した聞き手は、捨てた分を飛ばして続ける（画面は一覧を読み直せば出る）。記録を"
-"まとめて写し直した時は、遅い聞き手が知らせを落としうる。keep-alive は axum の"
-"既定（15 秒ごとの注釈の行）。"
+"broadcast の channel（容量 "
+"64）。聞き手が無くても失敗にしない。遅れて取りこぼした聞き手は、捨てた分を飛ばして続ける（画面は一覧を読み直せば出る）。記録をまとめて写し直した時は、"
+"遅い聞き手が知らせを落としうる。keep-alive は axum の既定（15 秒ごとの注釈の行）。"
 msgstr ""
 "A broadcast channel (capacity 64). Having no listener is not a failure. A "
 "listener that falls behind skips what was dropped and goes on (the screen "
 "shows it by reloading the list). When records are copied again in bulk, a "
-"slow listener may drop notices. Keep-alive is axum's default (a comment line "
-"every 15 seconds)."
+"slow listener may drop notices. Keep-alive is axum's default (a comment "
+"line every 15 seconds)."
 
-#: src/api.md
-msgid ""
-"守りの層は、ほかの道と同じ（`Host` を見る。時間切れは答えの頭までなので、流し"
-"続ける本文には掛からない）。"
+#: src/api-reference/index.md
+msgid "守りの層は、ほかの道と同じ（`Host` を見る。時間切れは答えの頭までなので、流し続ける本文には掛からない）。"
 msgstr ""
 "The guard layer is the same as for the other routes (it checks `Host`; the "
 "timeout covers only the response head, so it does not cut off the ongoing "
 "stream)."
 
-#: src/api.md src/glossary.md
+#: src/api-reference/index.md src/glossary.md
 msgid "画面"
 msgstr "Screens"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard"
-"（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 から）が、こ"
-"の API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、"
-"3.0.0 から artifact-shelf の物を出す。"
+"pagetray は画面を持たない（2.0.0 "
+"で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 "
+"から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、3.0.0 から "
+"artifact-shelf の物を出す。"
 msgstr ""
 "pagetray has no screens (removed in 2.0.0). The message list is served by "
 "callboard (the server that serves the screens of castlist, artifact-shelf "
-"and pagetray; since 0.4.0) through this API (`http://127.0.0.1:8803/"
-"messages`). From 3.0.0, the page list is served from artifact-shelf."
+"and pagetray; since 0.4.0) through this API "
+"(`http://127.0.0.1:8803/messages`). From 3.0.0, the page list is served "
+"from artifact-shelf."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付"
-"いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無"
-"い（古い URL は閉じる）。"
+"前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 "
+"で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。"
 msgstr ""
-"The former screen paths (`/`, `/{project}/`, `/{project}/{key}/`, `/"
-"messages`, with or without parameters) return 404 and no screen (HTML). "
+"The former screen paths (`/`, `/{project}/`, `/{project}/{key}/`, "
+"`/messages`, with or without parameters) return 404 and no screen (HTML). "
 "There is no redirect to callboard either (the old URLs are closed)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "起こし方"
 msgstr "Starting it"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"起こす binary は `pagetray-server`（`crates/server/src/main.rs`）。image"
-"（`Containerfile`）に `/pagetray-server` の名で入る（[release を出す]"
-"(release.md)）。"
+"起こす binary は "
+"`pagetray-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に "
+"`/pagetray-server` の名で入る（[release を出す](../release.html)）。"
 msgstr ""
 "The startup binary is `pagetray-server` (`crates/server/src/main.rs`). It "
 "goes into the image (`Containerfile`) under the name `/pagetray-server` "
-"([Releasing](release.md))."
+"([Releasing](../release.html))."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、"
-"環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・"
-"`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。"
+"引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → "
+"`LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。"
 msgstr ""
 "It takes no arguments. Given any argument, it prints the usage and exits "
 "with 2. The usage line is printed in the language of the environment (the "
 "first non-empty value of `LC_ALL`, `LC_MESSAGES`, `LANG`; `C` and `POSIX` "
 "mean English), and in English if there is none (since 2.1.0)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "環境変数: `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 "
 "`0.0.0.0:8080`）・`PAGETRAY_CASTLIST_URL`（上の「送り手」）。"
 msgstr ""
 "Environment variables: `PAGETRAY_DB` (default `/data/pages.db`), "
-"`PAGETRAY_LISTEN` (default `0.0.0.0:8080`), and `PAGETRAY_CASTLIST_URL` (see "
-"\"Senders\" above)."
+"`PAGETRAY_LISTEN` (default `0.0.0.0:8080`), and `PAGETRAY_CASTLIST_URL` "
+"(see \"Senders\" above)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も"
-"記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「デー"
-"タ」。記録の置き場に訳を残す）。"
+"起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB "
+"を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。"
 msgstr ""
-"It exits with 1 without starting when the castlist settings are in the wrong "
-"shape (it writes the reason to stderr and creates neither the DB nor the log "
-"place), and when it cannot open the DB (including a DB from a later version; "
-"see \"Data\" below. The reason is left in the log place)."
+"It exits with 1 without starting when the castlist settings are in the "
+"wrong shape (it writes the reason to stderr and creates neither the DB nor "
+"the log place), and when it cannot open the DB (including a DB from a later "
+"version; see \"Data\" below. The reason is left in the log place)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生き"
-"ている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わ"
-"り方の行（`previous: …`）、待ち受けたら起きた行（`pagetray <版> listen=… db=…"
-"`。castlist を設定すれば後ろに ` castlist=…`）。"
+"記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](../run.html) "
+"の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`pagetray <版> "
+"listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。"
 msgstr ""
 "The log place is `logs/` next to the DB (size-rotated log files, run marks, "
-"and the alive mark; \"Investigating after a crash\" in [Running](run.md)). "
-"On start, the first line is how the previous run ended (`previous: …`), and "
-"once listening, the start line (`pagetray <version> listen=… db=…`, followed "
-"by ` castlist=…` when castlist is set)."
+"and the alive mark; \"Investigating after a crash\" in "
+"[Running](../run.html)). On start, the first line is how the previous run "
+"ended (`previous: …`), and once listening, the start line (`pagetray "
+"<version> listen=… db=…`, followed by ` castlist=…` when castlist is set)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書"
-"き、stdout には出さない（下の「守りの層」）。"
+"問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書き、stdout "
+"には出さない（下の「守りの層」）。"
 msgstr ""
-"The one line per request (method, uri, status, latency) goes to the log file "
-"only, not to stdout (see \"Guard layer\" below)."
+"The one line per request (method, uri, status, latency) goes to the log "
+"file only, not to stdout (see \"Guard layer\" below)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走って"
-"いる物を終えてから閉じる（印は `signal` と `stopped`）。知らせの流れは聞き手"
-"が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 秒"
-"（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が "
-"SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded "
-"wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と"
-"見分けられる）。ただし backup の写しを作っている間に合図が来ると、DB を閉じる"
-"のは写しを作り終えるまで待つ（その分は上限に入らない）。"
+"SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる（印は `signal` と "
+"`stopped`）。知らせの流れは聞き手が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 "
+"秒（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が SIGKILL "
+"を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded wait=3s` を書き、DB を閉じて 0 で終わる（印は "
+"`stopped`。固まって切られた時と見分けられる）。ただし backup の写しを作っている間に合図が来ると、DB "
+"を閉じるのは写しを作り終えるまで待つ（その分は上限に入らない）。"
 msgstr ""
 "On SIGTERM and SIGINT it refuses new requests, closes the new-arrival "
 "streams, and finishes what is running before closing (marks `signal` and "
 "`stopped`). A new-arrival stream lasts until the listener hangs up, so it "
-"would not stop without closing them. It waits for running requests for up to "
-"3 seconds (`SHUTDOWN_WAIT`; shorter than the 5-second request timeout and "
-"than the wait before the container stop command sends SIGKILL). After that "
-"it writes `stop wait exceeded wait=3s` to the log, closes the DB, and exits "
-"with 0 (mark `stopped`, so it can be told apart from being killed while "
-"stuck). However, if a signal arrives while a backup copy is being made, "
-"closing the DB waits until the copy is finished (that time is not covered by "
-"the limit)."
+"would not stop without closing them. It waits for running requests for up "
+"to 3 seconds (`SHUTDOWN_WAIT`; shorter than the 5-second request timeout "
+"and than the wait before the container stop command sends SIGKILL). After "
+"that it writes `stop wait exceeded wait=3s` to the log, closes the DB, and "
+"exits with 0 (mark `stopped`, so it can be told apart from being killed "
+"while stuck). However, if a signal arrives while a backup copy is being "
+"made, closing the DB waits until the copy is finished (that time is not "
+"covered by the limit)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "記録の書き手は `crates/server/src/runlog.rs`。"
 msgstr "The log writer is `crates/server/src/runlog.rs`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"試験: 本物の binary を空いた port で起こす物は `crates/server/tests/"
-"server.rs`（守りの層・backup・止め方・起きた行）と `crates/server/tests/"
-"runlog.rs`（前の回の終わり方・問い合わせの行・logs・上限で回る）。道具は "
-"`crates/server/tests/common/server.rs`。backup と logs の中身は `crates/"
-"server/tests/backup.rs`（Router を直に呼ぶ）。"
+"試験: 本物の binary を空いた port で起こす物は "
+"`crates/server/tests/server.rs`（守りの層・backup・止め方・起きた行）と "
+"`crates/server/tests/runlog.rs`（前の回の終わり方・問い合わせの行・logs・上限で回る）。道具は "
+"`crates/server/tests/common/server.rs`。backup と logs の中身は "
+"`crates/server/tests/backup.rs`（Router を直に呼ぶ）。"
 msgstr ""
-"Tests: those that start the real binary on a free port are `crates/server/"
-"tests/server.rs` (guard layer, backup, stopping, the start line) and `crates/"
-"server/tests/runlog.rs` (how the previous run ended, request lines, logs, "
-"rotating at the limit). The helper is `crates/server/tests/common/"
-"server.rs`. The contents of backup and logs are checked in `crates/server/"
-"tests/backup.rs` (calling the Router directly)."
+"Tests: those that start the real binary on a free port are "
+"`crates/server/tests/server.rs` (guard layer, backup, stopping, the start "
+"line) and `crates/server/tests/runlog.rs` (how the previous run ended, "
+"request lines, logs, rotating at the limit). The helper is "
+"`crates/server/tests/common/server.rs`. The contents of backup and logs are "
+"checked in `crates/server/tests/backup.rs` (calling the Router directly)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "守りの層"
 msgstr "Guard layer"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"生成した道と手の道の前に、外から順に掛ける（`crates/server/src/guard.rs`。"
-"castlist と同じ作り）。断る答えは restJson1 の形。"
+"生成した道と手の道の前に、外から順に掛ける（`crates/server/src/guard.rs`。castlist と同じ作り）。断る答えは "
+"restJson1 の形。"
 msgstr ""
 "Applied in front of the generated routes and the hand-written routes, from "
 "the outside in (`crates/server/src/guard.rs`; built the same way as "
 "castlist). Refusals are in the restJson1 shape."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "順"
 msgstr "Order"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "守り"
 msgstr "Guard"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "振る舞い"
 msgstr "Behavior"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "1"
 msgstr "1"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "頭の印"
 msgstr "Header stamps"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"どの答えにも `X-Content-Type-Options: nosniff` と `Referrer-Policy: no-"
-"referrer`。CSP は付けない（HTML を返す道が無い。2.x では、ページの本文と "
-"file の中身の道が付けていた）"
+"どの答えにも `X-Content-Type-Options: nosniff` と `Referrer-Policy: "
+"no-referrer`。CSP は付けない（HTML を返す道が無い。2.x では、ページの本文と file の中身の道が付けていた）"
 msgstr ""
 "Every response gets `X-Content-Type-Options: nosniff` and `Referrer-Policy: "
 "no-referrer`. No CSP is set (there is no route that returns HTML; in 2.x, "
 "the routes for page bodies and file contents set one)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "2"
 msgstr "2"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "問い合わせの記録"
 msgstr "Request log"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"1 つにつき 1 行（method・uri・status・latency。tower-http の TraceLayer）。記"
-"録の file にだけ書き、stdout には出さない。断った物も残る"
+"1 つにつき 1 行（method・uri・status・latency。tower-http の TraceLayer）。記録の file "
+"にだけ書き、stdout には出さない。断った物も残る"
 msgstr ""
 "One line per request (method, uri, status, latency; tower-http's "
 "TraceLayer). Written to the log file only, not to stdout. Refused requests "
 "are logged too"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "3"
 msgstr "3"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "Host と Origin"
 msgstr "Host and Origin"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`Host`（port を外して）が 127.0.0.1・localhost でない要求と、`GET`・`HEAD` の"
-"ほかで `Origin` の付いた要求は、403 `Forbidden`。例外は無い（`Origin` が置き"
-"場自身の `http://<Host>` でも、`Origin: null` でも 403）"
+"`Host`（port を外して）が 127.0.0.1・localhost でない要求と、`GET`・`HEAD` のほかで `Origin` "
+"の付いた要求は、403 `Forbidden`。例外は無い（`Origin` が置き場自身の `http://<Host>` でも、`Origin: "
+"null` でも 403）"
 msgstr ""
-"A request whose `Host` (without its port) is not 127.0.0.1 or localhost, and "
-"a request other than `GET` and `HEAD` that carries an `Origin`, get 403 "
+"A request whose `Host` (without its port) is not 127.0.0.1 or localhost, "
+"and a request other than `GET` and `HEAD` that carries an `Origin`, get 403 "
 "`Forbidden`. There is no exception (403 even when the `Origin` is the store "
 "itself, `http://<Host>`, or `Origin: null`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "HEAD"
 msgstr "HEAD"
 
-#: src/api.md
-msgid ""
-"`GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃え"
-"る）"
+#: src/api-reference/index.md
+msgid "`GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃える）"
 msgstr ""
 "Passed on as `GET`, with the body dropped (the generated skeleton's routes "
 "are GET only, so this layer makes them match)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "4"
 msgstr "4"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "時間切れ"
 msgstr "Timeout"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"答えの頭まで 5 秒（`REQUEST_TIMEOUT`）を過ぎれば 503 `Unavailable`（待ってい"
-"る物は捨てる）。本文を送る間は数えないので、大きな backup の file や新着の知"
-"らせの流れを途中で切らない。試験は `Config` で短くする。接続を待つ長さ（書く "
-"`WRITE_WAIT` 2 秒・読む `READ_WAIT` 3 秒）は、これより短くする（混んでいる時"
-"に「混んでいる」の 503 が先に答える。`crates/server/tests/guard.rs` で止めて"
-"いる）"
+"答えの頭まで 5 秒（`REQUEST_TIMEOUT`）を過ぎれば 503 "
+"`Unavailable`（待っている物は捨てる）。本文を送る間は数えないので、大きな backup の file "
+"や新着の知らせの流れを途中で切らない。試験は `Config` で短くする。接続を待つ長さ（書く `WRITE_WAIT` 2 秒・読む "
+"`READ_WAIT` 3 秒）は、これより短くする（混んでいる時に「混んでいる」の 503 "
+"が先に答える。`crates/server/tests/guard.rs` で止めている）"
 msgstr ""
 "If the response head takes longer than 5 seconds (`REQUEST_TIMEOUT`), 503 "
-"`Unavailable` (what was waiting is dropped). The time spent sending the body "
-"is not counted, so a large backup file or a new-arrival stream is not cut "
-"off. Tests shorten it through `Config`. The connection waits (`WRITE_WAIT` 2 "
-"seconds for writing, `READ_WAIT` 3 seconds for reading) are shorter than "
-"this (so that when busy, the \"busy\" 503 answers first; pinned by `crates/"
-"server/tests/guard.rs`)"
+"`Unavailable` (what was waiting is dropped). The time spent sending the "
+"body is not counted, so a large backup file or a new-arrival stream is not "
+"cut off. Tests shorten it through `Config`. The connection waits "
+"(`WRITE_WAIT` 2 seconds for writing, `READ_WAIT` 3 seconds for reading) are "
+"shorter than this (so that when busy, the \"busy\" 503 answers first; "
+"pinned by `crates/server/tests/guard.rs`)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "5"
 msgstr "5"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "本文の上限"
 msgstr "Body limit"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"16 MiB（`MAX_BODY`。2.x のページと file の上限のまま。メッセージの記録の本文"
-"は、ずっと小さい）。`Content-Length` で超えると言う要求は読まずに、大きさを言"
-"わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。"
-"ちょうど 16 MiB は守りの層を通る（その先で、生成した層が本文の形を見る）。生"
-"成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の"
-"生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが "
-"413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同"
-"じ host の中の roster・CLI・callboard なので、5 秒よりずっと短く届く。遅い送"
-"り手に書く接続を握らせない利点もある）"
+"16 MiB（`MAX_BODY`。2.x のページと file "
+"の上限のまま。メッセージの記録の本文は、ずっと小さい）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は "
+"16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB "
+"は守りの層を通る（その先で、生成した層が本文の形を見る）。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs "
+"の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 "
+"秒の時間切れに数える（送り手は同じ host の中の roster・CLI・callboard なので、5 "
+"秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある）"
 msgstr ""
 "16 MiB (`MAX_BODY`; unchanged from the 2.x limit for pages and files; the "
 "body of a message record is much smaller). A request whose `Content-Length` "
@@ -3540,33 +3331,33 @@ msgstr ""
 "building the input, so the body is read here (the generated smithy-rs layer "
 "also has a body limit setting, but its default is no limit and exceeding it "
 "does not answer 413). Reading the body also counts toward the outer layer's "
-"5-second timeout (the senders are roster, the CLI, and callboard on the same "
-"host, so bodies arrive well within 5 seconds; it also keeps a slow sender "
-"from holding the write connection)"
+"5-second timeout (the senders are roster, the CLI, and callboard on the "
+"same host, so bodies arrive well within 5 seconds; it also keeps a slow "
+"sender from holding the write connection)"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "データ"
 msgstr "Data"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り]"
-"(db.md)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の"
-"表を落とす（当てた後は 2.x の image で開けない。[動かす](run.md) の「3.0.0 に"
-"上げる」は、新しい volume に写して上げる）。"
+"DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB "
+"の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file "
+"の表を落とす（当てた後は 2.x の image で開けない。[動かす](../run.html) の「3.0.0 に上げる」は、新しい volume "
+"に写して上げる）。"
 msgstr ""
-"The DB is SQLite, and its tables are created by the SQL in `crates/server/"
-"migrations/` ([DB schema](db.md)). The 3.0.0 migration "
+"The DB is SQLite, and its tables are created by the SQL in "
+"`crates/server/migrations/` ([DB schema](../db.html)). The 3.0.0 migration "
 "`0003_drop_artifacts.sql` drops the 2.x page and file tables (once it is "
 "applied, the 2.x image cannot open the DB; \"Upgrading to 3.0.0\" in "
-"[Running](run.md) upgrades by copying into a new volume)."
+"[Running](../run.html) upgrades by copying into a new volume)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接"
-"続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・"
-"`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を"
-"当て、`foreign_key_check` に崩れがあれば開かない。"
+"接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 "
+"本（`READ_WAIT` 3 秒）。どの接続も "
+"WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は "
+"memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。"
 msgstr ""
 "Connections are the same as castlist: a single write connection (waiting up "
 "to `WRITE_WAIT`, 2 seconds) and 4 read-only connections (`READ_WAIT`, 3 "
@@ -3574,115 +3365,111 @@ msgstr ""
 "5-second `busy_timeout`, and temporary data in memory. Opening applies the "
 "migrations and refuses to open if `foreign_key_check` finds broken rows."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "0.8.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 "
-"の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済"
-"み）」）。"
+"の切り替え。手順と照らしは [release を出す](../release.html) の「切り替え（済み）」）。"
 msgstr ""
 "The 0.8.x database was moved to a new volume with the v1.0.0 image's "
 "`migrate` (the AI-36 switch-over; the steps and checks are in \"Switch-over "
-"(done)\" in [Releasing](release.md))."
+"(done)\" in [Releasing](../release.html))."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"`_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違"
-"う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行"
-"は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）"
-"は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した"
-"版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で"
-"起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試"
-"験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte "
+"`_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB "
+"は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の "
+"file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB "
+"として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary "
+"は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte "
 "も替わっていないことも見る）。"
 msgstr ""
-"A database whose `_sqlx_migrations` has a version not in `crates/server/"
-"migrations/`, or one whose checksum differs, is not opened (sqlx's migrator "
-"checks before applying anything and refuses). No migration is applied, but "
-"the log place (`logs/`) and the WAL files (`-wal`, `-shm`) are written. If "
-"the missing version is later than this server's newest version, it is "
-"refused as a database written by a later version (one that added "
-"migrations), with the reason \"a database of a newer version than this "
-"server; … start it with the image of the version that wrote it\". Otherwise "
-"the reason is \"DB migration failed: …\". The binary exits with 1. The test "
-"is `crates/server/tests/migrations.rs` (it also checks that the released "
-"migrations have not changed by even one byte)."
+"A database whose `_sqlx_migrations` has a version not in "
+"`crates/server/migrations/`, or one whose checksum differs, is not opened "
+"(sqlx's migrator checks before applying anything and refuses). No migration "
+"is applied, but the log place (`logs/`) and the WAL files (`-wal`, `-shm`) "
+"are written. If the missing version is later than this server's newest "
+"version, it is refused as a database written by a later version (one that "
+"added migrations), with the reason \"a database of a newer version than "
+"this server; … start it with the image of the version that wrote it\". "
+"Otherwise the reason is \"DB migration failed: …\". The binary exits with "
+"1. The test is `crates/server/tests/migrations.rs` (it also checks that the "
+"released migrations have not changed by even one byte)."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid "定義の取り方"
 msgstr "How the model is fetched"
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"pagetray の定義は `model/model/pagetray.smithy`（名前空間 `ai.pagetray`）。共"
-"通の形 `ai.common` は castlist の `model/model/common.smithy` を使う。"
+"pagetray の定義は `model/model/pagetray.smithy`（名前空間 `ai.pagetray`）。共通の形 "
+"`ai.common` は castlist の `model/model/common.smithy` を使う。"
 msgstr ""
 "The pagetray model is `model/model/pagetray.smithy` (namespace "
-"`ai.pagetray`). The common shapes `ai.common` come from castlist's `model/"
-"model/common.smithy`."
+"`ai.pagetray`). The common shapes `ai.common` come from castlist's "
+"`model/model/common.smithy`."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
 "`ci/gen.sh` が、castlist の release の tag（今は `v5.1.1`）の "
-"`common.smithy`・`castlist.smithy`・`sessions.smithy` を `model/castlist/` に"
-"取り、`ci/gen.sh` に固めた SHA-256 と合うかを見てから置く。tag と 3 つの "
-"digest は `ci/gen.sh` の 1 か所に書く。取った定義は commit するので、`ci/"
-"gen.sh --check` は castlist に取りに行かず、入れてある物が digest と合うかを"
-"見る。"
+"`common.smithy`・`castlist.smithy`・`sessions.smithy` を `model/castlist/` "
+"に取り、`ci/gen.sh` に固めた SHA-256 と合うかを見てから置く。tag と 3 つの digest は `ci/gen.sh` の "
+"1 か所に書く。取った定義は commit するので、`ci/gen.sh --check` は castlist に取りに行かず、入れてある物が "
+"digest と合うかを見る。"
 msgstr ""
-"`ci/gen.sh` fetches `common.smithy`, `castlist.smithy` and `sessions.smithy` "
-"at a castlist release tag (now `v5.1.1`) into `model/castlist/`, after "
-"checking that they match the SHA-256 values pinned in `ci/gen.sh`. The tag "
-"and the three digests "
-"are written in one place in `ci/gen.sh`. The fetched model is committed, so "
-"`ci/gen.sh --check` does not fetch from castlist; it checks that the "
-"committed files match the digests."
+"`ci/gen.sh` fetches `common.smithy`, `castlist.smithy` and "
+"`sessions.smithy` at a castlist release tag (now `v5.1.1`) into "
+"`model/castlist/`, after checking that they match the SHA-256 values pinned "
+"in `ci/gen.sh`. The tag and the three digests are written in one place in "
+"`ci/gen.sh`. The fetched model is committed, so `ci/gen.sh --check` does "
+"not fetch from castlist; it checks that the committed files match the "
+"digests."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"1 つの Smithy の build から、3 つの crate を作る: pagetray の server の骨"
-"（`crates/pagetray-sdk/`。smithy-rs の codegen-server 0.1.40・`http-1x`・"
-"`publicConstrainedTypes: false`）と、castlist を呼ぶ crate（`crates/castlist-"
-"client/`。codegen-client 0.1.40 の `rust-client-codegen`。http 1 の形）と、"
-"pagetray を呼ぶ crate（`crates/pagetray-client/`。同じ `rust-client-codegen` "
-"を、`model/smithy-build.json` の `rust-client-codegen::pagetray-client`"
-"（`<plugin>::<名>`）の名でもう 1 度使う）。castlist を呼ぶ crate は送り手を "
-"castlist に聞く処理（上の「送り手」）で、pagetray を呼ぶ crate は人が打つ CLI"
-"（[CLI](cli.md)）で使う。"
+"1 つの Smithy の build から、3 つの crate を作る: pagetray の server "
+"の骨（`crates/pagetray-sdk/`。smithy-rs の codegen-server "
+"0.1.40・`http-1x`・`publicConstrainedTypes: false`）と、castlist を呼ぶ "
+"crate（`crates/castlist-client/`。codegen-client 0.1.40 の "
+"`rust-client-codegen`。http 1 の形）と、pagetray を呼ぶ "
+"crate（`crates/pagetray-client/`。同じ `rust-client-codegen` "
+"を、`model/smithy-build.json` の "
+"`rust-client-codegen::pagetray-client`（`<plugin>::<名>`）の名でもう 1 "
+"度使う）。castlist を呼ぶ crate は送り手を castlist に聞く処理（上の「送り手」）で、pagetray を呼ぶ crate "
+"は人が打つ CLI（[CLI](../cli.html)）で使う。"
 msgstr ""
-"One Smithy build makes three crates: pagetray's server skeleton (`crates/"
-"pagetray-sdk/`; smithy-rs codegen-server 0.1.40, `http-1x`, "
-"`publicConstrainedTypes: false`), the crate that calls castlist (`crates/"
-"castlist-client/`; `rust-client-codegen` from codegen-client 0.1.40, in the "
-"http 1 shape), and the crate that calls pagetray (`crates/pagetray-client/`; "
-"the same `rust-client-codegen` used a second time under the name `rust-"
-"client-codegen::pagetray-client` (`<plugin>::<name>`) in `model/smithy-"
-"build.json`). The castlist crate is used when asking castlist for the sender "
-"(\"Senders\" above), and the pagetray crate is used by the CLI that people "
-"type ([CLI](cli.md))."
+"One Smithy build makes three crates: pagetray's server skeleton "
+"(`crates/pagetray-sdk/`; smithy-rs codegen-server 0.1.40, `http-1x`, "
+"`publicConstrainedTypes: false`), the crate that calls castlist "
+"(`crates/castlist-client/`; `rust-client-codegen` from codegen-client "
+"0.1.40, in the http 1 shape), and the crate that calls pagetray "
+"(`crates/pagetray-client/`; the same `rust-client-codegen` used a second "
+"time under the name `rust-client-codegen::pagetray-client` "
+"(`<plugin>::<name>`) in `model/smithy-build.json`). The castlist crate is "
+"used when asking castlist for the sender (\"Senders\" above), and the "
+"pagetray crate is used by the CLI that people type ([CLI](../cli.html))."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"呼ぶ側の 2 つの crate の既定の features から、https の client（rustls・aws-"
-"lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。pagetray が "
-"castlist を呼ぶのも、CLI が pagetray を呼ぶのも同じ host の中の `http://` だ"
-"けなので、TLS の crate を build しない。HTTP の client は、使う側が設定で渡す"
-"（TLS の無い HTTP/1.1。上の「送り手」）。castlist を 1 度呼べること・1 秒の時"
-"間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の castlist "
+"呼ぶ側の 2 つの crate の既定の features から、https の "
+"client（rustls・aws-lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。pagetray が "
+"castlist を呼ぶのも、CLI が pagetray を呼ぶのも同じ host の中の `http://` だけなので、TLS の crate "
+"を build しない。HTTP の client は、使う側が設定で渡す（TLS の無い HTTP/1.1。上の「送り手」）。castlist を "
+"1 度呼べること・1 秒の時間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の castlist "
 "で止める。"
 msgstr ""
 "The https client (rustls, aws-lc) is removed from the default features of "
 "both calling crates (`ci/gen.sh` replaces one line of `Cargo.toml`). "
 "pagetray calls castlist, and the CLI calls pagetray, only over `http://` "
-"within the same host, so no TLS crate is built. The HTTP client is passed in "
-"by the user through configuration (HTTP/1.1 without TLS; \"Senders\" above). "
-"That castlist is called once, the 1-second timeout, and that requests are "
-"not retried are pinned by `crates/server/tests/senders.rs` with a fake "
-"castlist."
+"within the same host, so no TLS crate is built. The HTTP client is passed "
+"in by the user through configuration (HTTP/1.1 without TLS; \"Senders\" "
+"above). That castlist is called once, the 1-second timeout, and that "
+"requests are not retried are pinned by `crates/server/tests/senders.rs` "
+"with a fake castlist."
 
-#: src/api.md
+#: src/api-reference/index.md
 msgid ""
-"例（`@httpRequestTests`・`@httpResponseTests`）の id は、castlist の定義と 1 "
-"つの model に入るので重なれない。pagetray の物は頭に `Pagetray` を付ける。"
+"例（`@httpRequestTests`・`@httpResponseTests`）の id は、castlist の定義と 1 つの model "
+"に入るので重なれない。pagetray の物は頭に `Pagetray` を付ける。"
 msgstr ""
 "The ids of the examples (`@httpRequestTests`, `@httpResponseTests`) share "
 "one model with castlist's, so they must not collide. pagetray's start with "
@@ -4503,13 +4290,15 @@ msgstr "`docs/`"
 
 #: src/development.md
 msgid ""
-"このドキュメント（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` "
-"が、呼ぶ側との API の仕様。直し方は下の「ドキュメントを直す」"
+"このドキュメント（mdBook）。原文は `docs/src/` の日本語。呼ぶ側との API の仕様は、API "
+"の参照のページ（`docs/api-reference/` と、手で書いた決まり "
+"`docs/api-guide/src/guide.md`）。直し方は下の「ドキュメントを直す」"
 msgstr ""
 "This documentation (mdBook). The source text is the Japanese in "
-"`docs/src/`, and `docs/src/api.md` is the API specification with "
-"callers. For how to edit it, see \"Editing the documentation\" "
-"below"
+"`docs/src/`. The API specification with callers is the API reference page "
+"(`docs/api-reference/` and the hand-written rules in "
+"`docs/api-guide/src/guide.md`). For how to edit it, see \"Editing the "
+"documentation\" below"
 
 #: src/development.md
 msgid "`.claude/roles/config.jsonc`"
@@ -4604,20 +4393,20 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/"
-"pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI "
-"の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の"
-"「共通の決まり」の「版」）。変えたら、メッセージの記録を置く roster の側と、"
-"その偽の置き場も合わせて直す。roster の CI が、この repo の決めた版に向けて、"
-"つなぎの試験を流す。"
+"API の形（URL・引数の名・JSON "
+"の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の "
+"`ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の参照](api-reference/index.html) "
+"の「共通の決まり」の「版」）。変えたら、メッセージの記録を置く roster の側と、その偽の置き場も合わせて直す。roster の CI が、この "
+"repo の決めた版に向けて、つなぎの試験を流す。"
 msgstr ""
 "To change the API's shape (URLs, parameter names, JSON fields), change the "
 "model (`model/model/pagetray.smithy`). A breaking change (one that troubles "
 "existing callers) is failed by `ci/gen.sh --diff` in CI (see \"Model and "
 "generation\" below, and \"Versions\" under \"Common rules\" in the [API "
-"specification](api.md)). After changing it, also update the roster side that "
-"puts message records, and its fake store, to match. The CI in roster runs "
-"the integration tests against the version this repo specifies."
+"reference](api-reference/index.html)). After changing it, also update the "
+"roster side that puts message records, and its fake store, to match. The CI "
+"in roster runs the integration tests against the version this repo "
+"specifies."
 
 #: src/development.md
 msgid ""
@@ -4780,16 +4569,16 @@ msgstr "Model and generation"
 
 #: src/development.md
 msgid ""
-"API は Smithy の定義から作る。server は定義から作った骨（`crates/pagetray-"
-"sdk/`）に処理を入れた物で、image（`Containerfile` は `-p pagetray-server` だ"
-"けを作る）に入る（[release を出す](release.md)）。形の決まりは [API の仕様]"
-"(api.md)。"
+"API は Smithy の定義から作る。server "
+"は定義から作った骨（`crates/pagetray-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p "
+"pagetray-server` だけを作る）に入る（[release を出す](release.md)）。形の決まりは [API "
+"の参照](api-reference/index.html)。"
 msgstr ""
-"The API is built from the Smithy model. The server is the skeleton generated "
-"from the model (`crates/pagetray-sdk/`) with the handlers added, and it goes "
-"into the image (`Containerfile` builds only `-p pagetray-server`) "
-"([Releasing](release.md)). The rules for the shape are in the [API "
-"specification](api.md)."
+"The API is built from the Smithy model. The server is the skeleton "
+"generated from the model (`crates/pagetray-sdk/`) with the handlers added, "
+"and it goes into the image (`Containerfile` builds only `-p "
+"pagetray-server`) ([Releasing](release.md)). The rules for the shape are in "
+"the [API reference](api-reference/index.html)."
 
 #: src/development.md
 msgid ""
@@ -4826,22 +4615,20 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"OpenAPI（`docs/api-reference/pagetray.openapi.json`。ドキュメントの [API の参"
-"照（OpenAPI）](api-reference/index.html) のページが読む）も、`ci/gen.sh` が生"
-"成器 `smithy-openapi`（`model/smithy-build.json` の `openapi`）で作り、字の並"
-"びを `jq` でそろえて置く。crate と同じく**手で直さない**。定義を替えたら `ci/"
-"gen.sh` を流し、作り直した OpenAPI も同じ commit に入れる（`ci/gen.sh --"
-"check` が、定義と合わないと落ちる）。説明の文は定義の doc の字（日本語）がそ"
-"のまま入る。"
+"OpenAPI（`docs/api-reference/pagetray.openapi.json`。ドキュメントの [API "
+"の参照](api-reference/index.html) のページが読む）も、`ci/gen.sh` が生成器 "
+"`smithy-openapi`（`model/smithy-build.json` の `openapi`）で作り、字の並びを `jq` "
+"でそろえて置く。crate と同じく**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した OpenAPI も同じ "
+"commit に入れる（`ci/gen.sh --check` が、定義と合わないと落ちる）。説明の文は定義の doc の字（日本語）がそのまま入る。"
 msgstr ""
 "The OpenAPI document (`docs/api-reference/pagetray.openapi.json`, read by "
-"the [API reference (OpenAPI)](api-reference/index.html) page of this "
-"documentation) is also made by `ci/gen.sh`, with the `smithy-openapi` "
-"generator (`openapi` in `model/smithy-build.json`), and formatted with "
-"`jq`. Like the crates, **do not edit it by hand**. When you change the "
-"model, run `ci/gen.sh` and put the regenerated OpenAPI document in the same "
-"commit (`ci/gen.sh --check` fails if it does not match the model). The "
-"descriptions are the model's doc text (Japanese), as is."
+"the [API reference](api-reference/index.html) page of this documentation) "
+"is also made by `ci/gen.sh`, with the `smithy-openapi` generator (`openapi` "
+"in `model/smithy-build.json`), and formatted with `jq`. Like the crates, "
+"**do not edit it by hand**. When you change the model, run `ci/gen.sh` and "
+"put the regenerated OpenAPI document in the same commit (`ci/gen.sh "
+"--check` fails if it does not match the model). The descriptions are the "
+"model's doc text (Japanese), as is."
 
 #: src/development.md
 msgid ""
@@ -4952,12 +4739,11 @@ msgstr "User-facing text"
 
 #: src/development.md
 msgid ""
-"サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、"
-"コードに字で書かず、言語ごとの file（[Fluent](https://projectfluent.org/)。日"
-"本語と英語）に置き、文の鍵（[用語集](glossary.md)）で引く。file は、build の"
-"時に binary に埋める（`fluent-templates`。image にも CLI の tar にも、file は"
-"足されない）。言語の決まりは、[API の仕様](api.md) の「共通の決まり」と [CLI]"
-"(cli.md) の「言語」。"
+"サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、コードに字で書かず、言語ごとの "
+"file（[Fluent](https://projectfluent.org/)。日本語と英語）に置き、文の鍵（[用語集](glossary.md)）"
+"で引く。file は、build の時に binary に埋める（`fluent-templates`。image にも CLI の tar "
+"にも、file は足されない）。言語の決まりは、[API の参照](api-reference/index.html) の「共通の決まり」と "
+"[CLI](cli.md) の「言語」。"
 msgstr ""
 "The error `message` of the server's API and its usage line, and the CLI's "
 "help and output, are not written as literals in the code. They live in one "
@@ -4965,8 +4751,8 @@ msgstr ""
 "English) and are looked up by message key ([Glossary](glossary.md)). The "
 "files are embedded into the binary at build time (`fluent-templates`; no "
 "file is added to the image or to the CLI's tar). The language rules are in "
-"\"Common rules\" in the [API specification](api.md) and \"Language\" in [CLI]"
-"(cli.md)."
+"\"Common rules\" in the [API reference](api-reference/index.html) and "
+"\"Language\" in [CLI](cli.md)."
 
 #: src/development.md
 msgid "サーバー"
@@ -5268,14 +5054,29 @@ msgstr "`docs/api-reference/`"
 
 #: src/development.md
 msgid ""
-"API の参照（OpenAPI）のページ（mdBook の外の HTML。日本語 `index.html`・英語 "
-"`en/index.html`）と、それが読む OpenAPI（`ci/gen.sh` が作る）・`init.js`・"
-"`style.css`・Redoc（`redoc/`。`ci/docs-redoc.sh` が置いた物）"
+"API の参照のページ（mdBook の外の HTML。日本語 `index.html`・英語 `en/index.html`）と、それが読む "
+"OpenAPI（`ci/gen.sh` "
+"が作る）・`init.js`・`style.css`・Redoc（`redoc/`。`ci/docs-redoc.sh` が置いた物）"
 msgstr ""
-"The API reference (OpenAPI) pages (HTML outside mdBook; Japanese "
-"`index.html`, English `en/index.html`) and what they read: the OpenAPI "
-"document (made by `ci/gen.sh`), `init.js`, `style.css` and Redoc (`redoc/`, "
-"placed by `ci/docs-redoc.sh`)"
+"The API reference pages (HTML outside mdBook; Japanese `index.html`, "
+"English `en/index.html`) and what they read: the OpenAPI document (made by "
+"`ci/gen.sh`), `init.js`, `style.css` and Redoc (`redoc/`, placed by "
+"`ci/docs-redoc.sh`)"
+
+#: src/development.md
+msgid "`docs/api-guide/`"
+msgstr "`docs/api-guide/`"
+
+#: src/development.md
+msgid ""
+"API の参照のページの頭に入る、手で書いた決まり（`src/guide.md`。共通の決まり・操作と手の道・送り手・メッセージの記録・新着の知らせ・守"
+"りの層・データなど）。Markdown だけを出す小さな mdBook で、訳はドキュメントと同じ `docs/po/en.po`"
+msgstr ""
+"The hand-written rules shown at the top of the API reference page "
+"(`src/guide.md`: common rules, operations and hand-written routes, senders, "
+"message records, new-arrival notices, the guard layer, data and so on). A "
+"small mdBook that outputs only Markdown; it is translated in the same "
+"`docs/po/en.po` as the documentation"
 
 #: src/development.md
 msgid "`ci/docs-redoc.sh`"
@@ -5437,12 +5238,12 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"**章を足す**: `docs/src/` に file を置き、`SUMMARY.md` に 1 行足す。CLI の章"
-"は `docs/src/cli.md`（「使う」の節の、動かす と API の仕様 の間）。"
+"**章を足す**: `docs/src/` に file を置き、`SUMMARY.md` に 1 行足す。CLI の章は "
+"`docs/src/cli.md`（「使う」の節の、動かす と API の参照 の間）。"
 msgstr ""
 "**Add a chapter**: Put a file in `docs/src/` and add one line to "
 "`SUMMARY.md`. The CLI chapter is `docs/src/cli.md` (in the \"Usage\" "
-"section, between Running and API specification)."
+"section, between Running and API reference)."
 
 #: src/development.md
 msgid ""
@@ -5581,32 +5382,60 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"**API の参照（OpenAPI）**: `docs/api-reference/` のページは、定義から作った "
-"OpenAPI を [Redoc](https://github.com/Redocly/redoc)（2.x の standalone。"
-"MIT）で描く。Redoc と OpenAPI は日本語のページの側に 1 つだけ置き、英語のペー"
-"ジはそれを読む（説明の文は日本語のまま）。読む人の browser から外へ取りに行か"
-"せない: ページの頭の `Content-Security-Policy` が、この site のほかへの読み込"
-"みと送り出しをみな止める（Redoc の左の欄の下の「API docs by Redocly」の印の画"
-"像も、それで止まる）。Redoc の 3.x は使わない（既定で使われ方を Redocly へ送"
-"り、画像を cdn.redocly.com から取る）。Redoc を上げる時は、`ci/docs-redoc."
-"sh` の版・integrity・sha256 を替えて流し、置き直した物を commit する（公開か"
-"ら 2 日たった版だけ）。ページが描けて外へ取りに行かないことは、ドキュメントの"
-"試験が見る。"
+"**API の参照**: `docs/api-reference/` のページは、定義から作った OpenAPI を "
+"[Redoc](https://github.com/Redocly/redoc)（2.x の standalone。MIT）で描く。Redoc と "
+"OpenAPI は日本語のページの側に 1 つだけ置き、英語のページはそれを読む（操作の説明の文は日本語のまま）。読む人の browser "
+"から外へ取りに行かせない: ページの頭の `Content-Security-Policy` が、この site "
+"のほかへの読み込みと送り出しをみな止める（Redoc の左の欄の下の「API docs by Redocly」の印の画像も、それで止まる）。Redoc "
+"の 3.x は使わない（既定で使われ方を Redocly へ送り、画像を cdn.redocly.com から取る）。Redoc "
+"を上げる時は、`ci/docs-redoc.sh` の版・integrity・sha256 を替えて流し、置き直した物を commit する（公開から "
+"2 日たった版だけ）。ページが描けて外へ取りに行かないことは、ドキュメントの試験が見る。"
 msgstr ""
-"**API reference (OpenAPI)**: The page in `docs/api-reference/` renders the "
-"OpenAPI document generated from the model with "
+"**API reference**: The page in `docs/api-reference/` renders the OpenAPI "
+"document generated from the model with "
 "[Redoc](https://github.com/Redocly/redoc) (the 2.x standalone build; MIT). "
 "Redoc and the OpenAPI document are placed once, beside the Japanese page, "
-"and the English page reads them (the descriptions stay in Japanese). The "
-"page never makes the reader's browser fetch anything from elsewhere: the "
-"`Content-Security-Policy` at the top of the page blocks every load from, "
-"and every send to, anywhere but this site (it also blocks the \"API docs by "
-"Redocly\" logo image at the bottom of Redoc's left column). Redoc 3.x is not "
-"used (by default it sends usage data to Redocly and loads images from "
-"cdn.redocly.com). To update Redoc, change the version, integrity and "
-"SHA-256 values in `ci/docs-redoc.sh`, run it, and commit the replaced files "
-"(only versions published at least 2 days ago). The documentation tests "
-"check that the page renders and fetches nothing from elsewhere."
+"and the English page reads them (the operation descriptions stay in "
+"Japanese). The page never makes the reader's browser fetch anything from "
+"elsewhere: the `Content-Security-Policy` at the top of the page blocks "
+"every load from, and every send to, anywhere but this site (it also blocks "
+"the \"API docs by Redocly\" logo image at the bottom of Redoc's left "
+"column). Redoc 3.x is not used (by default it sends usage data to Redocly "
+"and loads images from cdn.redocly.com). To update Redoc, change the "
+"version, integrity and SHA-256 values in `ci/docs-redoc.sh`, run it, and "
+"commit the replaced files (only versions published at least 2 days ago). "
+"The documentation tests check that the page renders and fetches nothing "
+"from elsewhere."
+
+#: src/development.md
+msgid ""
+"**API の決まりを直す**: 手で書いた API の決まりは `docs/api-guide/src/guide.md` に書く（API "
+"の参照のページの頭に入る）。`ci/docs-build.sh` が `docs/api-guide/` を日本語と英語の Markdown "
+"にして、ページの隣の `guide.md` に置き、`init.js` がそれを OpenAPI "
+"の頭の説明（`info.description`）に入れる。Redoc は、その `#` と `##` の見出しを左の欄に並べる。章への link "
+"はページから見た道（`../cli.html` など）で書く。訳は、ほかの章と同じく `ci/docs-po.sh` で "
+"`docs/po/en.po` に入る。目次の「API "
+"の参照」は、`docs/src/api-reference/index.md`（手で書いた決まりを mdBook の include "
+"で取り込んだ章）。mdBook に描かせるのは、目次に並べるためと、決まりを検索の索引に入れるためで、描いた物は `ci/docs-build.sh` "
+"が索引を作った後に Redoc のページで置き換える。前の「API の仕様」の章の道（`api.html`）は、`docs/book.toml` の "
+"`output.html.redirect` で API の参照のページへ送る。"
+msgstr ""
+"**Editing the API rules**: The hand-written API rules are in "
+"`docs/api-guide/src/guide.md` (they go at the top of the API reference "
+"page). `ci/docs-build.sh` turns `docs/api-guide/` into Japanese and English "
+"Markdown and puts it next to the page as `guide.md`, and `init.js` puts "
+"that into the top description of the OpenAPI document (`info.description`). "
+"Redoc lists its `#` and `##` headings in the left column. Write links to "
+"chapters as paths seen from the page (`../cli.html` and so on). The "
+"translation goes into `docs/po/en.po` with `ci/docs-po.sh`, as for the "
+"other chapters. The \"API reference\" entry in the table of contents is "
+"`docs/src/api-reference/index.md`, a chapter that pulls in the hand-written "
+"rules with mdBook's include. mdBook renders it so that it is listed in the "
+"table of contents and the rules are in the search index; after the index is "
+"built, `ci/docs-build.sh` replaces the rendered page with the Redoc page. "
+"The path of the former \"API specification\" chapter (`api.html`) is "
+"redirected to the API reference page by `output.html.redirect` in "
+"`docs/book.toml`."
 
 #: src/development.md
 msgid ""
@@ -5969,16 +5798,15 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・"
-"`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。"
-"castlist に聞けなかった時・castlist が知らない送り手の時は、記録も送り手の行"
-"も、何も替えない（[API の仕様](api.md) の「送り手」）。"
+"**聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・`resolved_at` "
+"が空の行は、castlist に聞かなかった送り手（「未確認」）。castlist に聞けなかった時・castlist "
+"が知らない送り手の時は、記録も送り手の行も、何も替えない（[API の参照](api-reference/index.html) の「送り手」）。"
 msgstr ""
 "**Asked or not asked**: a row whose `session_id`, `session_name`, "
 "`session_kind`, and `resolved_at` are null is a sender for which castlist "
 "was not asked (\"unconfirmed\"). When castlist could not be asked, or "
-"castlist does not know the sender, nothing changes: neither the record nor a "
-"sender row (\"Senders\" in the [API specification](api.md))."
+"castlist does not know the sender, nothing changes: neither the record nor "
+"a sender row (\"Senders\" in the [API reference](api-reference/index.html))."
 
 #: src/db.md
 msgid "`session_id` に外部キーは無い（セッションは castlist の DB にある）。"
@@ -6139,16 +5967,16 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・"
-"`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・"
-"`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの"
-"列は、初めに置いた値のまま（[API の仕様](api.md) の「書き足しの決まり」）。"
+"**書き足しで替わる列**: "
+"`state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delive"
+"red_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API "
+"の参照](api-reference/index.html) の「書き足しの決まり」）。"
 msgstr ""
 "**Columns an append changes**: `state` (only to a stronger state; it only "
 "moves forward), `deliveries` (the larger value), `via` (only when the state "
 "changed or while null), `delivered_at` and `sender_id` (both set only while "
 "null), and `updated_at`. The other columns stay as first put (\"Rules for "
-"appending\" in the [API specification](api.md))."
+"appending\" in the [API reference](api-reference/index.html))."
 
 #: src/db.md
 msgid "`state` は、SQL の `check` で上の名だけを受ける。"
@@ -6160,16 +5988,16 @@ msgstr "Other tables"
 
 #: src/db.md
 msgid ""
-"`_sqlx_migrations`: sqlx が持つ表。当てた移行の番号と、その SQL の SHA-384 を"
-"覚えていて、起きる時に `crates/server/migrations/` の file と突き合わせる（合"
-"わなければ、移行を当てずに断る。後の版が書いた DB など。[API の仕様](api.md) "
-"の「データ」）。手で触らない。"
+"`_sqlx_migrations`: sqlx が持つ表。当てた移行の番号と、その SQL の SHA-384 を覚えていて、起きる時に "
+"`crates/server/migrations/` の file と突き合わせる（合わなければ、移行を当てずに断る。後の版が書いた DB "
+"など。[API の参照](api-reference/index.html) の「データ」）。手で触らない。"
 msgstr ""
-"`_sqlx_migrations`: A table owned by sqlx. It records the numbers of applied "
-"migrations and the SHA-384 of their SQL, and checks them against the files "
-"in `crates/server/migrations/` on startup (on a mismatch, it refuses without "
-"applying migrations: a database written by a later version, for example; "
-"\"Data\" in the [API specification](api.md)). Do not touch it by hand."
+"`_sqlx_migrations`: A table owned by sqlx. It records the numbers of "
+"applied migrations and the SHA-384 of their SQL, and checks them against "
+"the files in `crates/server/migrations/` on startup (on a mismatch, it "
+"refuses without applying migrations: a database written by a later version, "
+"for example; \"Data\" in the [API reference](api-reference/index.html)). Do "
+"not touch it by hand."
 
 #: src/glossary.md
 msgid ""
@@ -6519,12 +6347,15 @@ msgid "API の仕様（API specification）"
 msgstr "API specification"
 
 #: src/glossary.md
-msgid "`docs/src/api.md`"
-msgstr "`docs/src/api.md`"
+msgid "`docs/api-guide/src/guide.md`・`docs/api-reference/`"
+msgstr "`docs/api-guide/src/guide.md`, `docs/api-reference/`"
 
 #: src/glossary.md
-msgid "呼ぶ側が頼ってよい形を書いた章"
-msgstr "The chapter that describes the shapes callers may rely on"
+msgid "呼ぶ側が頼ってよい形。ドキュメントの「API の参照」のページに、手で書いた決まりと定義から作った OpenAPI を並べる"
+msgstr ""
+"The shapes callers may rely on. The \"API reference\" page of the "
+"documentation puts the hand-written rules and the OpenAPI document "
+"generated from the model together"
 
 #: src/glossary.md
 msgid "口の約束"
@@ -6582,3 +6413,7 @@ msgstr ""
 "The screen wording used before (\"right pane\", \"side menu\") is not "
 "written in pagetray's documents either (`crates/server/tests/terms.rs` "
 "checks this)."
+
+#: api-guide/src/SUMMARY.md
+msgid "API の決まり"
+msgstr "API rules"

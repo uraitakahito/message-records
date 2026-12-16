@@ -2,7 +2,7 @@
 //! 探す ListMessages（`GET /api/messages`）と、絞り込みの候補と件数 GetMessageFacets
 //! （`GET /api/messages/facets`）と、新着の知らせ（`event: message-record`）。
 //! pagetray は、roster が配ったメッセージの記録を写して見せるだけ（配らない・状態を自分で決めない）。
-//! 決まりは docs/src/api.md の「メッセージの記録」。
+//! 決まりは docs/api-guide/src/guide.md（「API の参照」のページ）の「メッセージの記録」。
 mod common;
 
 use std::time::Duration;
