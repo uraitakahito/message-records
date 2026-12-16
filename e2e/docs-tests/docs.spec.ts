@@ -12,7 +12,9 @@ const ARCHIFY_FIGURES = ['index'];
 const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
 /** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
 const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
-const REDOCLY_LOGO_BLOCKED = `Refused to load the image '${REDOCLY_LOGO}'`;
+// CSP が止めた時の console の断り（Chromium の文言）。
+const isRedoclyLogoBlocked = (error: string) =>
+  error.startsWith(`Loading the image '${REDOCLY_LOGO}' violates the following Content Security Policy directive: "img-src`);
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -128,7 +130,7 @@ for (const { lang, root } of LANGS) {
     await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
     expect(outside.filter((url) => url !== REDOCLY_LOGO)).toEqual([]);
     await expect.poll(() => failed).toEqual(outside);
-    expect(errors.filter((error) => !error.startsWith(REDOCLY_LOGO_BLOCKED))).toEqual([]);
+    expect(errors.filter((error) => !isRedoclyLogoBlocked(error))).toEqual([]);
   });
 }
 
