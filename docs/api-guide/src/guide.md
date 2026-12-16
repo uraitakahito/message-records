@@ -1,4 +1,4 @@
-pagetray を呼ぶ側（roster・callboard・[CLI](../cli.html) の `pagetray` など）が頼ってよい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前空間 `ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。
+pagetray を呼ぶ側（[roster](https://github.com/uraitakahito/roster)・[callboard](https://github.com/uraitakahito/callboard)・[CLI](../cli.html) の `pagetray` など）が頼ってよい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前空間 `ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。
 
 守るのは、データ（メッセージの記録と、その送り手）と、そこから決まる振る舞い（書き足しは届く順に依らない・状態は前へだけ進む など）。
 
