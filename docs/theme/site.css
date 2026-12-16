@@ -9,7 +9,7 @@
 
 /* Archify の図（docs/figures/*.svg を ci/docs-figures.pl が埋めた物）の色。
    roster figure svg が整えた SVG は、色の変数（--fg・--mute・--line・--bg・--card・--a・--ok・--mid・--ng）を読む。
-   --bg と --fg は mdBook の物がそのまま当たる。残りを、ここで本の色に結ぶ（theme の明るい・暗いに付いていく）。 */
+   --bg と --fg は mdBook の物がそのまま当たる。残りを、ここでドキュメントの色に結ぶ（theme の明るい・暗いに付いていく）。 */
 svg[data-fig="archify"] {
   --mute: color-mix(in srgb, var(--fg) 70%, var(--bg));
   --line: color-mix(in srgb, var(--fg) 30%, var(--bg));

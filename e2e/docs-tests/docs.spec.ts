@@ -1,4 +1,4 @@
-// 文書の本を、本物の browser で見る。build と訳の検査（ci/docs-build.sh・ci/docs-po.sh）では見えない、
+// ドキュメントを、本物の browser で見る。build と訳の検査（ci/docs-build.sh・ci/docs-po.sh）では見えない、
 // docs/theme/site.js が足す物（検索の枠・言葉の切り替え）と、図（Mermaid）が描けるかを見る。
 import { expect, test, type Page } from '@playwright/test';
 
@@ -14,7 +14,7 @@ const LANGS = [
 ];
 
 // mdBook の script（book.js）は、ページを去る時の受け口（unload）を使う。新しい Chromium はこれを止めて、
-// console に知らせを出す。本の動きには関わらず、この repo では直せない（mdBook の側の物）ので、この 1 つだけ除く。
+// console に知らせを出す。ドキュメントの動きには関わらず、この repo では直せない（mdBook の側の物）ので、この 1 つだけ除く。
 const KNOWN = ['Permissions policy violation: unload is not allowed in this document.'];
 
 function collectErrors(page: Page): string[] {
@@ -79,9 +79,9 @@ for (const { lang, root } of LANGS) {
       await expect(figures).not.toHaveCount(0);
       for (const figure of await figures.all()) {
         await expect(figure).toBeVisible();
-        // 図の言葉は、本の言葉と同じ。
+        // 図の言葉は、ドキュメントの言葉と同じ。
         await expect(figure).toHaveAttribute('lang', lang);
-        // 色の変数が本の色に結ばれている（結ばれていないと、字の色が決まらず黒になる。暗い theme で読めない）。
+        // 色の変数がドキュメントの色に結ばれている（結ばれていないと、字の色が決まらず黒になる。暗い theme で読めない）。
         const text = figure.locator('text').first();
         await expect(text).toBeVisible();
         expect(await figure.evaluate((svg) => getComputedStyle(svg).getPropertyValue('--line').trim())).not.toBe('');
@@ -96,12 +96,12 @@ test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語�
   for (const word of ['置き場', '写し', '起こす']) {
     const hits = await search(page, word);
     await expect(hits.first(), word).toBeVisible();
-    // 日本語の本の検索は、日本語の章だけを出す。
+    // 日本語版の検索は、日本語の章だけを出す。
     for (const href of await hits.evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
       expect(href).not.toContain('/en/');
     }
   }
-  // 本に無い語（英字の並びは、頭の字が合う語に当たることがあるので、漢字の語で見る）。
+  // ドキュメントに無い語（英字の並びは、頭の字が合う語に当たることがあるので、漢字の語で見る）。
   const none = await search(page, '鸚鵡');
   await expect(none).toHaveCount(0);
 });

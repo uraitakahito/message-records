@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# この本の訳（docs/po/en.po）を、原文（docs/src/）に合わせる。
+# このドキュメントの訳（docs/po/en.po）を、原文（docs/src/）に合わせる。
 #   ci/docs-po.sh           原文から段落を取り出し、en.po に足す・古い物に印を付ける。この後、en.po を訳す。
 #   ci/docs-po.sh --check   原文のどの段落にも、古くない訳があるか・訳に日本語が残っていないかを見る（CI が流す）。en.po は変えない。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-xgettext・gettext（msgmerge・msgattrib・msgcmp・msgexec）・perl。

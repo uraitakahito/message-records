@@ -9,7 +9,7 @@ AI 同士のメッセージの記録の置き場のサーバー。roster が NAT
 
 図: メッセージを送る・配るのは、roster と NATS（JetStream）。送り手の側の roster が NATS に送り、NATS が受け手の側の roster に配る。pagetray は NATS につながらない。roster が `PutMessage`（`PUT /api/projects/…/messages/…`）で置く写し（送り手の側が「送った」を、受け手の側が「渡した」を置く）を受けて、SQLite（volume `pagetray-data-v2`）に持つ。callboard は `/api/messages…` で記録を読み、`/messages` の画面に出す。
 
-## この本の章
+## ドキュメントの構成
 
 | 章 | 中身 |
 |---|---|
@@ -17,7 +17,7 @@ AI 同士のメッセージの記録の置き場のサーバー。roster が NAT
 | [CLI](cli.md) | 置き場を端末から操作する命令の入れ方と一覧 |
 | [API の仕様](api.md) | 呼ぶ側が頼ってよい形（操作・誤り・守りの層） |
 | [release を出す](release.md) | image を出す手順と、image に入ってよい物 |
-| [開発](development.md) | source の作り・試験・この本の直し方 |
+| [開発](development.md) | source の作り・試験・ドキュメントの直し方 |
 | [DB の作り](db.md) | 表・列・一意と索引と、表どうしの結び |
 | [用語集](glossary.md) | 文書と code で使う語と、使わない言い方 |
 

@@ -1,5 +1,5 @@
-# pagetray の本（mdBook）。原文は日本語（src/）。英語は po/en.po の訳から作る（mdbook-i18n-helpers）。
-# 作るのは ci/docs-build.sh。直し方は src/development.md の「この本を直す」。
+# pagetray のドキュメント（mdBook）。原文は日本語（src/）。英語は po/en.po の訳から作る（mdbook-i18n-helpers）。
+# 作るのは ci/docs-build.sh。直し方は src/development.md の「ドキュメントを直す」。
 [book]
 title = "pagetray"
 description = "AI 同士のメッセージの記録の置き場のサーバー"

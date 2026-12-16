@@ -1,15 +1,15 @@
 name: docs
 
-# docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。
+# docs/ のドキュメント（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。
 #   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図が動くかを見るだけ（job docs）。出さない。
 #   - release の workflow（release.yml）が image と CLI を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
-#     tag の push では、ここは動かない。release の check・check-cli・push が落ちれば呼ばれず、出ていない版の本は出ない（t-kt48）。
+#     tag の push では、ここは動かない。release の check・check-cli・push が落ちれば呼ばれず、出ていない版のドキュメントは出ない（t-kt48）。
 #     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
-#     だから公開の本は、release した版の物になる。github-pages の環境は、v* の tag からの deploy だけを許す
+#     だから公開のドキュメントは、release した版の物になる。github-pages の環境は、v* の tag からの deploy だけを許す
 #     （出し直す時は gh workflow run docs.yml --ref v<版>。docs/src/release.md の「release を出す」）。
 # path で絞らない: job docs は main を守る ruleset の必須の check にする物で、絞ると、
 # docs を触らない PR で結果が出ず、merge できなくなる。
-# release.yml の push の後に動くので、こちらが落ちても image と CLI は出る（本だけを出し直す）。
+# release.yml の push の後に動くので、こちらが落ちても image と CLI は出る（ドキュメントだけを出し直す）。
 
 on:
   push:
@@ -23,7 +23,7 @@ permissions:
 
 env:
   # 道具の版。上げる時は、release の file（linux x86_64）の SHA-256 も一緒に上げ、
-  # docs/src/development.md の「この本を直す」の命令も合わせる。
+  # docs/src/development.md の「ドキュメントを直す」の命令も合わせる。
   MDBOOK_VERSION: 0.5.4
   MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
   MDBOOK_MERMAID_VERSION: 0.17.1
@@ -31,7 +31,7 @@ env:
   PAGEFIND_VERSION: 1.6.0
   PAGEFIND_SHA256: 20a992fd64af2ee4fbf39b99245a1135303b6813f79af7ac72a5e27247919b07
   # mdbook-i18n-helpers は binary が配られていないので、commit を名指して build する。
-  # 公開済みの 0.4.0 は、訳した本で囲み（> [!WARNING] など）を崩す。直し（#344）を含む版が出たら、版の名指しに替える。
+  # 公開済みの 0.4.0 は、訳したドキュメントで囲み（> [!WARNING] など）を崩す。直し（#344）を含む版が出たら、版の名指しに替える。
   I18N_HELPERS_REV: b202ae5b952e8f5fd3df72021af6f8c94463636e
 
 # action は commit の SHA で固定する（tag は後から中身が替わりうる）。
@@ -89,7 +89,7 @@ jobs:
             done
           fi
           ci/docs-po.sh --check
-      # 作った本を、本物の browser（Chromium）で見る: 検索の枠・言葉の切り替え・図（e2e/docs-tests）。
+      # 作ったドキュメントを、本物の browser（Chromium）で見る: 検索の枠・言葉の切り替え・図（e2e/docs-tests）。
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: e2e/package.json
@@ -109,7 +109,7 @@ jobs:
       - name: Chromium と、それが要る library を入れる
         working-directory: e2e
         run: pnpm exec playwright install --with-deps --only-shell chromium
-      - name: 本の試験（検索・言葉の切り替え・図）
+      - name: ドキュメントの試験（検索・言葉の切り替え・図）
         working-directory: e2e
         run: pnpm test:docs
       - if: failure()

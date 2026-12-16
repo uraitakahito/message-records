@@ -15,10 +15,10 @@
 | `crates/cli/` | 人が打つ CLI（package と binary `pagetray`。[CLI](cli.md)）。`crates/pagetray-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起こして打つ |
 | `model/`・`ci/gen.sh` | API の Smithy の定義と、そこから crate を作る script（下の「定義と生成」） |
 | `crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、pagetray を呼ぶ crate（CLI が使う）。手で直さない |
-| `e2e/` | この本を、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「この本を直す」の「本の試験」 |
+| `e2e/` | このドキュメントを、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「ドキュメントを直す」の「ドキュメントの試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
-| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。この本を build する script（`ci/docs-build.sh`）もここ |
-| `docs/` | この本（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「この本を直す」 |
+| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。このドキュメントを build する script（`ci/docs-build.sh`）もここ |
+| `docs/` | このドキュメント（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「ドキュメントを直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `pagetray` の宣言 |
 
 Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
@@ -78,22 +78,22 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 - **試験**: サーバーは `crates/server/tests/locales.rs`（日英の文の鍵と値の名のそろい・英語の文にかなと漢字が無い・コードが引く文の鍵が在り使わない物が無い・日本語の字の写し）と `crates/server/tests/i18n.rs`（言語の決まり）。ほかの試験の共通の送り方（`tests/common` の `App::send`）は日本語を頼み、言語を付けない頼みを見る時は `App::send_raw` を使う。CLI は `crates/cli/src/help.rs`・`i18n.rs` の単体の試験（同じ突き合わせ）と、`crates/cli/tests/help.rs`（help の言語と写し）・`crates/cli/tests/output.rs`（出力の言語）。
 - **言語を足す**: `locales/<言語>/main.ftl` を足し、サーバーは `i18n.rs` の `Lang` と `negotiate` に、CLI は `lang.rs` の `Lang` に足す。
 
-## この本を直す
+## ドキュメントを直す
 
-この本は [mdBook](https://rust-lang.github.io/mdBook/) で作り、release の tag（`v*`）を打った時に、release の workflow が image と CLI を置けた後で、workflow（`.github/workflows/docs.yml`）が GitHub Pages に出す（[release を出す](release.md) の 6）。PR と main への push では、build できるか・英語の訳が原文と合っているか・作った本が browser で動くか（下の「本の試験」）を見る（job の名は `docs`）。
+このドキュメントは [mdBook](https://rust-lang.github.io/mdBook/) で作り、release の tag（`v*`）を打った時に、release の workflow が image と CLI を置けた後で、workflow（`.github/workflows/docs.yml`）が GitHub Pages に出す（[release を出す](release.md) の 6）。PR と main への push では、build できるか・英語の訳が原文と合っているか・作ったドキュメントが browser で動くか（下の「ドキュメントの試験」）を見る（job の名は `docs`）。
 
 | ファイル | 中身 |
 |---|---|
-| `docs/book.toml` | 本の設定。組み込みの検索は切ってある（日本語が引けないため） |
+| `docs/book.toml` | ドキュメントの設定。組み込みの検索は切ってある（日本語が引けないため） |
 | `docs/src/` | 原文（日本語）。目次は `SUMMARY.md`。語の決まりは `glossary.md`（用語集） |
 | `docs/po/en.po` | 英語の訳。原文の段落・表の升・コードの塊ごとに 1 項 |
 | `docs/theme/site.js`・`site.css` | 上の帯に足す、言葉の切り替えと検索の枠 |
 | `docs/pagefind.yml` | 検索（[Pagefind](https://pagefind.app/)）の索引に入れる物 |
 | `docs/mermaid.min.js`・`mermaid-init.js` | 図（Mermaid）を描く script。`mdbook-mermaid install docs` が置いた物 |
 | `docs/figures/` | 概要の図の元（下書き `<name>.draft` と、位置を直した `<name>.json`）と、[Archify](https://github.com/tt-a1i/archify) で描いた SVG（`<name>.svg`）。英語の図は `<name>-en` |
-| `ci/docs-figures.pl` | 作った本の図の印を、`docs/figures/` の SVG に差し替える（`ci/docs-build.sh` が呼ぶ）。SVG が元より古いと落ちる |
+| `ci/docs-figures.pl` | 作ったドキュメントの図の印を、`docs/figures/` の SVG に差し替える（`ci/docs-build.sh` が呼ぶ）。SVG が元より古いと落ちる |
 | `ci/docs-po.sh` | `en.po` を原文に合わせる。`--check` を付けると、合っているかを見るだけ |
-| `ci/docs-build.sh` | 日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
+| `ci/docs-build.sh` | 日本語版を `docs/book/` に、英語版を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
 
 道具は、workflow の `env` に書いた版を入れる（上げる時は、workflow の版と checksum を一緒に上げる）。
 
@@ -106,16 +106,16 @@ ci/docs-build.sh
 python3 -m http.server -d docs/book
 ```
 
-`ci/docs-build.sh` が本を `docs/book/` に作る。最後の行で配り、`http://localhost:8000/` で見る。
+`ci/docs-build.sh` がドキュメントを `docs/book/` に作る。最後の行で配り、`http://localhost:8000/` で見る。
 
-- **mdbook-i18n-helpers は commit を名指して入れる**: 公開済みの 0.4.0 は、訳した本で囲み（`> [!WARNING]` など）を崩す。直し（[#344](https://github.com/google/mdbook-i18n-helpers/pull/344)）を含む版が出たら、版の名指しに替える。
+- **mdbook-i18n-helpers は commit を名指して入れる**: 公開済みの 0.4.0 は、訳したドキュメントで囲み（`> [!WARNING]` など）を崩す。直し（[#344](https://github.com/google/mdbook-i18n-helpers/pull/344)）を含む版が出たら、版の名指しに替える。
 - **原文を直したら、同じ PR で英語も直す**: `ci/docs-po.sh` を流すと、足した段落が `docs/po/en.po` に空の訳で入り、変えた段落に `#, fuzzy` の印が付く。空の所と印の所を訳し、印の行を消す。`ci/docs-po.sh --check` が通れば済み（CI も同じ検査を流す。原文にあって訳に無い段落・`fuzzy` の残り・訳に残った日本語があると落ちる）。
-- **コードの塊**: 訳に出るのは、コードの中の註（`#` の行）と、引用符の中の字だけ。命令の中の置き換えの名は訳せないので、`<version>` のように英字で書く。行の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語の本に日本語が残っていれば落ちる）。
-- **訳さない物も `msgstr` に書く**: 命令・URL だけの項は、原文をそのまま写す。link の先の file の名（`run.md` など）は変えない。見出しを指す `#…` は、英語の本では見出しの id が訳した題から作られるので、訳した見出しの id に書き替える（`release.md#image-に入る物` → `release.md#what-goes-into-the-image`）。
+- **コードの塊**: 訳に出るのは、コードの中の註（`#` の行）と、引用符の中の字だけ。命令の中の置き換えの名は訳せないので、`<version>` のように英字で書く。行の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語版に日本語が残っていれば落ちる）。
+- **訳さない物も `msgstr` に書く**: 命令・URL だけの項は、原文をそのまま写す。link の先の file の名（`run.md` など）は変えない。見出しを指す `#…` は、英語版では見出しの id が訳した題から作られるので、訳した見出しの id に書き替える（`release.md#image-に入る物` → `release.md#what-goes-into-the-image`）。
 - **語を足す・替える**: 先に [用語集](glossary.md) を直し、文書・註・code の名をそれに合わせる。「使わない言い方」が文書と code に戻っていないかは、試験（`crates/server/tests/terms.rs`）が見る。
 - **章を足す**: `docs/src/` に file を置き、`SUMMARY.md` に 1 行足す。CLI の章は `docs/src/cli.md`（「使う」の節の、動かす と API の仕様 の間）。
-- **repo の file を指す link**: 本の外の file（`CHANGELOG.md` など）は、GitHub の URL で書く。章どうしは、`run.md` のように file の名で書く。
-- **本の試験**: `e2e/docs-tests/` の試験（[Playwright](https://playwright.dev/)・TypeScript）が、作った本を本物の browser で開き、どの章も開いて console に誤りが無いこと・図が描けること・検索の枠が開いて日本語と英語の語が当たること・言葉の切り替えで同じ章へ移ることを見る。`ci/docs-build.sh` の後に、`e2e/` で `pnpm test:docs` を打つ（下の塊）。Node が要るのは `e2e/` の中だけで、image にも CLI にも入らない。CI では job `docs` が流す。章を足したら、`e2e/docs-tests/docs.spec.ts` の章の一覧にも足す（目次と合わないと落ちる）。
+- **repo の file を指す link**: ドキュメントの外の file（`CHANGELOG.md` など）は、GitHub の URL で書く。章どうしは、`run.md` のように file の名で書く。
+- **ドキュメントの試験**: `e2e/docs-tests/` の試験（[Playwright](https://playwright.dev/)・TypeScript）が、作ったドキュメントを本物の browser で開き、どの章も開いて console に誤りが無いこと・図が描けること・検索の枠が開いて日本語と英語の語が当たること・言葉の切り替えで同じ章へ移ることを見る。`ci/docs-build.sh` の後に、`e2e/` で `pnpm test:docs` を打つ（下の塊）。Node が要るのは `e2e/` の中だけで、image にも CLI にも入らない。CI では job `docs` が流す。章を足したら、`e2e/docs-tests/docs.spec.ts` の章の一覧にも足す（目次と合わないと落ちる）。
 
   ```sh
   cd e2e
@@ -128,8 +128,8 @@ python3 -m http.server -d docs/book
   ```
 
 - **Node の依存**: 依存は `@playwright/test` の 1 つで、版は `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていない版を入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと毎日 1 度見る。版は手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` の版を書き替え、`pnpm install` → 試験 → PR。
-- **図（Archify）**: 概要の図は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG を `docs/figures/` に commit し、`ci/docs-build.sh` が本に埋める（CI は Archify を取りに行かない）。原稿には、印 `<figure data-archify="<name>"></figure>` を 1 行で書き、すぐ下に、図の中身を言う段落「図: …」を書く（SVG の読み上げは題だけなので、中身は段落で言う）。図が出るかは、本の試験が見る（図のある章は `docs.spec.ts` の `ARCHIFY_FIGURES` に並べる。図を足した章は、そこにも足す）。
+- **図（Archify）**: 概要の図は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG を `docs/figures/` に commit し、`ci/docs-build.sh` がドキュメントに埋める（CI は Archify を取りに行かない）。原稿には、印 `<figure data-archify="<name>"></figure>` を 1 行で書き、すぐ下に、図の中身を言う段落「図: …」を書く（SVG の読み上げは題だけなので、中身は段落で言う）。図が出るかは、ドキュメントの試験が見る（図のある章は `docs.spec.ts` の `ARCHIFY_FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **図を描き直す**: 図の元は、下書き `docs/figures/<name>.draft`（書き方は、roster の [figures.md](https://github.com/uraitakahito/roster/blob/main/skill-sets/core/.claude/skills/_shared/figures.md) の「6. Archify で描く」）。[roster](https://github.com/uraitakahito/roster) の CLI で、`roster figure setup`（初めの 1 度。Archify を取って置く）→ `roster figure draft docs/figures/<name>.draft`（隣に `<name>.json` を作る）→ `roster figure svg docs/figures/<name>.draft --out docs/figures/<name>.svg` の順に打ち、元（`.draft`・`.json`）と SVG を一緒に commit する。`roster figure draft` は線の位置の直しを消すので、概要の図では、`svg` の前に `roster figure nudge docs/figures/overview.draft --set '/edges/2/toSide="top"' --set '/edges/3/toSide="top"' --set '/edges/3/fromSide="bottom"'` を打ち直す（roster から pagetray.box への 2 本の線を、箱の上の辺に入れる。英語の図 `overview-en.draft` も同じ）。SVG の頭の注の hash が、元の今の中身と違うと、`ci/docs-build.sh` が落ちる（描き直し忘れ）。
-- **図の英語**: 英語の本の図は、字を英語にした別の下書き（`<name>-en.draft`）から同じように描き、訳（`docs/po/en.po`）で、印の名を `<name>-en` に替える。日本語の図を直したら、英語の図も直す。
-- **図（Mermaid）**: [DB の作り](db.md) の表の図は、```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、本の試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
-- **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、本の試験が見る。
+- **図の英語**: 英語版の図は、字を英語にした別の下書き（`<name>-en.draft`）から同じように描き、訳（`docs/po/en.po`）で、印の名を `<name>-en` に替える。日本語の図を直したら、英語の図も直す。
+- **図（Mermaid）**: [DB の作り](db.md) の表の図は、```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、ドキュメントの試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
+- **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、ドキュメントの試験が見る。

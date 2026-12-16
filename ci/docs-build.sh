@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# この本（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
+# このドキュメント（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・perl・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
-# 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
+# 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「ドキュメントを直す」。
 set -euo pipefail
 # macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
 # （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
@@ -28,7 +28,7 @@ if [ "$index" = 1 ]; then
   # 日本語を語に切れるのは extended の方（Homebrew と npm の pagefind は extended）。
   # 印刷用のページ（全部の章が 1 枚）・目次だけのページ・404 は、索引に入れない。作る間だけ脇へ除ける。
   pagefind=$(command -v pagefind_extended || command -v pagefind) || {
-    echo "pagefind（pagefind_extended か pagefind）が PATH に無い。入れ方は docs/src/development.md の「この本を直す」（brew install pagefind）。" >&2
+    echo "pagefind（pagefind_extended か pagefind）が PATH に無い。入れ方は docs/src/development.md の「ドキュメントを直す」（brew install pagefind）。" >&2
     exit 1
   }
   aside=$(mktemp -d)
@@ -55,13 +55,13 @@ if [ "$index" = 1 ]; then
     ls book/pagefind/pagefind."$lang"_*.pf_meta >/dev/null 2>&1 || { echo "検索の索引に $lang が無い" >&2; exit 1; }
   done
 fi
-# 英語の本の本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
+# 英語版の本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
 if perl -CSD -0777 -ne '
     next unless m{<main>(.*?)</main>}s;
     (my $text = $1) =~ s/<[^>]+>//g;
     for (split /\n/, $text) { if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_\n"; $n = 1 } }
     END { exit !$n }' book/en/*.html; then
-  echo "英語の本に、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
+  echo "英語版に、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
   exit 1
 fi
 echo "docs/book に作った"
