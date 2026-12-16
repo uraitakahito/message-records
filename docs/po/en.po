@@ -113,8 +113,8 @@ msgstr ""
 "shows them on the `/messages` screen."
 
 #: src/index.md
-msgid "この本の章"
-msgstr "Chapters"
+msgid "ドキュメントの構成"
+msgstr "Documentation structure"
 
 #: src/index.md
 msgid "章"
@@ -167,8 +167,8 @@ msgid "[開発](development.md)"
 msgstr "[Development](development.md)"
 
 #: src/index.md
-msgid "source の作り・試験・この本の直し方"
-msgstr "Source layout, tests, and how to edit this book"
+msgid "source の作り・試験・ドキュメントの直し方"
+msgstr "Source layout, tests, and how to edit the documentation"
 
 #: src/index.md
 msgid "[DB の作り](db.md)"
