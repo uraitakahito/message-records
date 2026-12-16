@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.5
+
+API の版: 無い。API の形は変わらない。
+
+- docs に「API の参照（OpenAPI）」のページを足した（日本語と英語の本の両方）。Smithy の定義から smithy-openapi で OpenAPI（3.1）を作り（`docs/api-reference/pagetray.openapi.json`）、[Redoc](https://github.com/Redocly/redoc) 2.5.4 で描く。Redoc は repo に置き（`ci/docs-redoc.sh` が版・integrity・sha256 を確かめる）、ページの `Content-Security-Policy` が、この site のほかへの読み込みと送り出しを止める。説明の文は定義の日本語のまま（英語のページでも）。定義に無い道（SSE・backup・logs）と、道の前の守りの段は、「API の仕様」の章に残す。
+- `ci/gen.sh` が OpenAPI も作り、`--check` で commit した物が定義と合うかを見る。
+
 ## 4.0.4
 
 API の版: 無い。API の形は変わらない。
