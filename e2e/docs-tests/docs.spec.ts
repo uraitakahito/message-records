@@ -207,10 +207,12 @@ for (const { lang, root } of LANGS) {
   test(`${lang}: 手で書いた API の決まりも検索に当たり、API の参照のページへ行く`, async ({ page }) => {
     await page.goto(`${root}index.html`);
     // 「broadcast」は、手で書いた決まり（docs/api-guide/src/guide.md の「新着の知らせ」）にだけある語。
+    // Pagefind は道の末の index.html を外す（/api-reference/）。
     const hits = await search(page, 'broadcast');
-    await expect(hits.first()).toHaveAttribute('href', new RegExp(`${root}api-reference/index\\.html`));
+    const reference = new RegExp(`^(http://[^/]+)?${root}api-reference/(index\\.html)?(#.*)?$`);
+    await expect(hits.first()).toHaveAttribute('href', reference);
     await hits.first().click();
-    await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html`));
+    await expect(page).toHaveURL(reference);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
   });
