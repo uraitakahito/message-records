@@ -25,6 +25,9 @@ jobs:
   test:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # ふだんは 1 分半ほど（長くて 3 分あまり）。runner が黙って固まった job を、既定の 6 時間は待たない。
+    # 上限は step でなく job に付ける: step の上限は runner が数えるので、runner ごと固まると効かない。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
@@ -42,6 +45,8 @@ jobs:
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # ふだんは 1 分足らず（長くて 2 分）。
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +95,8 @@ jobs:
     if: github.event_name != 'schedule'
     # 動かす Mac と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
+    # ふだんは 3 分あまり（長くて 9 分）。
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
@@ -111,6 +118,8 @@ jobs:
     # macOS の binary は Linux では動かないので、CLI の試験と --version は、同じ source から作った host の binary で打つ。
     # job の名は ruleset の必須の check なので、変えない。
     runs-on: ubuntu-24.04-arm
+    # ふだんは 2 分ほど（長くて 3 分あまり）。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
@@ -152,6 +161,8 @@ jobs:
         run: ci/pack-cli.sh target/aarch64-apple-darwin/release/pagetray v0.0.0-ci "$RUNNER_TEMP/out"
   advisories:
     runs-on: ubuntu-latest
+    # ふだんは 1 分ほど。
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
