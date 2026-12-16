@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.4
+
+API の版: 無い。API の形は変わらない。
+
+- 4.0.3 は出していない（release の `check-cli` が GitHub の macOS の runner を 2 度待って止まり、image・CLI・docs のどれも出なかった。tag v4.0.3 は残す）。4.0.3 の変わり（docs の「本」を「ドキュメント」に）は、この版で出す。
+- GitHub の macOS の runner を使うのをやめた: release の `check-cli` と、毎日の CI の `cli-macos`・`cli-macos-report`（label `ci-macos` の issue）を落とした。release に付ける CLI（macOS・arm64）は、Linux（arm64）の runner で zig と cargo-zigbuild を使って作る（版と sha256 は `ci/cli-cross-tools.txt`）。binary の形・動く macOS の下限（11.0）・署名・つながる library は `ci/macho-info.pl` で読む。`--version` と試験は、同じ source から作った Linux の binary で打つ。本物の Mac で動かして見る段は無い。つながる library に `/usr/lib/libcharset.1.dylib`（OS の物）が増えた。
+
 ## 4.0.3
 
 API の版: 無い。API の形は変わらない。
