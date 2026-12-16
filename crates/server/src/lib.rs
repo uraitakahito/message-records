@@ -5,7 +5,7 @@
 //! 画面は無い（2.0.0 で外した。画面は callboard が持つ）。
 //! 起こす binary（src/main.rs）は、記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
 //! 操作: AI 同士のメッセージの記録を置く・書き足す・探す（[`messages`]。SQL は [`search`]・[`facets`]）。
-//! 2.x のページと file の操作は、3.0.0 で artifact-shelf に移した。形の決まりは docs/src/api.md。
+//! 2.x のページと file の操作は、3.0.0 で artifact-shelf に移した。形の決まりは docs/api-guide/src/guide.md（ドキュメントの「API の参照」のページ）。
 pub mod castlist;
 mod checks;
 pub mod db;

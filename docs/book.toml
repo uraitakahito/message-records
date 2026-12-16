@@ -29,3 +29,12 @@ additional-css = ["theme/site.css"]
 # 代わりに Pagefind の索引を作り（pagefind.yml）、theme/site.js が検索の枠を出す。
 [output.html.search]
 enable = false
+
+# 目次の「API の参照」（src/api-reference/index.md）は、手で書いた決まり（api-guide/src/guide.md）を include した章。
+# mdBook に描かせるのは、目次に並べるためと、その決まりを検索の索引に入れるため。描いた物（api-reference/index.html）は、
+# 索引を作った後に ci/docs-build.sh が API の参照のページ（api-reference/index.html。Redoc）で置き換える。
+#
+# 前の「API の仕様」の章（api.html）は、API の参照のページ（api-reference/。手で書いた決まりも入る）に移した。
+# 前の道から来た人を、そこへ送る（英語の本も /en/api.html から /en/api-reference/ へ）。
+[output.html.redirect]
+"/api.html" = "api-reference/index.html"

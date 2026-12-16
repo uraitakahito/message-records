@@ -3,12 +3,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /** 目次（docs/src/SUMMARY.md）の章。章を足したら、ここにも足す（下の試験が、目次と合っているかを見る）。 */
-const CHAPTERS = ['index', 'run', 'cli', 'api', 'glossary', 'development', 'release', 'db'];
+const CHAPTERS = ['index', 'run', 'cli', 'glossary', 'development', 'release', 'db'];
 /** 図（Mermaid）のある章。図を足したら、ここにも足す。 */
 const FIGURES = ['db'];
 /** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
 const ARCHIFY_FIGURES = ['index'];
-/** API の参照（OpenAPI）のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
+/** API の参照のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
 const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
 /** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
 const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
@@ -16,8 +16,9 @@ const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
 const isRedoclyLogoBlocked = (error: string) =>
   error.startsWith(`Loading the image '${REDOCLY_LOGO}' violates the following Content Security Policy directive: "img-src`);
 const LANGS = [
-  { lang: 'ja', root: '/' },
-  { lang: 'en', root: '/en/' },
+  // rules: API の参照のページの頭に入る、手で書いた決まり（docs/api-guide/src/guide.md と、その訳）の見出し。
+  { lang: 'ja', root: '/', rules: ['共通の決まり', '新着の知らせ（SSE）', '守りの層'] },
+  { lang: 'en', root: '/en/', rules: ['Common rules', 'Push of new arrivals (SSE)', 'Guard layer'] },
 ];
 
 // mdBook の script（book.js）は、ページを去る時の受け口（unload）を使う。新しい Chromium はこれを止めて、
@@ -45,7 +46,7 @@ async function search(page: Page, word: string) {
   return dialog.locator('.pagefind-ui__result-link');
 }
 
-for (const { lang, root } of LANGS) {
+for (const { lang, root, rules } of LANGS) {
   test(`${lang}: どの章も開き、言葉が合っていて、console に誤りが無い`, async ({ page }) => {
     const errors = collectErrors(page);
     // 目次に出る章が、上の一覧と同じ。
@@ -97,7 +98,7 @@ for (const { lang, root } of LANGS) {
     });
   }
 
-  test(`${lang}: API の参照（OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
+  test(`${lang}: API の参照（手で書いた決まりと OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
     // Redoc の左の欄の下の印（img。cdn.redoc.ly）だけは取りに行こうとするが、ページの Content-Security-Policy が止める。
     // そのため request は起きても外へは出ず（requestfailed になる）、console に断りが出る。それだけは除く。
     const errors = collectErrors(page);
@@ -114,11 +115,17 @@ for (const { lang, root } of LANGS) {
     page.on('requestfailed', (request) => {
       if (isOutside(request.url())) failed.push(request.url());
     });
-    // 章（API の仕様）の link から開ける。
-    await page.goto(`${root}api.html`);
+    // 目次と概要の link から開ける。
+    await page.goto(`${root}index.html`);
+    await expect(page.locator(`#mdbook-sidebar a[href$="api-reference/index.html"]`).first()).toBeAttached();
     await page.locator('main a[href="api-reference/index.html"]').click();
     await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html$`));
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    // 手で書いた決まりが、ページの言葉で、左の欄の見出しと本文に出る。
+    for (const heading of rules) {
+      await expect(page.locator('[data-section-id^="section/"]', { hasText: heading }).first()).toBeVisible();
+      await expect(page.locator('#redoc-container')).toContainText(heading);
+    }
     // 定義の 4 つの操作が、左の欄と本文に出る。説明の文は定義の日本語のまま（英語版でも）。
     for (const operation of OPERATIONS) {
       await expect(page.locator(`[data-section-id="operation/${operation}"]`)).toBeVisible();
@@ -126,8 +133,10 @@ for (const { lang, root } of LANGS) {
     await expect(page.locator('#redoc-container')).toContainText('メッセージの記録');
     // 上の帯の言葉の link が、もう一方の言葉のページへ行く。
     await page.locator('a.api-reference-lang').click();
-    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'ja' ? 'en' : 'ja');
+    const other = LANGS.find((found) => found.lang !== lang)!;
+    await expect(page.locator('html')).toHaveAttribute('lang', other.lang);
     await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
+    await expect(page.locator('#redoc-container')).toContainText(other.rules[0]);
     expect(outside.filter((url) => url !== REDOCLY_LOGO)).toEqual([]);
     await expect.poll(() => failed).toEqual(outside);
     expect(errors.filter((error) => !isRedoclyLogoBlocked(error))).toEqual([]);
@@ -184,3 +193,25 @@ test('言葉の切り替え: 同じ章の、もう一方の言葉へ移る', asy
   await expect(page).not.toHaveURL(/\/en\//);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
 });
+
+for (const { lang, root } of LANGS) {
+  test(`${lang}: 前の「API の仕様」の章（api.html）は、API の参照のページへ送る`, async ({ page }) => {
+    await page.goto(`${root}api.html`);
+    await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
+  });
+}
+
+for (const { lang, root } of LANGS) {
+  test(`${lang}: 手で書いた API の決まりも検索に当たり、API の参照のページへ行く`, async ({ page }) => {
+    await page.goto(`${root}index.html`);
+    // 「broadcast」は、手で書いた決まり（docs/api-guide/src/guide.md の「新着の知らせ」）にだけある語。
+    const hits = await search(page, 'broadcast');
+    await expect(hits.first()).toHaveAttribute('href', new RegExp(`${root}api-reference/index\\.html`));
+    await hits.first().click();
+    await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator(`[data-section-id="operation/${OPERATIONS[0]}"]`)).toBeVisible();
+  });
+}

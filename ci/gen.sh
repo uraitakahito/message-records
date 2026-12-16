@@ -475,7 +475,7 @@ for pair in $crates; do
     echo "作り直した: $dir/"
   fi
 done
-# 7. OpenAPI（ドキュメントの「API の参照」のページが読む。docs/src/api.md の「API の参照（OpenAPI）」）。
+# 7. OpenAPI（ドキュメントの「API の参照」のページが読む。docs/src/development.md の「定義と生成」）。
 # 生成器 smithy-openapi（model/smithy-build.json の openapi）が作る 1 つの JSON を、字の並びを jq でそろえて
 # docs/api-reference/pagetray.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
 openapi_made="$build/smithy/source/openapi/Pagetray.openapi.json"

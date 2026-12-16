@@ -1,7 +1,7 @@
 //! 送り手の記録（処理より先に書く）。メッセージの記録を「送った側」が置く時（状態が `waiting`・`carried`）に、
 //! 付随する id（`sessionIssuer`・`sessionRef`。断る古い名 `actorIssuer`・`actorRef` は tests/legacy.rs）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
 //! 送り直さない）、その答えを残す。castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。
-//! 決まりは docs/src/api.md の「送り手」。書き足しと送り手の決まり（送った側の書き込みだけ）は tests/messages.rs が見る。
+//! 決まりは docs/api-guide/src/guide.md（「API の参照」のページ）の「送り手」。書き足しと送り手の決まり（送った側の書き込みだけ）は tests/messages.rs が見る。
 //! 2.x では、ページと file を置く時にも同じ決まりで聞いていた（3.0.0 で artifact-shelf に移した）。
 mod common;
 

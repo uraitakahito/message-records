@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# このドキュメントの訳（docs/po/en.po）を、原文（docs/src/）に合わせる。
+# このドキュメントの訳（docs/po/en.po）を、原文（docs/src/ と、API の参照のページの手で書いた決まり docs/api-guide/src/）に合わせる。
 #   ci/docs-po.sh           原文から段落を取り出し、en.po に足す・古い物に印を付ける。この後、en.po を訳す。
 #   ci/docs-po.sh --check   原文のどの段落にも、古くない訳があるか・訳に日本語が残っていないかを見る（CI が流す）。en.po は変えない。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-xgettext・gettext（msgmerge・msgattrib・msgcmp・msgexec）・perl。
@@ -16,8 +16,13 @@ finish() {
 }
 trap 'status=$?; rm -rf "$tmp"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 # 原文を、訳す単位（段落・表の升・コードの塊）に切り出す。行の番号は書かない（原文を 1 行足すたびに、en.po が丸ごと変わるため）。
-MDBOOK_OUTPUT='{"xgettext": {"granularity": 0}}' mdbook build -d "$tmp" >/dev/null
+MDBOOK_OUTPUT='{"xgettext": {"granularity": 0}}' mdbook build -d "$tmp/book" >/dev/null
+# API の参照のページの、手で書いた決まり（docs/api-guide/。ci/docs-build.sh が Markdown にする小さな本）も、同じ en.po で訳す。
+# 出どころの印は、本の src/ と見分けるため api-guide/src/ に替える。
+(cd api-guide && MDBOOK_OUTPUT='{"xgettext": {"granularity": 0}}' mdbook build -d "$tmp/guide" >/dev/null)
+sed '/^#: /s, src/, api-guide/src/,g' "$tmp/guide/messages.pot" >"$tmp/guide.pot"
 pot="$tmp/messages.pot"
+msgcat --use-first -o "$pot" "$tmp/book/messages.pot" "$tmp/guide.pot"
 
 if [ "${1:-}" = "--check" ]; then
   # 原文にある段落が、en.po に無い・訳が空・古い（fuzzy）なら落ちる。

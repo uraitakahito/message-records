@@ -18,7 +18,7 @@
 | `e2e/` | このドキュメントを、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「ドキュメントを直す」の「ドキュメントの試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
 | `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。このドキュメントを build する script（`ci/docs-build.sh`）もここ |
-| `docs/` | このドキュメント（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「ドキュメントを直す」 |
+| `docs/` | このドキュメント（mdBook）。原文は `docs/src/` の日本語。呼ぶ側との API の仕様は、API の参照のページ（`docs/api-reference/` と、手で書いた決まり `docs/api-guide/src/guide.md`）。直し方は下の「ドキュメントを直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `pagetray` の宣言 |
 
 Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
@@ -33,7 +33,7 @@ PAGETRAY_DB=/tmp/pages.db PAGETRAY_LISTEN=127.0.0.1:18806 cargo run --bin pagetr
 
 GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API でメッセージの記録を置いて読めること・2.x のページと file の道が 404 なこと・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて（移行 0002・0003 を当てて）読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI（macOS・arm64）を、出す時と同じ script（`ci/build-cli.sh`）で、Linux（arm64）の runner で作る（zig と cargo-zigbuild。版と sha256 は `ci/cli-cross-tools.txt` で固める）。binary の形・つながる library・版・秘密の走査を確かめ（`ci/check-cli.sh`）、同じ source から作った Linux の binary を同じ commit のサーバーに向けて打ち、tar を作って中身を見る（`ci/pack-cli.sh`。許しの文の一覧は `ci/about-cli.sh`）。release の `check-cli` も同じ段を流す。GitHub の macOS の runner は取り合いで、付かずに止まることがあるので（v4.0.3 の release の `check-cli` が 2 度、runner を待って止まった）、2026-12-16 から使わない（前は毎日 1 度、macOS の runner で見ていた）。Linux では macOS の binary を動かせないので、本物の Mac で CLI が動くかは、どの workflow も見ない。
 
-API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、メッセージの記録を置く roster の側と、その偽の置き場も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
+API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の参照](api-reference/index.html) の「共通の決まり」の「版」）。変えたら、メッセージの記録を置く roster の側と、その偽の置き場も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
 
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
@@ -47,11 +47,11 @@ API の形（URL・引数の名・JSON の欄）を変える時は、定義（`m
 
 ## 定義と生成
 
-API は Smithy の定義から作る。server は定義から作った骨（`crates/pagetray-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p pagetray-server` だけを作る）に入る（[release を出す](release.md)）。形の決まりは [API の仕様](api.md)。
+API は Smithy の定義から作る。server は定義から作った骨（`crates/pagetray-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p pagetray-server` だけを作る）に入る（[release を出す](release.md)）。形の決まりは [API の参照](api-reference/index.html)。
 
 - 定義は `model/model/pagetray.smithy`。共通の形 `ai.common` と castlist の定義は、castlist の release の tag から取った `model/castlist/`（tag と digest は `ci/gen.sh` の 1 か所。手で直さない）。
 - 生成した crate（`crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member だが、既定の命令（`default-members`）の外。中の protocol の試験は `cargo test --locked -p pagetray_sdk`・`-p castlist_client`・`-p pagetray_client` で流す。定義の例の引数の値は、呼ぶ側が逃がす字（`:` など）を `%3A` と逃がして書く（逃がさずに書くと、呼ぶ側の crate の試験が合わずに落ちる。server の骨の試験は、逃がしを戻してから比べるので、どちらでも通る）。
-- OpenAPI（`docs/api-reference/pagetray.openapi.json`。ドキュメントの [API の参照（OpenAPI）](api-reference/index.html) のページが読む）も、`ci/gen.sh` が生成器 `smithy-openapi`（`model/smithy-build.json` の `openapi`）で作り、字の並びを `jq` でそろえて置く。crate と同じく**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した OpenAPI も同じ commit に入れる（`ci/gen.sh --check` が、定義と合わないと落ちる）。説明の文は定義の doc の字（日本語）がそのまま入る。
+- OpenAPI（`docs/api-reference/pagetray.openapi.json`。ドキュメントの [API の参照](api-reference/index.html) のページが読む）も、`ci/gen.sh` が生成器 `smithy-openapi`（`model/smithy-build.json` の `openapi`）で作り、字の並びを `jq` でそろえて置く。crate と同じく**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した OpenAPI も同じ commit に入れる（`ci/gen.sh --check` が、定義と合わないと落ちる）。説明の文は定義の doc の字（日本語）がそのまま入る。
 - 生成器の版は `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る。
 - 生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の Maven の物か取り先を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit する。
 - Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
@@ -60,7 +60,7 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 
 ## 外に出す文
 
-サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、コードに字で書かず、言語ごとの file（[Fluent](https://projectfluent.org/)。日本語と英語）に置き、文の鍵（[用語集](glossary.md)）で引く。file は、build の時に binary に埋める（`fluent-templates`。image にも CLI の tar にも、file は足されない）。言語の決まりは、[API の仕様](api.md) の「共通の決まり」と [CLI](cli.md) の「言語」。
+サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、コードに字で書かず、言語ごとの file（[Fluent](https://projectfluent.org/)。日本語と英語）に置き、文の鍵（[用語集](glossary.md)）で引く。file は、build の時に binary に埋める（`fluent-templates`。image にも CLI の tar にも、file は足されない）。言語の決まりは、[API の参照](api-reference/index.html) の「共通の決まり」と [CLI](cli.md) の「言語」。
 
 | 物 | サーバー | CLI |
 |---|---|---|
@@ -91,7 +91,8 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `docs/theme/site.js`・`site.css` | 上の帯に足す、言葉の切り替えと検索の枠 |
 | `docs/pagefind.yml` | 検索（[Pagefind](https://pagefind.app/)）の索引に入れる物 |
 | `docs/mermaid.min.js`・`mermaid-init.js` | 図（Mermaid）を描く script。`mdbook-mermaid install docs` が置いた物 |
-| `docs/api-reference/` | API の参照（OpenAPI）のページ（mdBook の外の HTML。日本語 `index.html`・英語 `en/index.html`）と、それが読む OpenAPI（`ci/gen.sh` が作る）・`init.js`・`style.css`・Redoc（`redoc/`。`ci/docs-redoc.sh` が置いた物） |
+| `docs/api-reference/` | API の参照のページ（mdBook の外の HTML。日本語 `index.html`・英語 `en/index.html`）と、それが読む OpenAPI（`ci/gen.sh` が作る）・`init.js`・`style.css`・Redoc（`redoc/`。`ci/docs-redoc.sh` が置いた物） |
+| `docs/api-guide/` | API の参照のページの頭に入る、手で書いた決まり（`src/guide.md`。共通の決まり・操作と手の道・送り手・メッセージの記録・新着の知らせ・守りの層・データなど）。Markdown だけを出す小さな mdBook で、訳はドキュメントと同じ `docs/po/en.po` |
 | `ci/docs-redoc.sh` | Redoc を npm の tarball から取り、integrity を見て `docs/api-reference/redoc/` に置く。`--check` を付けると、置いてある物が固めた sha256 と同じかを見るだけ（`ci/docs-build.sh` が流す） |
 | `docs/figures/` | 概要の図の元（下書き `<name>.draft` と、位置を直した `<name>.json`）と、[Archify](https://github.com/tt-a1i/archify) で描いた SVG（`<name>.svg`）。英語の図は `<name>-en` |
 | `ci/docs-figures.pl` | 作ったドキュメントの図の印を、`docs/figures/` の SVG に差し替える（`ci/docs-build.sh` が呼ぶ）。SVG が元より古いと落ちる |
@@ -116,7 +117,7 @@ python3 -m http.server -d docs/book
 - **コードの塊**: 訳に出るのは、コードの中の註（`#` の行）と、引用符の中の字だけ。命令の中の置き換えの名は訳せないので、`<version>` のように英字で書く。行の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語版に日本語が残っていれば落ちる）。
 - **訳さない物も `msgstr` に書く**: 命令・URL だけの項は、原文をそのまま写す。link の先の file の名（`run.md` など）は変えない。見出しを指す `#…` は、英語版では見出しの id が訳した題から作られるので、訳した見出しの id に書き替える（`release.md#image-に入る物` → `release.md#what-goes-into-the-image`）。
 - **語を足す・替える**: 先に [用語集](glossary.md) を直し、文書・註・code の名をそれに合わせる。「使わない言い方」が文書と code に戻っていないかは、試験（`crates/server/tests/terms.rs`）が見る。
-- **章を足す**: `docs/src/` に file を置き、`SUMMARY.md` に 1 行足す。CLI の章は `docs/src/cli.md`（「使う」の節の、動かす と API の仕様 の間）。
+- **章を足す**: `docs/src/` に file を置き、`SUMMARY.md` に 1 行足す。CLI の章は `docs/src/cli.md`（「使う」の節の、動かす と API の参照 の間）。
 - **repo の file を指す link**: ドキュメントの外の file（`CHANGELOG.md` など）は、GitHub の URL で書く。章どうしは、`run.md` のように file の名で書く。
 - **ドキュメントの試験**: `e2e/docs-tests/` の試験（[Playwright](https://playwright.dev/)・TypeScript）が、作ったドキュメントを本物の browser で開き、どの章も開いて console に誤りが無いこと・図が描けること・検索の枠が開いて日本語と英語の語が当たること・言葉の切り替えで同じ章へ移ることを見る。`ci/docs-build.sh` の後に、`e2e/` で `pnpm test:docs` を打つ（下の塊）。Node が要るのは `e2e/` の中だけで、image にも CLI にも入らない。CI では job `docs` が流す。章を足したら、`e2e/docs-tests/docs.spec.ts` の章の一覧にも足す（目次と合わないと落ちる）。
 
@@ -134,6 +135,7 @@ python3 -m http.server -d docs/book
 - **図（Archify）**: 概要の図は、[Archify](https://github.com/tt-a1i/archify) で描いた SVG を `docs/figures/` に commit し、`ci/docs-build.sh` がドキュメントに埋める（CI は Archify を取りに行かない）。原稿には、印 `<figure data-archify="<name>"></figure>` を 1 行で書き、すぐ下に、図の中身を言う段落「図: …」を書く（SVG の読み上げは題だけなので、中身は段落で言う）。図が出るかは、ドキュメントの試験が見る（図のある章は `docs.spec.ts` の `ARCHIFY_FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **図を描き直す**: 図の元は、下書き `docs/figures/<name>.draft`（書き方は、roster の [figures.md](https://github.com/uraitakahito/roster/blob/main/skill-sets/core/.claude/skills/_shared/figures.md) の「6. Archify で描く」）。[roster](https://github.com/uraitakahito/roster) の CLI で、`roster figure setup`（初めの 1 度。Archify を取って置く）→ `roster figure draft docs/figures/<name>.draft`（隣に `<name>.json` を作る）→ `roster figure svg docs/figures/<name>.draft --out docs/figures/<name>.svg` の順に打ち、元（`.draft`・`.json`）と SVG を一緒に commit する。`roster figure draft` は線の位置の直しを消すので、概要の図では、`svg` の前に `roster figure nudge docs/figures/overview.draft --set '/edges/2/toSide="top"' --set '/edges/3/toSide="top"' --set '/edges/3/fromSide="bottom"'` を打ち直す（roster から pagetray.box への 2 本の線を、箱の上の辺に入れる。英語の図 `overview-en.draft` も同じ）。SVG の頭の注の hash が、元の今の中身と違うと、`ci/docs-build.sh` が落ちる（描き直し忘れ）。
 - **図の英語**: 英語版の図は、字を英語にした別の下書き（`<name>-en.draft`）から同じように描き、訳（`docs/po/en.po`）で、印の名を `<name>-en` に替える。日本語の図を直したら、英語の図も直す。
-- **API の参照（OpenAPI）**: `docs/api-reference/` のページは、定義から作った OpenAPI を [Redoc](https://github.com/Redocly/redoc)（2.x の standalone。MIT）で描く。Redoc と OpenAPI は日本語のページの側に 1 つだけ置き、英語のページはそれを読む（説明の文は日本語のまま）。読む人の browser から外へ取りに行かせない: ページの頭の `Content-Security-Policy` が、この site のほかへの読み込みと送り出しをみな止める（Redoc の左の欄の下の「API docs by Redocly」の印の画像も、それで止まる）。Redoc の 3.x は使わない（既定で使われ方を Redocly へ送り、画像を cdn.redocly.com から取る）。Redoc を上げる時は、`ci/docs-redoc.sh` の版・integrity・sha256 を替えて流し、置き直した物を commit する（公開から 2 日たった版だけ）。ページが描けて外へ取りに行かないことは、ドキュメントの試験が見る。
+- **API の参照**: `docs/api-reference/` のページは、定義から作った OpenAPI を [Redoc](https://github.com/Redocly/redoc)（2.x の standalone。MIT）で描く。Redoc と OpenAPI は日本語のページの側に 1 つだけ置き、英語のページはそれを読む（操作の説明の文は日本語のまま）。読む人の browser から外へ取りに行かせない: ページの頭の `Content-Security-Policy` が、この site のほかへの読み込みと送り出しをみな止める（Redoc の左の欄の下の「API docs by Redocly」の印の画像も、それで止まる）。Redoc の 3.x は使わない（既定で使われ方を Redocly へ送り、画像を cdn.redocly.com から取る）。Redoc を上げる時は、`ci/docs-redoc.sh` の版・integrity・sha256 を替えて流し、置き直した物を commit する（公開から 2 日たった版だけ）。ページが描けて外へ取りに行かないことは、ドキュメントの試験が見る。
+- **API の決まりを直す**: 手で書いた API の決まりは `docs/api-guide/src/guide.md` に書く（API の参照のページの頭に入る）。`ci/docs-build.sh` が `docs/api-guide/` を日本語と英語の Markdown にして、ページの隣の `guide.md` に置き、`init.js` がそれを OpenAPI の頭の説明（`info.description`）に入れる。Redoc は、その `#` と `##` の見出しを左の欄に並べる。章への link はページから見た道（`../cli.html` など）で書く。訳は、ほかの章と同じく `ci/docs-po.sh` で `docs/po/en.po` に入る。目次の「API の参照」は、`docs/src/api-reference/index.md`（手で書いた決まりを mdBook の include で取り込んだ章）。mdBook に描かせるのは、目次に並べるためと、決まりを検索の索引に入れるためで、描いた物は `ci/docs-build.sh` が索引を作った後に Redoc のページで置き換える。前の「API の仕様」の章の道（`api.html`）は、`docs/book.toml` の `output.html.redirect` で API の参照のページへ送る。
 - **図（Mermaid）**: [DB の作り](db.md) の表の図は、```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、ドキュメントの試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、ドキュメントの試験が見る。

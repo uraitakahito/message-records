@@ -1,6 +1,6 @@
 $version: "2"
 
-// pagetray（AI 同士のメッセージの記録の置き場）の API。決まりは docs/src/api.md。共通の形（ai.common）は castlist の release の tag で固めて取った
+// pagetray（AI 同士のメッセージの記録の置き場）の API。決まりは docs/api-guide/src/guide.md（ドキュメントの「API の参照」のページ）。共通の形（ai.common）は castlist の release の tag で固めて取った
 // model/castlist/common.smithy（ci/gen.sh が版と digest を見る）。
 // 例（@httpRequestTests・@httpResponseTests）の id は、castlist の定義と 1 つの model に入って重なれないので、頭に Pagetray を付ける。
 namespace ai.pagetray
