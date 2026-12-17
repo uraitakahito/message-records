@@ -3628,11 +3628,14 @@ msgstr ""
 
 #: src/release.md
 msgid ""
-"roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image "
-"に向けて通る）。"
+"API か CLI の動きが変わり、roster がそれを使う時は、roster の `.pagetray-"
+"version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。文書や "
+"release の作り方だけの版では上げない。"
 msgstr ""
-"Open a PR that bumps `.pagetray-version` in roster (the integration tests "
-"run against that image and pass)."
+"When the behavior of the API or the CLI changes and roster uses the change, "
+"open a PR that bumps `.pagetray-version` in roster (the integration tests "
+"run against that image and pass). Do not bump it for a version that only "
+"changes the documentation or how releases are made."
 
 #: src/release.md
 msgid ""

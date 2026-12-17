@@ -12,7 +12,7 @@ image と、release に付ける CLI の binary は public で、だれでも取
    - `push` が、同じ tag の image が「在るか無いかを決められない」で落ちた時は、まだ何も置いていない。ghcr.io が戻ってから、`gh run rerun <release の run の id> --failed` で落ちた job から流し直す。
    - `push` が image を置いた後で落ちた時は、run を流し直さない（「同じ tag がもうある」で必ず落ちる）。ドキュメントは `gh workflow run docs.yml --ref v<version>` で出す（GitHub Pages の環境は、tag `v*` からの公開だけを許す）。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（ドキュメントは run の終わりに出るので、先に打った版の run が後で終わると、古い版のドキュメントが残る）。
-7. roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。
+7. API か CLI の動きが変わり、roster がそれを使う時は、roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。文書や release の作り方だけの版では上げない。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次の版を出す。
 - **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。
