@@ -2,6 +2,14 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.8
+
+API の版: 無い。API の形は変わらない。
+
+- docs の「API の参照」のページの名を「API」にした（日本語と英語。英語の前の名は「API reference」）。目次・ページの題・概要の表・ほかの章からの link の字が替わる。URL（`api-reference/`）は替わらない。
+- image を作る時の Rust の image を、Docker Hub でなく ECR Public（Docker の公式の image の写し）から取る。digest は前と同じ。
+- release が image を置くのは、同じ tag が ghcr.io に無いと確かに分かった時だけにした。あるか無いかを聞けない時は、何も置かずに止める（`ci/check-image-absent.sh`）。
+
 ## 4.0.7
 
 API の版: 無い。API の形は変わらない。
