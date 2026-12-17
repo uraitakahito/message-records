@@ -17,7 +17,7 @@
 | `crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、pagetray を呼ぶ crate（CLI が使う）。手で直さない |
 | `e2e/` | このドキュメントを、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「ドキュメントを直す」の「ドキュメントの試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
-| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。このドキュメントを build する script（`ci/docs-build.sh`）もここ |
+| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。release が image を置く前に、同じ tag が無いかを確かめる script（`ci/check-image-absent.sh`。試験は `ci/test-check-image-absent.sh`）と、このドキュメントを build する script（`ci/docs-build.sh`）もここ |
 | `docs/` | このドキュメント（mdBook）。原文は `docs/src/` の日本語。呼ぶ側との API の仕様は、API の参照のページ（`docs/api-reference/` と、手で書いた決まり `docs/api-guide/src/guide.md`）。直し方は下の「ドキュメントを直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `pagetray` の宣言 |
 
