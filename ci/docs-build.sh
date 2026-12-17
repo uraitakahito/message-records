@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # このドキュメント（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
-# API の参照のページ（OpenAPI と、手で書いた決まり）を docs/book/api-reference/ と docs/book/en/api-reference/ に。
+# 「API」のページ（OpenAPI と、手で書いた決まり）を docs/book/api-reference/ と docs/book/en/api-reference/ に。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・perl・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
 # 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「ドキュメントを直す」。
@@ -44,9 +44,9 @@ if [ "$index" = 1 ]; then
   done
 fi
 
-# API の参照のページ（docs/api-reference/。Redoc が描く）を、日本語は book/api-reference/、英語は book/en/api-reference/ に置く。
+# 「API」のページ（docs/api-reference/。Redoc が描く）を、日本語は book/api-reference/、英語は book/en/api-reference/ に置く。
 # Redoc と OpenAPI は日本語の側に 1 つだけ置き、英語のページはそれを読む。mdBook の外のページで、検索の索引の後に置く
-# （中身は browser の中で Redoc が描くので、索引に入れても題しか引けない）。同じ道には、目次の「API の参照」の章
+# （中身は browser の中で Redoc が描くので、索引に入れても題しか引けない）。同じ道には、目次の「API」の章
 # （docs/src/api-reference/index.md。手で書いた決まりを include した物）を mdBook が描いてあり、索引はそれから作ってある。
 # それを、ここで Redoc のページで置き換える（検索で当たった人は、Redoc のページへ来る）。
 # Redoc は ci/docs-redoc.sh が置いた物のままか（手で直していないか）を、先に見る。OpenAPI が定義と合うかは ci/gen.sh --check が見る。
@@ -66,7 +66,7 @@ cp api-guide/book/guide.md book/api-reference/guide.md
 cp api-guide/book/en/guide.md book/en/api-reference/guide.md
 
 # 出した物に、要る物があるか。
-# api.html は、前の「API の仕様」の章の道を API の参照へ送るだけのページ（book.toml の output.html.redirect）。
+# api.html は、前の「API の仕様」の章の道を「API」のページへ送るだけの物（book.toml の output.html.redirect）。
 for f in index.html run.html cli.html api.html glossary.html db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html en/api.html \
   api-reference/index.html api-reference/guide.md api-reference/pagetray.openapi.json api-reference/redoc/redoc.standalone.js \
   en/api-reference/index.html en/api-reference/guide.md; do
@@ -89,9 +89,9 @@ if perl -CSD -0777 -ne '
   echo "英語版に、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
   exit 1
 fi
-# API の参照のページの英語の決まり（Markdown）も同じ。
+# 「API」のページの英語の決まり（Markdown）も同じ。
 if perl -CSD -ne 'if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_"; $n = 1 } END { exit !$n }' book/en/api-reference/guide.md; then
-  echo "英語版の API の参照の決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
+  echo "英語版の「API」のページの決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
   exit 1
 fi
 echo "docs/book に作った"

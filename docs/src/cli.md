@@ -1,6 +1,6 @@
 # CLI
 
-`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（[API の参照](api-reference/index.html)）を HTTP で呼ぶ。相手は、この Mac の中（`127.0.0.1`）の置き場だけで、認証も設定の file も無い。
+`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（形の決まりは [API](api-reference/index.html) のページ）を HTTP で呼ぶ。相手は、この Mac の中（`127.0.0.1`）の置き場だけで、認証も設定の file も無い。
 
 2.x の `page`・`file` の命令（`page list`・`page view`・`page put`・`page delete`・`page reply`・`page watch`・`file list`・`file view`・`file put`・`file delete`）は、3.0.0 で外した（ページと file は [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した）。打つと、知らない命令として code 2。
 
@@ -75,7 +75,7 @@ PAGETRAY_LANG=ja pagetray status
 - **決め方**: 旗 `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
 - **`PAGETRAY_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` のほかを書くと code 2。
 - **`--lang` は、命令の前に書く**（`pagetray --lang en api …`）。命令の後ろに書いても効くが、`-` で始まる値を取れる位置（`api` の `-f` の値）のすぐ後ろに書いた `--lang` は、その値として読まれ、help と出力の言語に効かない。違うのは字の言語だけで、頼む物は変わらない。
-- **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の参照](api-reference/index.html) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
+- **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API](api-reference/index.html) のページの「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
 - **言語で変わらない物**: 終わりの code・`--json` の欄の名・置き場から受けた値。clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。
 - **補完の script**（`completion`）に入る説明は、script を作った時の言語の help の字。
 - `roster` は、担当に `PAGETRAY_LANG=ja` を渡す。
@@ -84,7 +84,7 @@ PAGETRAY_LANG=ja pagetray status
 
 - 生成した操作（`GetHealth` などの定義の道）は、定義から作った client（`crates/pagetray-client/`）で呼ぶ。
 - 手の道（DB の写し・`api` の命令）は、生成した client に無いので、同じ HTTP の client（`aws-smithy-http-client` の hyper の作りの connector。`Connector::builder().build_http()`）で直に呼ぶ。ureq は使わない。訳: 生成した client が hyper と tokio を引くので、ureq を足すと HTTP の client が 2 つになり、TLS の無い HTTP/1.1・接続を使い回さない・proxy を使わない・`Host` の決まりを 2 か所で守ることになる。1 つにすれば、決まりは `crates/cli/src/client.rs` の 1 か所で、依存も増えない。
-- HTTP の設定は、置き場が castlist を呼ぶ時（[API の参照](api-reference/index.html) の「送り手」）と同じ: TLS の無い HTTP/1.1（features は `default-client` だけ）・接続を使い回さない（`pool_max_idle_per_host(0)`）・送り直さない（`RetryConfig::disabled()`）・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`（port は `--url` の物。無ければ付けない）で送り `Origin` は付けない（置き場は `Host` の port を外して 127.0.0.1・localhost でない要求を断る。CLI は browser でないので、つなぐ先の名がどうでも届くようにする）。
+- HTTP の設定は、置き場が castlist を呼ぶ時（[API](api-reference/index.html) のページの「送り手」）と同じ: TLS の無い HTTP/1.1（features は `default-client` だけ）・接続を使い回さない（`pool_max_idle_per_host(0)`）・送り直さない（`RetryConfig::disabled()`）・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`（port は `--url` の物。無ければ付けない）で送り `Origin` は付けない（置き場は `Host` の port を外して 127.0.0.1・localhost でない要求を断る。CLI は browser でないので、つなぐ先の名がどうでも届くようにする）。
 - 待つのは 1 度に 10 秒（つなぐ・送る・答えを読み終えるまで）。`backup` は、答えの頭まで（置き場が写しを作る間。置き場は 5 秒で 503 を返す）を 10 秒と数え、本文は切れ目ごとに 10 秒（10 秒何も届かなければ、止まった置き場として code 3）で、全部で何秒かかってもよい。訳: 置き場の時間切れも答えの頭までで、送る間は数えない。DB の写しは大きく、読み終えるまでを 10 秒と数えると、大きな DB の写しが取れなくなる。待ち続けると、途中で止まった置き場を待って戻らないので、届かない間だけを数える。
 
 ## 終わりの code
@@ -100,7 +100,7 @@ PAGETRAY_LANG=ja pagetray status
 
 誤りの訳は stderr に 1 行で出る。stdout には、頼んだ物だけが出る。
 
-- API には版の header が無く、形の版は定義の release の tag との `smithy diff` が守る（[API の参照](api-reference/index.html) の「共通の決まり」）。置き場の版が CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
+- API には版の header が無く、形の版は定義の release の tag との `smithy diff` が守る（[API](api-reference/index.html) のページの「共通の決まり」）。置き場の版が CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
 - 3.0.0 の CLI を 2.x の置き場（既定の port 8801）に向けるには、`--url http://127.0.0.1:8801` を付ける（`status`・`backup`・`api` は 2.x の置き場でも動く）。
 
 ## roster との関わり

@@ -1,4 +1,4 @@
-/* API の参照（OpenAPI）のページの上の帯。Redoc の画面は、init.js の theme で字を整える。 */
+/* 「API」のページ（OpenAPI）の上の帯。Redoc の画面は、init.js の theme で字を整える。 */
 body { margin: 0; }
 .api-reference-bar {
   position: sticky; top: 0; z-index: 10;

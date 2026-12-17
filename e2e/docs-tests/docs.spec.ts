@@ -8,7 +8,7 @@ const CHAPTERS = ['index', 'run', 'cli', 'glossary', 'development', 'release', '
 const FIGURES = ['db'];
 /** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
 const ARCHIFY_FIGURES = ['index'];
-/** API の参照のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
+/** 「API」のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
 const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
 /** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
 const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
@@ -16,7 +16,7 @@ const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';
 const isRedoclyLogoBlocked = (error: string) =>
   error.startsWith(`Loading the image '${REDOCLY_LOGO}' violates the following Content Security Policy directive: "img-src`);
 const LANGS = [
-  // rules: API の参照のページの頭に入る、手で書いた決まり（docs/api-guide/src/guide.md と、その訳）の見出し。
+  // rules: 「API」のページの頭に入る、手で書いた決まり（docs/api-guide/src/guide.md と、その訳）の見出し。
   { lang: 'ja', root: '/', rules: ['共通の決まり', '新着の知らせ（SSE）', '守りの層'] },
   { lang: 'en', root: '/en/', rules: ['Common rules', 'Push of new arrivals (SSE)', 'Guard layer'] },
 ];
@@ -102,7 +102,7 @@ for (const { lang, root, rules } of LANGS) {
     });
   }
 
-  test(`${lang}: API の参照（手で書いた決まりと OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
+  test(`${lang}: 「API」のページ（手で書いた決まりと OpenAPI）が描け、外へ取りに行かない`, async ({ page, baseURL }) => {
     // Redoc の左の欄の下の印（img。cdn.redoc.ly）だけは取りに行こうとするが、ページの Content-Security-Policy が止める。
     // そのため request は起きても外へは出ず（requestfailed になる）、console に断りが出る。それだけは除く。
     const errors = collectErrors(page);
@@ -201,7 +201,7 @@ test('言葉の切り替え: 同じ章の、もう一方の言葉へ移る', asy
 });
 
 for (const { lang, root } of LANGS) {
-  test(`${lang}: 前の「API の仕様」の章（api.html）は、API の参照のページへ送る`, async ({ page }) => {
+  test(`${lang}: 前の「API の仕様」の章（api.html）は、「API」のページへ送る`, async ({ page }) => {
     await page.goto(`${root}api.html`);
     await expect(page).toHaveURL(new RegExp(`${root}api-reference/index\\.html$`));
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
@@ -210,7 +210,7 @@ for (const { lang, root } of LANGS) {
 }
 
 for (const { lang, root } of LANGS) {
-  test(`${lang}: 手で書いた API の決まりも検索に当たり、API の参照のページへ行く`, async ({ page }) => {
+  test(`${lang}: 手で書いた API の決まりも検索に当たり、「API」のページへ行く`, async ({ page }) => {
     await page.goto(`${root}index.html`);
     // 「broadcast」は、手で書いた決まり（docs/api-guide/src/guide.md の「新着の知らせ」）にだけある語。
     // Pagefind は道の末の index.html を外す（/api-reference/）。

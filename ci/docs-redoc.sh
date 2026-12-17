@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ドキュメントの「API の参照」のページ（docs/api-reference/）が OpenAPI を描くのに使う Redoc（https://github.com/Redocly/redoc。MIT）を、
+# ドキュメントの「API」のページ（docs/api-reference/）が OpenAPI を描くのに使う Redoc（https://github.com/Redocly/redoc。MIT）を、
 # npm の tarball から取り、docs/api-reference/redoc/ に置く。置いた物は repo に入れ、手で直さない（mermaid.min.js と同じ扱い）。
 #   ci/docs-redoc.sh          下の版の tarball を取り、npm の integrity（sha512）を見て、redoc.standalone.js と許しの文を置き直す
 #   ci/docs-redoc.sh --check  置いてある物が、下の sha256 と同じかを見る（ci/docs-build.sh が流す。取りに行かない）

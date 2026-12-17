@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 定義（model/）から、server の骨（crates/pagetray-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
-# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）と、ドキュメントの API の参照のページが読む OpenAPI
+# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）と、ドキュメントの「API」のページが読む OpenAPI
 # （docs/api-reference/pagetray.openapi.json）を作り直す。
 # 生成した物は repo に入れ、手で直さない。
 #   ci/gen.sh           castlist の定義（model/castlist/）を下の tag から取り直し、3 つの crate と OpenAPI を作り直して置き換える
@@ -475,7 +475,7 @@ for pair in $crates; do
     echo "作り直した: $dir/"
   fi
 done
-# 7. OpenAPI（ドキュメントの「API の参照」のページが読む。docs/src/development.md の「定義と生成」）。
+# 7. OpenAPI（ドキュメントの「API」のページが読む。docs/src/development.md の「定義と生成」）。
 # 生成器 smithy-openapi（model/smithy-build.json の openapi）が作る 1 つの JSON を、字の並びを jq でそろえて
 # docs/api-reference/pagetray.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
 openapi_made="$build/smithy/source/openapi/Pagetray.openapi.json"

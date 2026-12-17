@@ -40,7 +40,7 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 |---|---|---|---|
 | API | `/api/…` | 置き場が、呼ぶ側に向けて開けている HTTP の受け先の全体 | 口 |
 | エンドポイント（endpoint） | — | API の受け先の 1 つ 1 つ（`GET /api/messages` など） | 口 |
-| API の仕様（API specification） | `docs/api-guide/src/guide.md`・`docs/api-reference/` | 呼ぶ側が頼ってよい形。ドキュメントの「API の参照」のページに、手で書いた決まりと定義から作った OpenAPI を並べる | 口の約束 |
+| API の仕様（API specification） | `docs/api-guide/src/guide.md`・`docs/api-reference/` | 呼ぶ側が頼ってよい形。ドキュメントの「API」のページに、手で書いた決まりと定義から作った OpenAPI を並べる | 口の約束 |
 | API の版（API version） | — | 0.8.x までの API の形の版の数。どの答えにも header `Pagetray-Api` で付いていた。1.0.0 からの API には無く、形の替わりは、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）が守る | 口の版 |
 | 呼ぶ側（caller） | — | API を呼ぶ物（CLI・roster・callboard など） | クライアント |
 
