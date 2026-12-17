@@ -1,3 +1,3 @@
-# API の参照
+# API
 
 {{#include ../../api-guide/src/guide.md}}

@@ -48,7 +48,7 @@ erDiagram
 - **足すだけ**: trigger `senders_no_update`・`senders_no_delete` が、書き換えと消しを `append-only: senders` で断る。
 - **2.x の行**: 2.x でページと file を置いた時に足した行は、3.0.0 の移行（`0003_drop_artifacts.sql`）でページと file の表を落とした後も残る（どこからも指されない行になる。足すだけの表なので消さない）。
 - **列の名（4.0.0）**: 3.x までの列の名は `actor_issuer`・`actor_ref`・`actor_id`・`actor_name`・`actor_kind`、索引は `senders_actor`。4.0.0 の移行 `0004_rename_session.sql` が、行の中身を替えずに `session_*` に替え、索引を `senders_session` に作り直した（trigger は列を名指さないので、そのまま）。当てた後の DB は、3.x の image では開かない（3.x の server は、自分の知らない移行 4 を当てた DB を断る）。
-- **聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。castlist に聞けなかった時・castlist が知らない送り手の時は、記録も送り手の行も、何も替えない（[API の参照](api-reference/index.html) の「送り手」）。
+- **聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。castlist に聞けなかった時・castlist が知らない送り手の時は、記録も送り手の行も、何も替えない（[API](api-reference/index.html) のページの「送り手」）。
 - `session_id` に外部キーは無い（セッションは castlist の DB にある）。
 
 ## `messages` — メッセージの記録
@@ -79,9 +79,9 @@ erDiagram
 - 一意: `(project, message_id)`
 - 索引: `messages_sent` `(sent_at)`
 - 書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・`Db::message_facets`（`GetMessageFacets`）。消す所は無い。
-- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API の参照](api-reference/index.html) の「書き足しの決まり」）。
+- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
 - `state` は、SQL の `check` で上の名だけを受ける。
 
 ## ほかの表
 
-- `_sqlx_migrations`: sqlx が持つ表。当てた移行の番号と、その SQL の SHA-384 を覚えていて、起きる時に `crates/server/migrations/` の file と突き合わせる（合わなければ、移行を当てずに断る。後の版が書いた DB など。[API の参照](api-reference/index.html) の「データ」）。手で触らない。
+- `_sqlx_migrations`: sqlx が持つ表。当てた移行の番号と、その SQL の SHA-384 を覚えていて、起きる時に `crates/server/migrations/` の file と突き合わせる（合わなければ、移行を当てずに断る。後の版が書いた DB など。[API](api-reference/index.html) のページの「データ」）。手で触らない。

@@ -25,7 +25,7 @@ castlist の居場所は、環境変数 `PAGETRAY_CASTLIST_URL` で書く（`htt
 |---|---|---|
 | `PAGETRAY_CASTLIST_URL` | pagetray が、container の中から castlist に送り手を聞く先。container の中の `127.0.0.1` は container 自身なので、host の port には届かない | `http://castlist.box:8080`。castlist の container `castlist.box` の port 8080 に、名でつなぐ（既定の network では、Apple Container の DNS が domain `box` の名を答える） |
 
-`PAGETRAY_CASTLIST_URL` を書くと、付随する id を付けて置かれたメッセージの記録（「送った側」の書き込み）の送り手を、受けたその時に castlist に聞いて残す（[API の参照](api-reference/index.html) の「送り手」）。本番では、下の「起こす」の `container run` に `-e PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を足す。
+`PAGETRAY_CASTLIST_URL` を書くと、付随する id を付けて置かれたメッセージの記録（「送った側」の書き込み）の送り手を、受けたその時に castlist に聞いて残す（[API](api-reference/index.html) のページの「送り手」）。本番では、下の「起こす」の `container run` に `-e PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を足す。
 
 - 書かなければ、castlist に聞かず、付随する id だけを残す（記録の `sender` は `issuer`・`ref` だけ）。
 - 書いた時は、castlist が止まっている・1 秒で答えない間、付随する id を付けた置く要求は `503` で断られる（何も置かない）。付けない要求は前のまま置ける。

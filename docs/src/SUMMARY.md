@@ -6,7 +6,7 @@
 
 - [動かす](run.md)
 - [CLI](cli.md)
-- [API の参照](api-reference/index.md)
+- [API](api-reference/index.md)
 
 # 作る
 
