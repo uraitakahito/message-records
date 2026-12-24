@@ -35,7 +35,7 @@ value-fields = NAME=VALUE
 ## A message is not reused by filling in the name of a thing or its counter (word order differs by language, so each thing has its own messages).
 
 # Asking the store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the store gives.
-out-url-not-http = The store URL must start with http:// (only a store on this Mac is supported): { $url }
+out-url-not-http = The store URL must start with http:// (only a store running on the same machine as this command is supported): { $url }
 out-refused = { $what } ({ $status } { $kind }): { $message }
 out-no-answer-in-time = No answer within 10 seconds
 out-request-unbuildable = Cannot build the request: { $error }

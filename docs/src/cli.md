@@ -1,6 +1,6 @@
 # CLI
 
-`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（形の決まりは [API](api-reference/index.html) のページ）を HTTP で呼ぶ。相手は、この Mac の中（`127.0.0.1`）の置き場だけで、認証も設定の file も無い。
+`pagetray` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（形の決まりは [API](api-reference/index.html) のページ）を HTTP で呼ぶ。接続できるのは、コマンドを実行するマシンと同じマシンで動いている置き場（`127.0.0.1`）だけ。認証は無く、設定ファイルも要らない。
 
 2.x の `page`・`file` の命令（`page list`・`page view`・`page put`・`page delete`・`page reply`・`page watch`・`file list`・`file view`・`file put`・`file delete`）は、3.0.0 で外した（ページと file は [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した）。打つと、知らない命令として code 2。
 

@@ -88,7 +88,7 @@ fn 英語で_使い方の誤り() {
         (ran.code, ran.stderr.as_str()),
         (
             2,
-            "pagetray: The store URL must start with http:// (only a store on this Mac is supported): ftp://127.0.0.1\n"
+            "pagetray: The store URL must start with http:// (only a store running on the same machine as this command is supported): ftp://127.0.0.1\n"
         )
     );
 }
