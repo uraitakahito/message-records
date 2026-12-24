@@ -106,7 +106,7 @@ mod tests {
         (
             "out-url-not-http",
             &[("url", "ftp://x")],
-            "置き場の URL は http:// で始める（相手は、この Mac の中の置き場だけ）: ftp://x",
+            "置き場の URL は http:// で始める（接続できるのは、コマンドを実行するマシンと同じマシンで動いている置き場だけ）: ftp://x",
         ),
         (
             "out-refused",

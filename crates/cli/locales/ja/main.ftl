@@ -36,7 +36,7 @@ value-fields = 名=値
 ## 値で埋めて文を使い回さない（言語で語順が変わるので、物ごとに文を分ける）。
 
 # 置き場に頼む所（src/client.rs）。out-refused の what は「何をしようとしたか」の文（…-refused の鍵）、message は置き場の言う訳。
-out-url-not-http = 置き場の URL は http:// で始める（相手は、この Mac の中の置き場だけ）: { $url }
+out-url-not-http = 置き場の URL は http:// で始める（接続できるのは、コマンドを実行するマシンと同じマシンで動いている置き場だけ）: { $url }
 out-refused = { $what }（{ $status } { $kind }）: { $message }
 out-no-answer-in-time = 10 秒で答えが無い
 out-request-unbuildable = 要求を組めない: { $error }
