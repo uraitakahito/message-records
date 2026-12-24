@@ -107,7 +107,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `via` | 任意。どの時に渡したかの名（`heading` と同じ形） |
 | `deliveries` | 任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上 |
 | `replyTo` | 任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない） |
-| `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`project` と同じ形（`.`・`..` は 400） |
+| `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
 - 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。

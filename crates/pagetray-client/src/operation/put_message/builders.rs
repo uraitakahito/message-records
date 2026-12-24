@@ -370,17 +370,17 @@ impl PutMessageFluentBuilder {
     pub fn get_session_ref(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_session_ref()
     }
-    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub fn to_project(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.to_project(input.into());
         self
     }
-    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub fn set_to_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_to_project(input);
         self
     }
-    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub fn get_to_project(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_to_project()
     }

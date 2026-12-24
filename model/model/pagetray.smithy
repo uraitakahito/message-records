@@ -274,7 +274,7 @@ operation PutMessage {
         @httpQuery("sessionRef")
         sessionRef: SessionRef
 
-        /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+        /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
         toProject: Segment
     }
 

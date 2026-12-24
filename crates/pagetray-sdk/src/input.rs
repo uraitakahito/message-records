@@ -55,7 +55,7 @@ pub struct PutMessageInput {
     pub session_issuer: ::std::option::Option<::std::string::String>,
     /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
     pub session_ref: ::std::option::Option<::std::string::String>,
-    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub to_project: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInput {
@@ -136,7 +136,7 @@ impl PutMessageInput {
     pub fn session_ref(&self) -> ::std::option::Option<&str> {
         self.session_ref.as_deref()
     }
-    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub fn to_project(&self) -> ::std::option::Option<&str> {
         self.to_project.as_deref()
     }
@@ -715,7 +715,7 @@ pub(crate) mod put_message_input_internal {
             self.session_ref = input.map(|v| v.into());
             self
         }
-        /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+        /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
         pub(crate) fn set_to_project(
             mut self,
             input: Option<
@@ -1080,7 +1080,7 @@ pub mod put_message_input {
             self.session_ref = input;
             self
         }
-        /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+        /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
         pub fn to_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.to_project = input;
             self

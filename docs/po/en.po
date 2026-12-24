@@ -2615,11 +2615,11 @@ msgstr "`toProject`"
 
 #: src/api-reference/index.md
 msgid ""
-"任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`project` と同じ形（`.`・`..` は 400）"
+"任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400）"
 msgstr ""
 "Optional (from 4.1.0). The name of the destination project (only for "
-"messages sent to a recipient in another project). The same shape as "
-"`project` (`.` and `..` are 400)"
+"messages sent to a recipient in another project). The same shape as `key` "
+"(`.` and `..` are 400)"
 
 #: src/api-reference/index.md
 msgid ""
@@ -6067,14 +6067,14 @@ msgstr ""
 msgid ""
 "**書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・"
 "`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・"
-"`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの"
+"`delivered_at`・`sender_id`・`to_project`（どれも、空の時だけ入る）・`updated_at`。ほかの"
 "列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き"
 "足しの決まり」）。"
 msgstr ""
 "**Columns an append changes**: `state` (only to a stronger state; it only "
 "moves forward), `deliveries` (the larger value), `via` (only when the state "
-"changed or while null), `delivered_at` and `sender_id` (both set only while "
-"null), and `updated_at`. The other columns stay as first put (\"Rules for "
+"changed or while null), `delivered_at`, `sender_id` and `to_project` (each "
+"set only while null), and `updated_at`. The other columns stay as first put (\"Rules for "
 "appending\" on the [API](api-reference/index.html) page)."
 
 #: src/db.md

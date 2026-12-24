@@ -80,7 +80,7 @@ erDiagram
 - 一意: `(project, message_id)`
 - 索引: `messages_sent` `(sent_at)`
 - 書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・`Db::message_facets`（`GetMessageFacets`）。消す所は無い。
-- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
+- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`・`to_project`（どれも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
 - `state` は、SQL の `check` で上の名だけを受ける。
 
 ## ほかの表
