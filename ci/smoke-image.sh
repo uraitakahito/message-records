@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、メッセージの記録を置いて読めて、browser から来た書く要求を断り、画面の道と 2.x のページと
 # file の道は 404 で、止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、出した版
-# （v1.0.0）が書いた volume を開いて（移行 0002・0003 を当てて）読めるかも見る（ghcr.io の v1.0.0 の image を digest で取る）。
+# （v1.0.0）が書いた volume を開いて（移行 0002 から後をみな当てて）読めるかも見る（ghcr.io の v1.0.0 の image を digest で取る）。
 # 使い方: ci/smoke-image.sh <image>
 #   置く道は `PUT /api/projects/{project}/messages/{id}`、版は `GET /healthz` の JSON、断る答えは restJson1 の形（X-Amzn-Errortype）。
 set -euo pipefail
@@ -108,7 +108,7 @@ curl -fsS "$url/api/messages?q=image" | jq -e '[.messages[].id] == ["m-1"]' >/de
 curl -fsS -o "$tmp/backup.db" "$url/api/backup"
 head -c 16 "$tmp/backup.db" | grep -q 'SQLite format 3'
 # 出した版（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
-# 開く時に 0002（メッセージの記録の表）と 0003（ページと file の表を落とす）を当てる。
+# 開く時に 0002（メッセージの記録の表）から後の移行をみな当てる（0003 はページと file の表を落とす）。
 # port は同じ物を使うので、先の container は止める。送り手は書かない（castlist の設定が要らない）。v1.0.0 の image の中の
 # server は 8080 で待ち受ける（port の割り当ては、host の側だけ）。
 docker stop "$name" >/dev/null
