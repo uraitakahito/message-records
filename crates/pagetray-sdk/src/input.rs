@@ -57,6 +57,16 @@ pub struct PutMessageInput {
     pub session_ref: ::std::option::Option<::std::string::String>,
     /// 宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は置けない。server が 400）。
     pub to_project: ::std::option::Option<::std::string::String>,
+    /// 道の id（道を開いた頼みの id。4.2.0 から）。記録がまだ空なら入れ、もう入っていれば替えない。
+    pub route_id: ::std::option::Option<::std::string::String>,
+    /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
+    pub cause_id: ::std::option::Option<::std::string::String>,
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    pub cause_by: ::std::option::Option<::std::string::String>,
+    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl PutMessageInput {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -140,6 +150,26 @@ impl PutMessageInput {
     pub fn to_project(&self) -> ::std::option::Option<&str> {
         self.to_project.as_deref()
     }
+    /// 道の id（道を開いた頼みの id。4.2.0 から）。記録がまだ空なら入れ、もう入っていれば替えない。
+    pub fn route_id(&self) -> ::std::option::Option<&str> {
+        self.route_id.as_deref()
+    }
+    /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
+    pub fn cause_id(&self) -> ::std::option::Option<&str> {
+        self.cause_id.as_deref()
+    }
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    pub fn cause_by(&self) -> ::std::option::Option<&str> {
+        self.cause_by.as_deref()
+    }
+    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.relayed_at.as_ref()
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    pub fn pm_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.pm_input_at.as_ref()
+    }
 }
 impl crate::constrained::Constrained for crate::input::PutMessageInput {
     type Unconstrained = crate::input::put_message_input_internal::Builder;
@@ -176,6 +206,8 @@ pub struct ListMessagesInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// 道の id（同じ値の物。4.2.0 から）。`project` を書かなければ、project をまたいで探す。
+    pub route_id: ::std::option::Option<::std::string::String>,
 }
 impl ListMessagesInput {
     /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -217,6 +249,10 @@ impl ListMessagesInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// 道の id（同じ値の物。4.2.0 から）。`project` を書かなければ、project をまたいで探す。
+    pub fn route_id(&self) -> ::std::option::Option<&str> {
+        self.route_id.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListMessagesInput {
@@ -378,6 +414,15 @@ pub(crate) mod put_message_input_internal {
         /// Constraint violation occurred building member `to_project` when building `PutMessageInput`.
         #[doc(hidden)]
         ToProject(crate::model::segment_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `route_id` when building `PutMessageInput`.
+        #[doc(hidden)]
+        RouteId(crate::model::message_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cause_id` when building `PutMessageInput`.
+        #[doc(hidden)]
+        CauseId(crate::model::message_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cause_by` when building `PutMessageInput`.
+        #[doc(hidden)]
+        CauseBy(crate::model::message_route_cause_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -406,6 +451,9 @@ pub(crate) mod put_message_input_internal {
                 ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `PutMessageInput`"),
                 ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `PutMessageInput`"),
                 ConstraintViolation::ToProject(_) => write!(f, "constraint violation occurred building member `to_project` when building `PutMessageInput`"),
+                ConstraintViolation::RouteId(_) => write!(f, "constraint violation occurred building member `route_id` when building `PutMessageInput`"),
+                ConstraintViolation::CauseId(_) => write!(f, "constraint violation occurred building member `cause_id` when building `PutMessageInput`"),
+                ConstraintViolation::CauseBy(_) => write!(f, "constraint violation occurred building member `cause_by` when building `PutMessageInput`"),
             }
         }
     }
@@ -464,6 +512,9 @@ pub(crate) mod put_message_input_internal {
             ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
             ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
             ConstraintViolation::ToProject(inner) => inner.as_validation_exception_field(path + "/toProject"),
+            ConstraintViolation::RouteId(inner) => inner.as_validation_exception_field(path + "/routeId"),
+            ConstraintViolation::CauseId(inner) => inner.as_validation_exception_field(path + "/causeId"),
+            ConstraintViolation::CauseBy(inner) => inner.as_validation_exception_field(path + "/causeBy"),
         }
         }
     }
@@ -539,6 +590,15 @@ pub(crate) mod put_message_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
         pub(crate) to_project:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Segment>>,
+        pub(crate) route_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+        pub(crate) cause_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+        pub(crate) cause_by: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::MessageRouteCause>,
+        >,
+        pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -725,6 +785,54 @@ pub(crate) mod put_message_input_internal {
             self.to_project = input.map(|v| v.into());
             self
         }
+        /// 道の id（道を開いた頼みの id。4.2.0 から）。記録がまだ空なら入れ、もう入っていれば替えない。
+        pub(crate) fn set_route_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+            >,
+        ) -> Self {
+            self.route_id = input.map(|v| v.into());
+            self
+        }
+        /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
+        pub(crate) fn set_cause_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+            >,
+        ) -> Self {
+            self.cause_id = input.map(|v| v.into());
+            self
+        }
+        /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+        pub(crate) fn set_cause_by(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MessageRouteCause>,
+                >,
+            >,
+        ) -> Self {
+            self.cause_by = input.map(|v| v.into());
+            self
+        }
+        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        pub(crate) fn set_relayed_at(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.relayed_at = input.map(|v| v.into());
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+        pub(crate) fn set_pm_input_at(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.pm_input_at = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
         ///
         /// The builder fails to construct a [`PutMessageInput`](crate::input::PutMessageInput) if a [`ConstraintViolation`] occurs.
@@ -890,6 +998,35 @@ pub(crate) mod put_message_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::ToProject))
                     .transpose()?
                     .map(|v: crate::model::Segment| v.into()),
+                route_id: self
+                    .route_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::RouteId))
+                    .transpose()?
+                    .map(|v: crate::model::MessageId| v.into()),
+                cause_id: self
+                    .cause_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::CauseId))
+                    .transpose()?
+                    .map(|v: crate::model::MessageId| v.into()),
+                cause_by: self
+                    .cause_by
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::CauseBy))
+                    .transpose()?
+                    .map(|v: crate::model::MessageRouteCause| v.into()),
+                relayed_at: self.relayed_at,
+                pm_input_at: self.pm_input_at,
             })
         }
     }
@@ -985,6 +1122,11 @@ pub mod put_message_input {
         pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
         pub(crate) session_ref: ::std::option::Option<::std::string::String>,
         pub(crate) to_project: ::std::option::Option<::std::string::String>,
+        pub(crate) route_id: ::std::option::Option<::std::string::String>,
+        pub(crate) cause_id: ::std::option::Option<::std::string::String>,
+        pub(crate) cause_by: ::std::option::Option<::std::string::String>,
+        pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -1085,6 +1227,37 @@ pub mod put_message_input {
             self.to_project = input;
             self
         }
+        /// 道の id（道を開いた頼みの id。4.2.0 から）。記録がまだ空なら入れ、もう入っていれば替えない。
+        pub fn route_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.route_id = input;
+            self
+        }
+        /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
+        pub fn cause_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cause_id = input;
+            self
+        }
+        /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+        pub fn cause_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cause_by = input;
+            self
+        }
+        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        pub fn relayed_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.relayed_at = input;
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+        pub fn pm_input_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.pm_input_at = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
         ///
         /// The builder fails to construct a [`PutMessageInput`](crate::input::PutMessageInput) if you do not provide a value for all non-`Option`al members.
@@ -1114,6 +1287,11 @@ pub mod put_message_input {
                 session_issuer: self.session_issuer,
                 session_ref: self.session_ref,
                 to_project: self.to_project,
+                route_id: self.route_id,
+                cause_id: self.cause_id,
+                cause_by: self.cause_by,
+                relayed_at: self.relayed_at,
+                pm_input_at: self.pm_input_at,
             })
         }
     }
@@ -1153,6 +1331,9 @@ pub(crate) mod list_messages_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListMessagesInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `route_id` when building `ListMessagesInput`.
+        #[doc(hidden)]
+        RouteId(crate::model::message_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1166,6 +1347,7 @@ pub(crate) mod list_messages_input_internal {
                 ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListMessagesInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListMessagesInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListMessagesInput`"),
+                ConstraintViolation::RouteId(_) => write!(f, "constraint violation occurred building member `route_id` when building `ListMessagesInput`"),
             }
         }
     }
@@ -1200,6 +1382,9 @@ pub(crate) mod list_messages_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::RouteId(inner) => {
+                    inner.as_validation_exception_field(path + "/routeId")
                 }
             }
         }
@@ -1260,6 +1445,8 @@ pub(crate) mod list_messages_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) route_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1372,6 +1559,16 @@ pub(crate) mod list_messages_input_internal {
             self.next_token = input.map(|v| v.into());
             self
         }
+        /// 道の id（同じ値の物。4.2.0 から）。`project` を書かなければ、project をまたいで探す。
+        pub(crate) fn set_route_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+            >,
+        ) -> Self {
+            self.route_id = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`ListMessagesInput`](crate::input::ListMessagesInput).
         ///
         /// The builder fails to construct a [`ListMessagesInput`](crate::input::ListMessagesInput) if a [`ConstraintViolation`] occurs.
@@ -1466,6 +1663,15 @@ pub(crate) mod list_messages_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                route_id: self
+                    .route_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::RouteId))
+                    .transpose()?
+                    .map(|v: crate::model::MessageId| v.into()),
             })
         }
     }
@@ -1491,6 +1697,7 @@ pub mod list_messages_input {
         pub(crate) sort: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) route_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1543,6 +1750,11 @@ pub mod list_messages_input {
             self.next_token = input;
             self
         }
+        /// 道の id（同じ値の物。4.2.0 から）。`project` を書かなければ、project をまたいで探す。
+        pub fn route_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.route_id = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListMessagesInput`](crate::input::ListMessagesInput).
         pub fn build(self) -> crate::input::ListMessagesInput {
             self.build_enforcing_required_and_enum_traits()
@@ -1559,6 +1771,7 @@ pub mod list_messages_input {
                 sort: self.sort,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                route_id: self.route_id,
             }
         }
     }

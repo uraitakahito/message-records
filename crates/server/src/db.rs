@@ -55,6 +55,16 @@ pub struct NewSender {
     pub answer: Option<crate::castlist::Answer>,
 }
 
+/// メッセージの道の欄（4.2.0。API の `routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`）。時刻は形を見た字。
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NewRoute<'a> {
+    pub route_id: Option<&'a str>,
+    pub cause_id: Option<&'a str>,
+    pub cause_by: Option<&'a str>,
+    pub relayed_at: Option<&'a str>,
+    pub pm_input_at: Option<&'a str>,
+}
+
 /// 置く・書き足すメッセージの記録の中身（形は定義と handler が見てある。時刻は [`stamp`] の字）。
 pub struct NewMessage<'a> {
     pub project: &'a str,
@@ -73,6 +83,8 @@ pub struct NewMessage<'a> {
     pub reply_to: Option<&'a str>,
     /// 宛先の project（ほかの project の受け手へ送った物）。記録がまだ空なら入れる。
     pub to_project: Option<&'a str>,
+    /// 道の欄（4.2.0）。どれも、記録がまだ空なら入れる。
+    pub route: NewRoute<'a>,
     /// 送り手（「送った側」の書き込みの物だけを渡す）。記録の送り手がまだ空なら、senders に 1 行足して記録から指す（同じ取引）。
     pub sender: Option<&'a NewSender>,
 }
@@ -97,6 +109,11 @@ pub struct MessageRow {
     pub deliveries: Option<i64>,
     pub reply_to: Option<String>,
     pub to_project: Option<String>,
+    pub route_id: Option<String>,
+    pub cause_id: Option<String>,
+    pub cause_by: Option<String>,
+    pub relayed_at: Option<String>,
+    pub pm_input_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
     pub session_issuer: Option<String>,
@@ -108,8 +125,10 @@ pub struct MessageRow {
 }
 
 /// [`MessageRow`] を読む select（`messages m` と `senders s`。後ろに where を繋ぐ）。
-pub const MESSAGE_ROW: &str = "select m.id, m.project, m.message_id, m.key, m.heading, m.from_name, m.to_name, m.text,
-        m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.to_project, m.created_at, m.updated_at,
+pub const MESSAGE_ROW: &str =
+    "select m.id, m.project, m.message_id, m.key, m.heading, m.from_name, m.to_name, m.text,
+        m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.to_project,
+        m.route_id, m.cause_id, m.cause_by, m.relayed_at, m.pm_input_at, m.created_at, m.updated_at,
         s.session_issuer, s.session_ref, s.session_id, s.session_name, s.session_kind, s.resolved_at
  from messages m left join senders s on s.id = m.sender_id";
 
@@ -374,7 +393,12 @@ impl Db {
                          delivered_at = coalesce(delivered_at, ?6),
                          sender_id = coalesce(sender_id, ?7),
                          updated_at = ?8,
-                         to_project = coalesce(to_project, ?9)
+                         to_project = coalesce(to_project, ?9),
+                         route_id = coalesce(route_id, ?10),
+                         cause_id = coalesce(cause_id, ?11),
+                         cause_by = coalesce(cause_by, ?12),
+                         relayed_at = coalesce(relayed_at, ?13),
+                         pm_input_at = coalesce(pm_input_at, ?14)
                      where id = ?1",
                 )
                 .bind(id)
@@ -386,6 +410,11 @@ impl Db {
                 .bind(sender_id)
                 .bind(&now)
                 .bind(message.to_project)
+                .bind(message.route.route_id)
+                .bind(message.route.cause_id)
+                .bind(message.route.cause_by)
+                .bind(message.route.relayed_at)
+                .bind(message.route.pm_input_at)
                 .execute(&mut *tx)
                 .await?;
                 id
@@ -397,8 +426,9 @@ impl Db {
                 };
                 sqlx::query_scalar(
                     "insert into messages(project, message_id, key, heading, from_name, to_name, text, sent_at, state,
-                                          delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id, to_project)
-                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15, ?16)
+                                          delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id, to_project,
+                                          route_id, cause_id, cause_by, relayed_at, pm_input_at)
+                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)
                      returning id",
                 )
                 .bind(message.project)
@@ -417,6 +447,11 @@ impl Db {
                 .bind(&now)
                 .bind(sender_id)
                 .bind(message.to_project)
+                .bind(message.route.route_id)
+                .bind(message.route.cause_id)
+                .bind(message.route.cause_by)
+                .bind(message.route.relayed_at)
+                .bind(message.route.pm_input_at)
                 .fetch_one(&mut *tx)
                 .await?
             }

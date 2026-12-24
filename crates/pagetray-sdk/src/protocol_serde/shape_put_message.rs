@@ -317,6 +317,24 @@ pub(crate) fn de_put_message(
             Some(::aws_smithy_json::deserialize::Token::EndObject { .. }) => break,
             Some(::aws_smithy_json::deserialize::Token::ObjectKey { key, .. }) => {
                 match key.to_unescaped()?.as_ref() {
+                    "causeBy" => {
+                        builder = builder.set_cause_by(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
+                    "causeId" => {
+                        builder = builder.set_cause_id(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "deliveredAt" => {
                         builder = builder.set_delivered_at(
                             ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(
@@ -365,8 +383,33 @@ pub(crate) fn de_put_message(
                             .transpose()?,
                         );
                     }
+                    "pmInputAt" => {
+                        builder = builder.set_pm_input_at(
+                            ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(
+                                tokens.next(),
+                                ::aws_smithy_types::date_time::Format::DateTime,
+                            )?,
+                        );
+                    }
+                    "relayedAt" => {
+                        builder = builder.set_relayed_at(
+                            ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(
+                                tokens.next(),
+                                ::aws_smithy_types::date_time::Format::DateTime,
+                            )?,
+                        );
+                    }
                     "replyTo" => {
                         builder = builder.set_reply_to(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
+                    "routeId" => {
+                        builder = builder.set_route_id(
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(
                                 tokens.next(),
                             )?

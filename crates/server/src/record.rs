@@ -35,6 +35,8 @@ pub fn message(r: MessageRow) -> Result<Message, String> {
     Ok(Message {
         sent_at: datetime(&r.sent_at)?,
         delivered_at: time(r.delivered_at.as_deref())?,
+        relayed_at: time(r.relayed_at.as_deref())?,
+        pm_input_at: time(r.pm_input_at.as_deref())?,
         created_at: datetime(&r.created_at)?,
         updated_at: datetime(&r.updated_at)?,
         sender: sender(
@@ -56,6 +58,9 @@ pub fn message(r: MessageRow) -> Result<Message, String> {
         deliveries: r.deliveries.and_then(|n| i32::try_from(n).ok()),
         reply_to: r.reply_to,
         to_project: r.to_project,
+        route_id: r.route_id,
+        cause_id: r.cause_id,
+        cause_by: r.cause_by,
     })
 }
 
@@ -76,6 +81,11 @@ pub fn put_message_output(m: Message, status: i32) -> PutMessageOutput {
         deliveries: m.deliveries,
         reply_to: m.reply_to,
         to_project: m.to_project,
+        route_id: m.route_id,
+        cause_id: m.cause_id,
+        cause_by: m.cause_by,
+        relayed_at: m.relayed_at,
+        pm_input_at: m.pm_input_at,
         created_at: m.created_at,
         updated_at: m.updated_at,
         sender: m.sender,

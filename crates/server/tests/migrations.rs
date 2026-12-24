@@ -13,8 +13,8 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版（1.0.0 から）が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB を
 /// sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-/// 値は `git show <出した版の tag>:crates/server/migrations/<file> | shasum -a 256`（0001 は v1.0.0、0002 は v1.1.0、0003 は v3.0.0、0004 は v4.0.0）。
-const RELEASED: [(&str, &str); 4] = [
+/// 値は `git show <出した版の tag>:crates/server/migrations/<file> | shasum -a 256`（0001 は v1.0.0、0002 は v1.1.0、0003 は v3.0.0、0004 は v4.0.0、0005 は v4.1.0）。
+const RELEASED: [(&str, &str); 5] = [
     (
         "0001_init.sql",
         "c70cb75ceb0c5da65701fcf6df1cf036dff939ad5c6a040d033ae3320fb7451e",
@@ -31,9 +31,13 @@ const RELEASED: [(&str, &str); 4] = [
         "0004_rename_session.sql",
         "cc8d194e2d305f438d650f5ef7e066d6cd1523cce3a4494f57ff2aa4d954364f",
     ),
+    (
+        "0005_message_to_project.sql",
+        "27e1045fd0a50253e2a894b686093581cec16f0bff72fe9166d204e65e277bb2",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0005_message_to_project.sql"];
+const UNRELEASED: [&str; 1] = ["0006_message_route.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -247,7 +251,7 @@ async fn a_database_from_1_0_gets_the_messages_table_and_loses_the_page_tables()
     for table in DROPPED {
         assert!(!tables.contains(&table.to_owned()), "{table}: {tables:?}");
     }
-    assert_eq!(versions, [1, 2, 3, 4, 5]);
+    assert_eq!(versions, [1, 2, 3, 4, 5, 6]);
     remove_db(&path);
 }
 
@@ -303,7 +307,7 @@ async fn a_database_from_2_1_drops_pages_and_files_and_keeps_messages_and_sender
     for table in DROPPED {
         assert!(!tables.contains(&table.to_owned()), "{table}: {tables:?}");
     }
-    assert_eq!(versions, [1, 2, 3, 4, 5]);
+    assert_eq!(versions, [1, 2, 3, 4, 5, 6]);
     // 落とした表の索引も残らない。残る索引は、送り手とメッセージの記録の物だけ。
     let indexes: String = read_scalar(
         &path,
@@ -311,7 +315,7 @@ async fn a_database_from_2_1_drops_pages_and_files_and_keeps_messages_and_sender
          where type = 'index' and name not like 'sqlite_autoindex_%'",
     )
     .await;
-    assert_eq!(indexes, "messages_sent,senders_session");
+    assert_eq!(indexes, "messages_route,messages_sent,senders_session");
     // メッセージの記録と送り手（ページと file だけが指していた行も）は、そのまま。
     let messages: String = read_scalar(
         &path,
@@ -334,7 +338,7 @@ async fn a_database_from_2_1_drops_pages_and_files_and_keeps_messages_and_sender
     // 開き直しても、移行は増えない。
     let db = Db::open(&path).await.expect("開き直す");
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5, 6]);
     remove_db(&path);
 }
 
@@ -370,7 +374,7 @@ async fn a_database_from_3_x_renames_the_sender_columns_and_keeps_the_rows() {
 
     let db = Db::open(&path).await.expect("3.x の DB を開く");
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5, 6]);
     let after: String = read_scalar(&path, &rows.replace("{p}", "session_")).await;
     assert_eq!(after, before);
     let columns: String = read_scalar(
@@ -388,7 +392,7 @@ async fn a_database_from_3_x_renames_the_sender_columns_and_keeps_the_rows() {
          where type = 'index' and name not like 'sqlite_autoindex_%'",
     )
     .await;
-    assert_eq!(indexes, "messages_sent,senders_session");
+    assert_eq!(indexes, "messages_route,messages_sent,senders_session");
     let triggers: String = read_scalar(
         &path,
         "select group_concat(name, ',' order by name) from sqlite_master where type = 'trigger'",
@@ -412,7 +416,7 @@ async fn a_database_from_3_x_renames_the_sender_columns_and_keeps_the_rows() {
         assert!(sqlx::query(sql).execute(db.write()).await.is_err(), "{sql}");
     }
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5, 6]);
     remove_db(&path);
 }
 
@@ -448,7 +452,7 @@ async fn a_database_from_4_0_gets_the_to_project_column_and_keeps_the_rows() {
 
     let db = Db::open(&path).await.expect("4.0.x の DB を開く");
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5, 6]);
     let after: String = read_scalar(&path, rows).await;
     assert_eq!(after, before);
     assert!(before.starts_with("2|"), "{before}");
@@ -463,14 +467,69 @@ async fn a_database_from_4_0_gets_the_to_project_column_and_keeps_the_rows() {
     remove_db(&path);
 }
 
+/// 4.1.x が書いた DB（移行 5 まで）は、移行 6 で道の列 5 つと索引を足し、前の行の数と中身を替えない（前の行の列は空）。
+/// 足した後も、道を書かない書き込み（前の版の呼び手）が通り、列は空のまま。
+#[tokio::test]
+async fn a_database_from_4_1_gets_the_route_columns_and_keeps_the_rows() {
+    let at = "'2026-11-24T00:00:00.000Z'";
+    let path = released_db(
+        "upgrade-4-1",
+        5,
+        &[
+            &format!(
+                "insert into senders(session_issuer, session_ref, session_id, session_name, session_kind, resolved_at, created_at)
+                 values('tpm', 'claude.session:a', 'id-a', 't-1.swe.1', 'ai', {at}, {at})"
+            ),
+            &format!(
+                "insert into messages(project, message_id, key, heading, from_name, to_name, text, sent_at, state,
+                                      delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id, to_project)
+                 values('ai', 'm-1', 'K-1', 'ask-pm', 't-1', 'tpm', '本文', {at}, 'delivered', {at}, 'prompt', 2, null, {at}, {at}, 1, null),
+                       ('ai', 'm-2', 'K-1', 'answer', 'tpm', 't-1', '答え', {at}, 'waiting', null, null, null, 'm-1', {at}, {at}, null, null),
+                       ('ai', 'm-3', 'K-1', 'ask-other-tpm', 'tpm', 'tpm', '頼み', {at}, 'waiting', null, null, null, null, {at}, {at}, null, 'wc')"
+            ),
+        ],
+    )
+    .await;
+    let rows = "select count(*) || '|' || group_concat(id || ':' || project || ':' || message_id || ':' || coalesce(key, '-') || ':' ||
+                heading || ':' || from_name || ':' || to_name || ':' || text || ':' || sent_at || ':' || state || ':' ||
+                coalesce(delivered_at, '-') || ':' || coalesce(via, '-') || ':' || coalesce(deliveries, '-') || ':' ||
+                coalesce(reply_to, '-') || ':' || created_at || ':' || updated_at || ':' || coalesce(sender_id, '-') || ':' ||
+                coalesce(to_project, '-'), ',' order by id)
+                from messages";
+    let before: String = read_scalar(&path, rows).await;
+
+    let db = Db::open(&path).await.expect("4.1.x の DB を開く");
+    db.close().await;
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5, 6]);
+    let after: String = read_scalar(&path, rows).await;
+    assert_eq!(after, before);
+    assert!(before.starts_with("3|"), "{before}");
+    let empty: i64 = read_scalar(
+        &path,
+        "select count(*) from messages where route_id is null and cause_id is null and cause_by is null
+                                            and relayed_at is null and pm_input_at is null",
+    )
+    .await;
+    assert_eq!(empty, 3);
+    let index: i64 = read_scalar(
+        &path,
+        "select count(*) from sqlite_master where type = 'index' and name = 'messages_route'",
+    )
+    .await;
+    assert_eq!(index, 1);
+    let broken: i64 = read_scalar(&path, "select count(*) from pragma_foreign_key_check").await;
+    assert_eq!(broken, 0);
+    remove_db(&path);
+}
+
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、移行を 1 つも当てない
-/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 5 つなので、後の版の移行は 6。
+/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 6 つなので、後の版の移行は 7。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_applying_migrations() {
     let ours = ours().await;
     for rows in [
-        vec![(1, "init", ours.clone()), (6, "later", "00".repeat(48))],
-        vec![(6, "later", "00".repeat(48))],
+        vec![(1, "init", ours.clone()), (7, "later", "00".repeat(48))],
+        vec![(7, "later", "00".repeat(48))],
     ] {
         let path = ledger_db("refuse-later", &rows).await;
         let before = contents(&path).await;
@@ -479,14 +538,14 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             Err(e) => e,
         };
         assert!(
-            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(6))),
+            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(7))),
             "{e}"
         );
         assert!(
             e.to_string().contains("この server より新しい版の DB"),
             "{e}"
         );
-        assert!(e.to_string().contains("移行 6"), "{e}");
+        assert!(e.to_string().contains("移行 7"), "{e}");
         assert_eq!(contents(&path).await, before, "{rows:?}");
         remove_db(&path);
     }
