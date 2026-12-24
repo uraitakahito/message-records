@@ -68,6 +68,7 @@ pub async fn put_message(
         .map(|t| stamp_of("deliveredAt", t))
         .transpose()
         .map_err(PutFailure::Invalid)?;
+    // 同じ書き込みの中の破りは、castlist に聞く前に断る（書き足しを合わせた記録は、db が取引の中で見る）。
     if input.cause_by.as_deref() == Some("outside")
         && (input.route_id.is_some() || input.cause_id.is_some())
     {

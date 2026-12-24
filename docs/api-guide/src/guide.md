@@ -109,7 +109,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `replyTo` | 任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない） |
 | `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 | `routeId`・`causeId` | 任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送りを出す元になった頼み）。`id` と同じ形 |
-| `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。`outside` の時に `routeId` か `causeId` があれば 400（server） |
+| `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` を持てば 400（別々の書き込みで揃っても。server。何も替えない） |
 | `relayedAt`・`pmInputAt` | 任意（4.2.0 から）。`relayedAt` は `ask-pm` の行の、TPM が Product Manager に伝えた時刻（送った後の書き足しで入れる）。`pmInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。どちらも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。

@@ -45,7 +45,7 @@ pub struct PutMessageInput {
     pub route_id: ::std::option::Option<::std::string::String>,
     /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
     pub cause_id: ::std::option::Option<::std::string::String>,
-    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub cause_by: ::std::option::Option<::std::string::String>,
     /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -135,7 +135,7 @@ impl PutMessageInput {
     pub fn cause_id(&self) -> ::std::option::Option<&str> {
         self.cause_id.as_deref()
     }
-    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub fn cause_by(&self) -> ::std::option::Option<&str> {
         self.cause_by.as_deref()
     }
@@ -492,17 +492,17 @@ impl PutMessageInputBuilder {
     pub fn get_cause_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.cause_id
     }
-    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub fn cause_by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.cause_by = ::std::option::Option::Some(input.into());
         self
     }
-    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub fn set_cause_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.cause_by = input;
         self
     }
-    /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+    /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub fn get_cause_by(&self) -> &::std::option::Option<::std::string::String> {
         &self.cause_by
     }

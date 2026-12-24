@@ -6,7 +6,7 @@
 
 API の版: 無い。答えの欄と任意の引数を足しただけなので、呼ぶ側は変えなくてよい（前の版の呼び手は、書かずに置けて、答えの知らない欄を読み捨てる）。
 
-- メッセージの記録に、道の欄を 5 つ足した（どれも任意）: 道の id `routeId`・元の頼みの id `causeId`・道への入り方 `causeBy`（`opened`・`reply`・`named`・`picked`・`outside`）・TPM が Product Manager に伝えた時刻 `relayedAt`（`ask-pm` の行）・answer の前の最後の人の入力の時刻 `pmInputAt`（`answer` の行）。roster の送る命令が書く。`PutMessage` の本文で受け、記録（`PutMessage` の答え・`ListMessages` の行・新着の知らせ `message-record`）の値のある時だけの欄で返す。書き足しでは、欄ごとに、まだ空なら入れ、もう入っていれば替えない。`causeBy` が `outside` の時に `routeId`・`causeId` があれば 400。
+- メッセージの記録に、道の欄を 5 つ足した（どれも任意）: 道の id `routeId`・元の頼みの id `causeId`・道への入り方 `causeBy`（`opened`・`reply`・`named`・`picked`・`outside`）・TPM が Product Manager に伝えた時刻 `relayedAt`（`ask-pm` の行）・answer の前の最後の人の入力の時刻 `pmInputAt`（`answer` の行）。roster の送る命令が書く。`PutMessage` の本文で受け、記録（`PutMessage` の答え・`ListMessages` の行・新着の知らせ `message-record`）の値のある時だけの欄で返す。書き足しでは、欄ごとに、まだ空なら入れ、もう入っていれば替えない。書き足しを合わせた記録が `causeBy` `outside` なのに `routeId`・`causeId` を持てば 400（別々の書き込みで揃っても。何も替えない）。
 - `ListMessages` に任意の引数 `routeId` を足した: 同じ道の記録だけを返す（`project` を書かなければ project をまたぐ）。前の記録（道の欄が無い物）は出ない。4.2.0 より前の server は、この引数を読み捨てて絞らずに返すので、呼ぶ側は `/healthz` の版が 4.2.0 以上かを見てから使う。
 - DB の移行 `0006_message_route.sql` を足した: `messages` に空を許す列を 5 つと、索引 `messages_route` `(route_id, sent_at, id)` を足すだけ（前の行は空のまま。列の足しは表を書き直さない。索引は今の行の数だけ作る）。**当てた後の DB は 4.1.x の image では開かない**（4.1.x の server は、自分の知らない移行 6 を当てた DB を断る）。戻すなら、上げる前に取った写し（[動かす](docs/src/run.md) の「DB の写しを取る」）から戻す。写しの後に置かれた記録は失われる。
 

@@ -55,6 +55,11 @@ pub struct NewSender {
     pub answer: Option<crate::castlist::Answer>,
 }
 
+/// 記録が道の決まりに合うか: 道に入らない送り（`cause_by` が `outside`）は、道の id も元の頼みの id も持たない。
+fn route_fits(row: &MessageRow) -> bool {
+    row.cause_by.as_deref() != Some("outside") || (row.route_id.is_none() && row.cause_id.is_none())
+}
+
 /// メッセージの道の欄（4.2.0。API の `routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`）。時刻は形を見た字。
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NewRoute<'a> {
@@ -154,6 +159,8 @@ pub enum WriteError {
     Busy,
     /// 一意の決まりに当たった（同じ project と id の記録を、同じ時に置いた）。
     Taken,
+    /// 書き足しを合わせた記録が、道に入らない送り（`cause_by` が `outside`）なのに道の id か元の頼みの id を持つ（何も替えない）。
+    RouteOutside,
     Db(sqlx::Error),
 }
 
@@ -462,6 +469,11 @@ impl Db {
         .bind(id)
         .fetch_one(&mut *tx)
         .await?;
+        // 道の決まりは、合わせた後の記録で見る（欄ごとの coalesce なので、別々の書き込みの outside と道の id が 1 つの記録に揃いうる）。
+        // 破るなら、取引を戻して何も替えない（tx を commit せずに落とす）。
+        if !route_fits(&row) {
+            return Err(WriteError::RouteOutside);
+        }
         tx.commit().await?;
         Ok((created, row))
     }

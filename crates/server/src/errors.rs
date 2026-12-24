@@ -119,6 +119,7 @@ impl PutFailure {
         match error {
             WriteError::Busy => PutFailure::Busy,
             WriteError::Taken => PutFailure::Conflict(taken.to_owned()),
+            WriteError::RouteOutside => PutFailure::Invalid(text("route-outside")),
             WriteError::Db(e) => PutFailure::Internal(internal(operation, &e)),
         }
     }

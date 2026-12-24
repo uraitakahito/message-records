@@ -334,6 +334,54 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}: {json}");
     }
     assert_eq!(app.count("messages").await, 5);
+    // 決まりは、書き足しを合わせた記録で見る: 別々の書き込みで outside と道の id を揃えても 400 で、記録は替わらない（どちらの順も）。
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "o-1",
+        "",
+        with(waiting(), json!({ "heading": "merged", "routeId": route })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
+    let kept = append(&app, "ai", "o-1", waiting()).await;
+    assert!(kept.get("routeId").is_none(), "{kept}");
+    assert_eq!(kept["causeBy"], "outside");
+    // 入り方を持つ記録（r-1 は opened）は、後の outside で替わらないので、合わせても破らない（200）。
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "r-1",
+        "",
+        with(
+            waiting(),
+            json!({ "heading": "ask-pm", "causeBy": "outside" }),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{json}");
+    assert_eq!(json["causeBy"], "opened");
+    // 先に入り方の無い記録に元の頼みの id があり、後から outside が来る順。
+    let first = place(
+        &app,
+        "ai",
+        "c-1",
+        with(waiting(), json!({ "causeId": route })),
+    )
+    .await;
+    assert!(first.get("causeBy").is_none(), "{first}");
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "c-1",
+        "",
+        with(waiting(), json!({ "causeBy": "outside" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
+    let kept = append(&app, "ai", "c-1", waiting()).await;
+    assert!(kept.get("causeBy").is_none(), "{kept}");
+    assert_eq!(app.count("messages").await, 6);
 }
 
 /// 宛先の project（`toProject`）: 書いた物は読める。書かない物（前の版の呼び手）は欄が無い。記録がまだ空なら書き足しで入り、

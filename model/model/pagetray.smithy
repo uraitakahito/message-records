@@ -92,7 +92,7 @@ operation GetHealth {
 ///   誤りにもしない）。形は、書き足す時も見る。
 /// - `toProject` は、記録がまだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後で埋まる）。
 ///   道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`。4.2.0 から）も同じ（`relayedAt` は、送った後の書き足しで入る）。
-/// - `causeBy` が `outside` の時に `routeId` か `causeId` があれば 400（何も替えない）。
+/// - 書き足しを合わせた記録の `causeBy` が `outside` なのに `routeId` か `causeId` があれば 400（何も替えない。別々の書き込みで揃っても同じ）。
 /// - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id
 ///   （`sessionIssuer`・`sessionRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503
 ///   （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、
@@ -285,7 +285,7 @@ operation PutMessage {
         /// 元の頼みの id（この送りを出す元になった頼み。道を開いた頼みと、返事の先で道に入った物には無い）。記録がまだ空なら入れる。
         causeId: MessageId
 
-        /// 道への入り方。記録がまだ空なら入れる。`outside` の時は `routeId`・`causeId` を置けない（server が 400）。
+        /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
         causeBy: MessageRouteCause
 
         /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
