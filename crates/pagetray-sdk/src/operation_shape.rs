@@ -76,7 +76,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// メッセージの記録を探す（送った時刻の新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `to`・`from`・`state`・`heading`・`project`・`key` は、同じ値の物。 - `q` は前後の空白を落とし、空なら絞らない。本文か `from` か `to` に、`q` を含む物（大小を分ける）。 - 頁は `sentAt` と行の順で続ける（頁の作りは 2.x の ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す（違えば 400）。
+/// メッセージの記録を探す（送った時刻の新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `to`・`from`・`state`・`heading`・`project`・`key` は、同じ値の物。 - `q` は前後の空白を落とし、空なら絞らない。本文か `from` か `to` に、`q` を含む物（大小を分ける）。 - ページは `sentAt` と行の順で続ける（ページの作りは 2.x の ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す（違えば 400）。
 pub struct ListMessages;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListMessages {

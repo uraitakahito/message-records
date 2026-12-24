@@ -1,13 +1,13 @@
-//! メッセージの記録を探す（ListMessages）の DB の所。読む接続の 1 つの取引の中で、1 頁を読む。
+//! メッセージの記録を探す（ListMessages）の DB の所。読む接続の 1 つの取引の中で、1 ページを読む。
 //!
-//! - 頁は、送った時刻（`sent_at`）と行の id の組で続ける（keyset）。同じ時刻の行が頁の境に並んでも、抜けず重ならない。
+//! - ページは、送った時刻（`sent_at`）と行の id の組で続ける（keyset）。同じ時刻の行がページの境に並んでも、抜けず重ならない。
 //! - q は本文と送り手・受け手の名の部分一致。
 //! - SQL は書いた条件の欠片だけを繋ぎ、値は bind するだけ（[`message_plans`] の試験が、索引で引くことを見る）。
 use sqlx::{QueryBuilder, Sqlite};
 
 use crate::db::{Db, MESSAGE_ROW, MessageRow};
 
-/// 1 頁の既定。
+/// 1 ページの既定。
 pub const LIMIT: i64 = 100;
 
 /// メッセージの記録を探す条件（どれも AND）。形は定義と handler が見てある。
@@ -25,18 +25,18 @@ pub struct MessageQuery {
     pub q: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
-    /// 前の頁の最後の行の、送った時刻と id。
+    /// 前のページの最後の行の、送った時刻と id。
     pub after: Option<(String, i64)>,
     pub limit: i64,
 }
 
-/// 1 頁と、次の頁があるか。
+/// 1 ページと、次のページがあるか。
 pub struct Page<T> {
     pub rows: Vec<T>,
     pub more: bool,
 }
 
-/// 並べ方と頁の続き（時刻の列 `column` と id の組の keyset）と、1 つ多く読む limit を足す。
+/// 並べ方とページの続き（時刻の列 `column` と id の組の keyset）と、1 つ多く読む limit を足す。
 fn order_by(
     q: &mut QueryBuilder<Sqlite>,
     table: &str,
@@ -53,14 +53,14 @@ fn order_by(
             .push_bind(*id)
             .push(")");
     }
-    // 次の頁があるかを見るため、1 つ多く読む。
+    // 次のページがあるかを見るため、1 つ多く読む。
     q.push(format!(
         " order by {table}.{column} {dir}, {table}.id {dir} limit "
     ))
     .push_bind(limit + 1);
 }
 
-/// 1 頁より 1 つ多く読んだ行を、1 頁と次の頁があるかに分ける。
+/// 1 ページより 1 つ多く読んだ行を、1 ページと次のページがあるかに分ける。
 fn page<T>(mut rows: Vec<T>, limit: i64) -> Page<T> {
     let limit = usize::try_from(limit).unwrap_or(usize::MAX);
     let more = rows.len() > limit;
@@ -107,7 +107,7 @@ impl MessageQuery {
 }
 
 impl Db {
-    /// 条件に合うメッセージの記録の 1 頁（読む接続の 1 つの取引の中で読む）。
+    /// 条件に合うメッセージの記録の 1 ページ（読む接続の 1 つの取引の中で読む）。
     pub async fn list_messages(
         &self,
         query: &MessageQuery,

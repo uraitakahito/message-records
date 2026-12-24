@@ -759,7 +759,7 @@ mod list_messages_test {
         );
     }
 
-    /// メッセージの記録。任意の欄は、ある時だけ。次の頁があれば nextToken
+    /// メッセージの記録。任意の欄は、ある時だけ。次のページがあれば nextToken
     /// Test ID: PagetrayListMessagesResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

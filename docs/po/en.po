@@ -2888,7 +2888,7 @@ msgstr "`maxResults`, `nextToken`"
 
 #: src/api-reference/index.md
 msgid ""
-"上の「ページ送り」（keyset。印の頭は `messages` で、前の頁の最後の行の `sentAt` と行の id。ほかの検索の印（2.x "
+"上の「ページ送り」（keyset。印の頭は `messages` で、前のページの最後の行の `sentAt` と行の id。ほかの検索の印（2.x "
 "のページと file の検索の物も）・`sort` の違う印は 400）"
 msgstr ""
 "\"Paging\" above (keyset; the token starts with `messages` and holds the "
@@ -2898,7 +2898,7 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前の頁より新しい `sentAt` "
+"並びもページの続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前のページより新しい `sentAt` "
 "の記録が置かれても、新しい順の続きには出ない。"
 msgstr ""
 "Both the order and the continuation use the `sentAt` the caller wrote, not "
@@ -5896,7 +5896,7 @@ msgstr ""
 "project and id does not make another row; it appends to the same row."
 
 #: src/db.md
-msgid "行の番号（一覧の頁の続きに使う）"
+msgid "行の番号（一覧のページの続きに使う）"
 msgstr "Row number (used to continue the pages of a list)"
 
 #: src/db.md src/glossary.md
