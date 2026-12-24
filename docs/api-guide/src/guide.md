@@ -186,7 +186,6 @@ callboard のメッセージの一覧の画面が、絞り込みの列と「ま�
 
 `GET /api/events`（手の道。`text/event-stream`）。聞き始めた後に、メッセージの記録を置く・書き足すたび（`PutMessage`。替わらなかった時も）に、書いた後のメッセージの記録を 1 件ずつ流す（`crates/server/src/events.rs`）。event の名は `message-record`、data は `PutMessage` の答えと同じ記録（`ListMessages` の行と同じ。`status` は入らない）。
 
-- 2.x の、ページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・`review`）は、3.0.0 でページと file と一緒に artifact-shelf に移した。pagetray の流れには、もう来ない。
 - 断った書き込み（400・503 など）は送らない。答えの記録に直せてから送る（直せずに 500 を返す書き込みは知らせない）。
 - 記録の形は API の答えと同じ camelCase（`sentAt`・`deliveredAt`・`sender.resolvedAt` など。時刻は答えと同じ字）。
 - event の名は `message-record`（`message` は、`EventSource` の既定の event の型と同じ名なので使わない）。
@@ -195,7 +194,7 @@ callboard のメッセージの一覧の画面が、絞り込みの列と「ま�
 
 # 画面
 
-pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、3.0.0 から artifact-shelf の物を出す。
+pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。
 
 - 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
 

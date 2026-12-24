@@ -3110,15 +3110,6 @@ msgstr ""
 "included)."
 
 #: src/api-reference/index.md
-msgid ""
-"2.x の、ページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・`review`）は、3.0.0 でページと "
-"file と一緒に artifact-shelf に移した。pagetray の流れには、もう来ない。"
-msgstr ""
-"The 2.x notices for pages, files, replies, and marks (the unnamed event, "
-"`file`, `reply`, `review`) were moved to artifact-shelf together with pages "
-"and files in 3.0.0. They no longer come on pagetray's stream."
-
-#: src/api-reference/index.md
 msgid "断った書き込み（400・503 など）は送らない。答えの記録に直せてから送る（直せずに 500 を返す書き込みは知らせない）。"
 msgstr ""
 "Refused writes (400, 503, and so on) send nothing. A notice is sent only "
@@ -3169,14 +3160,12 @@ msgstr "Screens"
 msgid ""
 "pagetray は画面を持たない（2.0.0 "
 "で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 "
-"から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、3.0.0 から "
-"artifact-shelf の物を出す。"
+"から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。"
 msgstr ""
 "pagetray has no screens (removed in 2.0.0). The message list is served by "
 "callboard (the server that serves the screens of castlist, artifact-shelf "
 "and pagetray; since 0.4.0) through this API "
-"(`http://127.0.0.1:8803/messages`). From 3.0.0, the page list is served "
-"from artifact-shelf."
+"(`http://127.0.0.1:8803/messages`)."
 
 #: src/api-reference/index.md
 msgid ""
