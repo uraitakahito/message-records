@@ -55,6 +55,8 @@ pub struct PutMessageInput {
     pub session_issuer: ::std::option::Option<::std::string::String>,
     /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
     pub session_ref: ::std::option::Option<::std::string::String>,
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    pub to_project: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInput {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -133,6 +135,10 @@ impl PutMessageInput {
     /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
     pub fn session_ref(&self) -> ::std::option::Option<&str> {
         self.session_ref.as_deref()
+    }
+    /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+    pub fn to_project(&self) -> ::std::option::Option<&str> {
+        self.to_project.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::PutMessageInput {
@@ -369,6 +375,9 @@ pub(crate) mod put_message_input_internal {
         /// Constraint violation occurred building member `session_ref` when building `PutMessageInput`.
         #[doc(hidden)]
         SessionRef(crate::model::session_ref_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `to_project` when building `PutMessageInput`.
+        #[doc(hidden)]
+        ToProject(crate::model::segment_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -396,6 +405,7 @@ pub(crate) mod put_message_input_internal {
                 ConstraintViolation::ReplyTo(_) => write!(f, "constraint violation occurred building member `reply_to` when building `PutMessageInput`"),
                 ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `PutMessageInput`"),
                 ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `PutMessageInput`"),
+                ConstraintViolation::ToProject(_) => write!(f, "constraint violation occurred building member `to_project` when building `PutMessageInput`"),
             }
         }
     }
@@ -453,6 +463,7 @@ pub(crate) mod put_message_input_internal {
             ConstraintViolation::ReplyTo(inner) => inner.as_validation_exception_field(path + "/replyTo"),
             ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
             ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
+            ConstraintViolation::ToProject(inner) => inner.as_validation_exception_field(path + "/toProject"),
         }
         }
     }
@@ -526,6 +537,8 @@ pub(crate) mod put_message_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) session_ref:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
+        pub(crate) to_project:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Segment>>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -702,6 +715,16 @@ pub(crate) mod put_message_input_internal {
             self.session_ref = input.map(|v| v.into());
             self
         }
+        /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+        pub(crate) fn set_to_project(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Segment>>,
+            >,
+        ) -> Self {
+            self.to_project = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
         ///
         /// The builder fails to construct a [`PutMessageInput`](crate::input::PutMessageInput) if a [`ConstraintViolation`] occurs.
@@ -858,6 +881,15 @@ pub(crate) mod put_message_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::SessionRef))
                     .transpose()?
                     .map(|v: crate::model::SessionRef| v.into()),
+                to_project: self
+                    .to_project
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::ToProject))
+                    .transpose()?
+                    .map(|v: crate::model::Segment| v.into()),
             })
         }
     }
@@ -952,6 +984,7 @@ pub mod put_message_input {
         pub(crate) reply_to: ::std::option::Option<::std::string::String>,
         pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
         pub(crate) session_ref: ::std::option::Option<::std::string::String>,
+        pub(crate) to_project: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -1047,6 +1080,11 @@ pub mod put_message_input {
             self.session_ref = input;
             self
         }
+        /// 宛先の project の名（ほかの project の受け手へ送った物だけ。`project` と同じ形の名）。`.`・`..` は置けない（server が 400）。
+        pub fn to_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.to_project = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
         ///
         /// The builder fails to construct a [`PutMessageInput`](crate::input::PutMessageInput) if you do not provide a value for all non-`Option`al members.
@@ -1075,6 +1113,7 @@ pub mod put_message_input {
                 reply_to: self.reply_to,
                 session_issuer: self.session_issuer,
                 session_ref: self.session_ref,
+                to_project: self.to_project,
             })
         }
     }

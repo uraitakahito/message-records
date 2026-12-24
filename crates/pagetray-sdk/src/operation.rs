@@ -349,6 +349,7 @@ mod put_message_test {
                             actor_ref: ::std::option::Option::None,
                             session_issuer: ::std::option::Option::None,
                             session_ref: ::std::option::Option::None,
+                            to_project: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutMessageOutput {
@@ -373,6 +374,7 @@ mod put_message_test {
                             deliveries: ::std::option::Option::None,
                             reply_to: ::std::option::Option::None,
                             sender: ::std::option::Option::None,
+                            to_project: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -449,6 +451,7 @@ mod put_message_test {
                             via: ::std::option::Option::None,
                             deliveries: ::std::option::Option::None,
                             reply_to: ::std::option::Option::None,
+                            to_project: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutMessageOutput {
@@ -473,6 +476,7 @@ mod put_message_test {
                             deliveries: ::std::option::Option::None,
                             reply_to: ::std::option::Option::None,
                             sender: ::std::option::Option::None,
+                            to_project: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -514,6 +518,7 @@ mod put_message_test {
             deliveries: ::std::option::Option::None,
             reply_to: ::std::option::Option::None,
             sender: ::std::option::Option::None,
+            to_project: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -568,6 +573,7 @@ mod put_message_test {
                 resolved_at: ::std::option::Option::None,
                 session: ::std::option::Option::None,
             }),
+            to_project: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -784,6 +790,7 @@ mod list_messages_test {
                 created_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
                 updated_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
                 sender: ::std::option::Option::None,
+                to_project: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::Some("abc".to_owned()),
         };

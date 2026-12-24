@@ -417,6 +417,15 @@ pub(crate) fn de_put_message(
                             builder = builder.set_to(v);
                         }
                     }
+                    "toProject" => {
+                        builder = builder.set_to_project(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "via" => {
                         builder = builder.set_via(
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

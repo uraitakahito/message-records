@@ -146,6 +146,7 @@ const JA: &[Copied] = &[
     ("project-reserved", &[], "project に .・..・api は使えない"),
     ("key-dots", &[], "key に . と .. は使えない"),
     ("id-dots", &[], "id に . と .. は使えない"),
+    ("to-project-dots", &[], "toProject に . と .. は使えない"),
     (
         "session-pair",
         &[],

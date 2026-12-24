@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.1.0
+
+API の版: 無い。答えの欄と任意の引数を 1 つずつ足しただけなので、呼ぶ側は変えなくてよい（前の版の呼び手は、書かずに置けて、答えの知らない欄を読み捨てる）。
+
+- メッセージの記録に、宛先の project の名 `toProject` を足した（任意）。ほかの project の受け手へ送った物（roster の `other-tpm`）に、送った側が書く。`PutMessage` の本文で受け、記録（`PutMessage` の答え・`ListMessages` の行・新着の知らせ `message-record`）の値のある時だけの欄で返す。書き足しでは、まだ空なら入れ、もう入っていれば替えない。`.`・`..` は 400。
+- DB の移行 `0005_message_to_project.sql` を足した: `messages` に空を許す列 `to_project` を足すだけ（前の行は空のまま。SQLite の列の足しは表を書き直さないので、起きる時の移行はすぐ済む）。**当てた後の DB は 4.0.x の image では開かない**（4.0.x の server は、自分の知らない移行 5 を当てた DB を断る）。戻すなら、上げる前に取った写し（[動かす](docs/src/run.md) の「DB の写しを取る」）から戻す。写しの後に置かれた記録は失われる。
+
 ## 4.0.8
 
 API の版: 無い。API の形は変わらない。

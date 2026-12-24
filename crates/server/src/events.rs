@@ -152,6 +152,11 @@ fn message_json(message: &Message) -> Result<Value, String> {
     );
     put(
         &mut object,
+        "toProject",
+        message.to_project.clone().map(Value::from),
+    );
+    put(
+        &mut object,
         "sender",
         message.sender.as_ref().map(sender_json).transpose()?,
     );

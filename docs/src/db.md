@@ -74,6 +74,7 @@ erDiagram
 | `created_at` | text | 不可 | 置き場が初めて受けた時刻 |
 | `updated_at` | text | 不可 | 最後に書き足された時刻（置いただけなら `created_at` と同じ） |
 | `sender_id` | integer | 可 | 送り手（`senders.id`）。「送った側」の書き込み（状態が `waiting`・`carried`）に付随する id が書かれるまでは空 |
+| `to_project` | text | 可 | 宛先の project の名（API の `toProject`。ほかの project の受け手へ送った物だけ。4.1.0 の移行 `0005_message_to_project.sql` で足した列で、前の行と、書かずに置いた物は空）。記録がまだ空の時だけ入れる |
 
 - 主キー: `(id)`
 - 一意: `(project, message_id)`

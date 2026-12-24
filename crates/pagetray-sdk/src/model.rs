@@ -1275,6 +1275,8 @@ pub struct Message {
     pub updated_at: ::aws_smithy_types::DateTime,
     /// 送り手（castlist で確かめた物）。「送った側」の書き込み（`waiting`・`carried`）に、付随する id を書いた時だけ。
     pub sender: ::std::option::Option<crate::model::Sender>,
+    /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+    pub to_project: ::std::option::Option<::std::string::String>,
 }
 impl Message {
     /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1347,6 +1349,10 @@ impl Message {
     /// 送り手（castlist で確かめた物）。「送った側」の書き込み（`waiting`・`carried`）に、付随する id を書いた時だけ。
     pub fn sender(&self) -> ::std::option::Option<&crate::model::Sender> {
         self.sender.as_ref()
+    }
+    /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+    pub fn to_project(&self) -> ::std::option::Option<&str> {
+        self.to_project.as_deref()
     }
 }
 impl Message {
@@ -2383,6 +2389,7 @@ pub mod message {
         pub(crate) created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) updated_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) sender: ::std::option::Option<crate::model::Sender>,
+        pub(crate) to_project: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -2468,6 +2475,11 @@ pub mod message {
             self.sender = input;
             self
         }
+        /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+        pub fn to_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.to_project = input;
+            self
+        }
         /// Consumes the builder and constructs a [`Message`](crate::model::Message).
         ///
         /// The builder fails to construct a [`Message`](crate::model::Message) if you do not provide a value for all non-`Option`al members.
@@ -2499,6 +2511,7 @@ pub mod message {
                     .updated_at
                     .ok_or(ConstraintViolation::MissingUpdatedAt)?,
                 sender: self.sender,
+                to_project: self.to_project,
             })
         }
     }

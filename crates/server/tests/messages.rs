@@ -223,6 +223,75 @@ async fn every_field_reads_back() {
     }
 }
 
+/// 宛先の project（`toProject`）: 書いた物は読める。書かない物（前の版の呼び手）は欄が無い。記録がまだ空なら書き足しで入り、
+/// もう入っていれば替わらない。`.`・`..` は 400 で、何も替えない。
+#[tokio::test]
+async fn the_to_project_is_kept_when_written_and_filled_once() {
+    let app = App::start().await;
+    let other = "-Users-x-projects-web-capture";
+    let made = place(
+        &app,
+        "p",
+        "o-1",
+        with(
+            waiting(),
+            json!({ "heading": "ask-other-tpm", "toProject": other }),
+        ),
+    )
+    .await;
+    assert_eq!(made["toProject"], other);
+    let plain = place(&app, "p", "o-2", waiting()).await;
+    assert!(plain.get("toProject").is_none(), "{plain}");
+    // 受けた側の書き足し（前の版の roster は宛先を書かない）が先に来ても、送った側の書き込みで後から埋まる。
+    let first = place(
+        &app,
+        "p",
+        "o-3",
+        with(waiting(), json!({ "state": "delivered" })),
+    )
+    .await;
+    assert!(first.get("toProject").is_none(), "{first}");
+    let filled = append(
+        &app,
+        "p",
+        "o-3",
+        with(waiting(), json!({ "toProject": other })),
+    )
+    .await;
+    assert_eq!(filled["toProject"], other);
+    assert_eq!(filled["state"], "delivered");
+    let kept = append(
+        &app,
+        "p",
+        "o-3",
+        with(waiting(), json!({ "toProject": "another" })),
+    )
+    .await;
+    assert_eq!(kept["toProject"], other);
+    let kept = append(&app, "p", "o-1", waiting()).await;
+    assert_eq!(kept["toProject"], other);
+    for bad in [".", ".."] {
+        let (status, _, json) = put(
+            &app,
+            "p",
+            "o-4",
+            "",
+            with(waiting(), json!({ "toProject": bad })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}: {json}");
+    }
+    assert_eq!(app.count("messages").await, 3);
+    let listed = list(&app, "project=p&sort=sentAt").await;
+    let to: Vec<Option<&str>> = listed["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["toProject"].as_str())
+        .collect();
+    assert_eq!(to, [Some(other), None, Some(other)]);
+}
+
 /// 書き足すと、`state` は前へだけ進む（今より強い時だけ替わる）。`deliveries` は大きい方を保ち、`via` は、状態を替えた時か
 /// 今が空の時だけ入る（書かなかった `via`・`deliveries` は前のまま）。
 /// `deliveredAt` は、まだ無い時だけ入る（初めの時刻を保つ。返事の状態の `askedAt`・`answeredAt` と同じ考え）。

@@ -2610,6 +2610,18 @@ msgstr ""
 "`id`; whether that record exists is not checked)"
 
 #: src/api-reference/index.md
+msgid "`toProject`"
+msgstr "`toProject`"
+
+#: src/api-reference/index.md
+msgid ""
+"任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`project` と同じ形（`.`・`..` は 400）"
+msgstr ""
+"Optional (from 4.1.0). The name of the destination project (only for "
+"messages sent to a recipient in another project). The same shape as "
+"`project` (`.` and `..` are 400)"
+
+#: src/api-reference/index.md
 msgid ""
 "字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 "
 "`ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は "
@@ -2763,6 +2775,13 @@ msgstr ""
 "that was not written at first is not filled in later either"
 
 #: src/api-reference/index.md
+msgid ""
+"まだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後の書き込みで埋まる）"
+msgstr ""
+"Set while it is still empty; once set, it is not changed (even when a write "
+"from an older caller arrives first, a later write fills it in)"
+
+#: src/api-reference/index.md
 msgid "`sender`"
 msgstr "`sender`"
 
@@ -2829,11 +2848,11 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`sender`（`ai.paget"
+"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`sender`（`ai.paget"
 "ray#Sender`。上の「送り手」）。"
 msgstr ""
 "Only when they have a value: `key`, `deliveredAt`, `via`, `deliveries`, "
-"`replyTo`, `sender` (`ai.pagetray#Sender`; \"Senders\" above)."
+"`replyTo`, `toProject`, `sender` (`ai.pagetray#Sender`; \"Senders\" above)."
 
 #: src/api-reference/index.md
 msgid "本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。"
@@ -6014,6 +6033,19 @@ msgid ""
 msgstr ""
 "Sender (`senders.id`). Null until a write from the sending side (state "
 "`waiting` or `carried`) carries an attached id"
+
+#: src/db.md
+msgid "`to_project`"
+msgstr "`to_project`"
+
+#: src/db.md
+msgid ""
+"宛先の project の名（API の `toProject`。ほかの project の受け手へ送った物だけ。4.1.0 の移行 `0005_message_to_project.sql` で足した列で、前の行と、書かずに置いた物は空）。記録がまだ空の時だけ入れる"
+msgstr ""
+"The name of the destination project (`toProject` in the API; only for "
+"messages sent to a recipient in another project). A column added by the "
+"4.1.0 migration `0005_message_to_project.sql`; null for older rows and for "
+"records put without it. Set only while the record's value is still null"
 
 #: src/db.md
 msgid "一意: `(project, message_id)`"
