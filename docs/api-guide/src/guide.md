@@ -107,6 +107,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `via` | 任意。どの時に渡したかの名（`heading` と同じ形） |
 | `deliveries` | 任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上 |
 | `replyTo` | 任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない） |
+| `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
 - 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。
@@ -136,6 +137,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `via` | `state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無い） |
 | `deliveredAt` | まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ |
 | `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` | 初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない |
+| `toProject` | まだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後の書き込みで埋まる） |
 | `sender` | 「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り手だけを残す。まだ空なら入れ、もう入っていれば替えない |
 | `createdAt`・`updatedAt` | `createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする（値が替わらなくても） |
 
@@ -147,7 +149,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 `PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。
 
 - いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。
-- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`sender`（`ai.pagetray#Sender`。上の「送り手」）。
+- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`sender`（`ai.pagetray#Sender`。上の「送り手」）。
 - 本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。
 
 ## 探す（ListMessages）

@@ -68,5 +68,8 @@ pub fn ser_message(
         crate::protocol_serde::shape_sender::ser_sender(&mut object_7, var_6)?;
         object_7.finish();
     }
+    if let Some(var_8) = &input.to_project {
+        object.key("toProject").string(var_8.as_str());
+    }
     Ok(())
 }

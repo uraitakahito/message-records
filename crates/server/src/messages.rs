@@ -58,6 +58,9 @@ pub async fn put_message(
     if is_dot(&input.id) {
         return Err(PutFailure::Invalid(text("id-dots")).into());
     }
+    if input.to_project.as_deref().is_some_and(is_dot) {
+        return Err(PutFailure::Invalid(text("to-project-dots")).into());
+    }
     let sent_at = stamp_of("sentAt", &input.sent_at).map_err(PutFailure::Invalid)?;
     let delivered_at = input
         .delivered_at
@@ -82,6 +85,7 @@ pub async fn put_message(
             via: input.via.as_deref(),
             deliveries: input.deliveries.map(i64::from),
             reply_to: input.reply_to.as_deref(),
+            to_project: input.to_project.as_deref(),
             sender: sender.as_ref(),
         })
         .await

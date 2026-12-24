@@ -73,6 +73,8 @@ pub struct PutMessageOutput {
     pub sender: ::std::option::Option<crate::model::Sender>,
     /// 新しく作れば 201、もうある id に書き足せば 200。
     pub status: i32,
+    /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+    pub to_project: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageOutput {
     /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -149,6 +151,10 @@ impl PutMessageOutput {
     /// 新しく作れば 201、もうある id に書き足せば 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+    pub fn to_project(&self) -> ::std::option::Option<&str> {
+        self.to_project.as_deref()
     }
 }
 impl PutMessageOutput {
@@ -385,6 +391,7 @@ pub mod put_message_output {
         pub(crate) updated_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) sender: ::std::option::Option<crate::model::Sender>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) to_project: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -475,6 +482,11 @@ pub mod put_message_output {
             self.status = Some(input);
             self
         }
+        /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
+        pub fn to_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.to_project = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageOutput`](crate::output::PutMessageOutput).
         ///
         /// The builder fails to construct a [`PutMessageOutput`](crate::output::PutMessageOutput) if you do not provide a value for all non-`Option`al members.
@@ -507,6 +519,7 @@ pub mod put_message_output {
                     .ok_or(ConstraintViolation::MissingUpdatedAt)?,
                 sender: self.sender,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                to_project: self.to_project,
             })
         }
     }

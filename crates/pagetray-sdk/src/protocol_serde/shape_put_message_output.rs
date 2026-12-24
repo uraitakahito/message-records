@@ -72,14 +72,17 @@ pub fn ser_put_message_output_output(
     {
         object.key("to").string(input.to.as_str());
     }
+    if let Some(var_7) = &input.to_project {
+        object.key("toProject").string(var_7.as_str());
+    }
     {
         object.key("updatedAt").date_time(
             &input.updated_at,
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_7) = &input.via {
-        object.key("via").string(var_7.as_str());
+    if let Some(var_8) = &input.via {
+        object.key("via").string(var_8.as_str());
     }
     Ok(())
 }

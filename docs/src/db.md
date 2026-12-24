@@ -74,12 +74,13 @@ erDiagram
 | `created_at` | text | 不可 | 置き場が初めて受けた時刻 |
 | `updated_at` | text | 不可 | 最後に書き足された時刻（置いただけなら `created_at` と同じ） |
 | `sender_id` | integer | 可 | 送り手（`senders.id`）。「送った側」の書き込み（状態が `waiting`・`carried`）に付随する id が書かれるまでは空 |
+| `to_project` | text | 可 | 宛先の project の名（API の `toProject`。ほかの project の受け手へ送った物だけ。4.1.0 の移行 `0005_message_to_project.sql` で足した列で、前の行と、書かずに置いた物は空）。記録がまだ空の時だけ入れる |
 
 - 主キー: `(id)`
 - 一意: `(project, message_id)`
 - 索引: `messages_sent` `(sent_at)`
 - 書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・`Db::message_facets`（`GetMessageFacets`）。消す所は無い。
-- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
+- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`・`to_project`（どれも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
 - `state` は、SQL の `check` で上の名だけを受ける。
 
 ## ほかの表

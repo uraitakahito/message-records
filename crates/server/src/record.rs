@@ -55,6 +55,7 @@ pub fn message(r: MessageRow) -> Result<Message, String> {
         // 1 以上の数（定義が見てある）。i32 に入らない数は置けない。
         deliveries: r.deliveries.and_then(|n| i32::try_from(n).ok()),
         reply_to: r.reply_to,
+        to_project: r.to_project,
     })
 }
 
@@ -74,6 +75,7 @@ pub fn put_message_output(m: Message, status: i32) -> PutMessageOutput {
         via: m.via,
         deliveries: m.deliveries,
         reply_to: m.reply_to,
+        to_project: m.to_project,
         created_at: m.created_at,
         updated_at: m.updated_at,
         sender: m.sender,

@@ -71,6 +71,8 @@ pub struct NewMessage<'a> {
     pub via: Option<&'a str>,
     pub deliveries: Option<i64>,
     pub reply_to: Option<&'a str>,
+    /// 宛先の project（ほかの project の受け手へ送った物）。記録がまだ空なら入れる。
+    pub to_project: Option<&'a str>,
     /// 送り手（「送った側」の書き込みの物だけを渡す）。記録の送り手がまだ空なら、senders に 1 行足して記録から指す（同じ取引）。
     pub sender: Option<&'a NewSender>,
 }
@@ -94,6 +96,7 @@ pub struct MessageRow {
     pub via: Option<String>,
     pub deliveries: Option<i64>,
     pub reply_to: Option<String>,
+    pub to_project: Option<String>,
     pub created_at: String,
     pub updated_at: String,
     pub session_issuer: Option<String>,
@@ -106,7 +109,7 @@ pub struct MessageRow {
 
 /// [`MessageRow`] を読む select（`messages m` と `senders s`。後ろに where を繋ぐ）。
 pub const MESSAGE_ROW: &str = "select m.id, m.project, m.message_id, m.key, m.heading, m.from_name, m.to_name, m.text,
-        m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.created_at, m.updated_at,
+        m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.to_project, m.created_at, m.updated_at,
         s.session_issuer, s.session_ref, s.session_id, s.session_name, s.session_kind, s.resolved_at
  from messages m left join senders s on s.id = m.sender_id";
 
@@ -370,7 +373,8 @@ impl Db {
                                            else max(deliveries, ?5) end,
                          delivered_at = coalesce(delivered_at, ?6),
                          sender_id = coalesce(sender_id, ?7),
-                         updated_at = ?8
+                         updated_at = ?8,
+                         to_project = coalesce(to_project, ?9)
                      where id = ?1",
                 )
                 .bind(id)
@@ -381,6 +385,7 @@ impl Db {
                 .bind(message.delivered_at)
                 .bind(sender_id)
                 .bind(&now)
+                .bind(message.to_project)
                 .execute(&mut *tx)
                 .await?;
                 id
@@ -392,8 +397,8 @@ impl Db {
                 };
                 sqlx::query_scalar(
                     "insert into messages(project, message_id, key, heading, from_name, to_name, text, sent_at, state,
-                                          delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id)
-                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15)
+                                          delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id, to_project)
+                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15, ?16)
                      returning id",
                 )
                 .bind(message.project)
@@ -411,6 +416,7 @@ impl Db {
                 .bind(message.reply_to)
                 .bind(&now)
                 .bind(sender_id)
+                .bind(message.to_project)
                 .fetch_one(&mut *tx)
                 .await?
             }
