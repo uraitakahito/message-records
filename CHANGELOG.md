@@ -2,6 +2,12 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.2.2
+
+API の版: 無い。API の形は変わらない。
+
+- docs の「API」のページから、ページと file を 3.0.0 で artifact-shelf に移したという説明を 3 つ消した（日本語と英語）: 頭の段落・「新着の知らせ（SSE）」の箇条・「画面」の最後の文。今の API を読む人には要らない説明だった。動きは変わらない。
+
 ## 4.2.1
 
 API の版: 無い。API の形は変わらない。
