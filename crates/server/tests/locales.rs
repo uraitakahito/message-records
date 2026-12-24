@@ -148,6 +148,11 @@ const JA: &[Copied] = &[
     ("id-dots", &[], "id に . と .. は使えない"),
     ("to-project-dots", &[], "toProject に . と .. は使えない"),
     (
+        "route-outside",
+        &[],
+        "causeBy が outside の時は、routeId と causeId を置けない",
+    ),
+    (
         "session-pair",
         &[],
         "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",

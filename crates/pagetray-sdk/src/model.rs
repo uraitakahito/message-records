@@ -894,6 +894,102 @@ impl ::std::convert::TryFrom<i32> for MessageDeliveries {
     }
 }
 
+/// 道への入り方（4.2.0 から）: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・ `named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`MessageRouteCause::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct MessageRouteCause(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl MessageRouteCause {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl MessageRouteCause {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::message_route_cause_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::message_route_cause_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(opened|reply|named|picked|outside)$"#).expect(r#"The regular expression ^(opened|reply|named|picked|outside)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for MessageRouteCause {
+    type Error = crate::model::message_route_cause_internal::ConstraintViolation;
+
+    /// Constructs a `MessageRouteCause` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for MessageRouteCause {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::MessageRouteCause>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for MessageRouteCause {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<MessageRouteCause> for ::std::string::String {
+    fn from(value: MessageRouteCause) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_message_route_cause {
+    #[test]
+    fn regex_compiles() {
+        crate::model::MessageRouteCause::compile_regex();
+    }
+}
+
 /// 送り手の記録: 置いた時の付随する id と、castlist の答え（置いた時の物。後から書き換えない）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -1277,6 +1373,16 @@ pub struct Message {
     pub sender: ::std::option::Option<crate::model::Sender>,
     /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
     pub to_project: ::std::option::Option<::std::string::String>,
+    /// 道の id（道を開いた頼みの id）。書いて置いた時だけ（4.2.0 より前の記録には無い）。
+    pub route_id: ::std::option::Option<::std::string::String>,
+    /// 元の頼みの id。書いて置いた時だけ。
+    pub cause_id: ::std::option::Option<::std::string::String>,
+    /// 道への入り方。書いて置いた時だけ。
+    pub cause_by: ::std::option::Option<::std::string::String>,
+    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻。書いて置いた時だけ。
+    pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻。書いて置いた時だけ。
+    pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl Message {
     /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1353,6 +1459,26 @@ impl Message {
     /// 宛先の project の名（ほかの project の受け手へ送った物）。書いて置いた時だけ。
     pub fn to_project(&self) -> ::std::option::Option<&str> {
         self.to_project.as_deref()
+    }
+    /// 道の id（道を開いた頼みの id）。書いて置いた時だけ（4.2.0 より前の記録には無い）。
+    pub fn route_id(&self) -> ::std::option::Option<&str> {
+        self.route_id.as_deref()
+    }
+    /// 元の頼みの id。書いて置いた時だけ。
+    pub fn cause_id(&self) -> ::std::option::Option<&str> {
+        self.cause_id.as_deref()
+    }
+    /// 道への入り方。書いて置いた時だけ。
+    pub fn cause_by(&self) -> ::std::option::Option<&str> {
+        self.cause_by.as_deref()
+    }
+    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻。書いて置いた時だけ。
+    pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.relayed_at.as_ref()
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻。書いて置いた時だけ。
+    pub fn pm_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.pm_input_at.as_ref()
     }
 }
 impl Message {
@@ -1956,6 +2082,45 @@ pub(crate) mod message_deliveries_internal {
         }
     }
 }
+pub(crate) mod message_route_cause_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.pagetray#MessageRouteCause` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(opened|reply|named|picked|outside)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(opened|reply|named|picked|outside)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
 /// See [`Sender`](crate::model::Sender).
 pub mod sender {
 
@@ -2390,6 +2555,11 @@ pub mod message {
         pub(crate) updated_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) sender: ::std::option::Option<crate::model::Sender>,
         pub(crate) to_project: ::std::option::Option<::std::string::String>,
+        pub(crate) route_id: ::std::option::Option<::std::string::String>,
+        pub(crate) cause_id: ::std::option::Option<::std::string::String>,
+        pub(crate) cause_by: ::std::option::Option<::std::string::String>,
+        pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -2480,6 +2650,37 @@ pub mod message {
             self.to_project = input;
             self
         }
+        /// 道の id（道を開いた頼みの id）。書いて置いた時だけ（4.2.0 より前の記録には無い）。
+        pub fn route_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.route_id = input;
+            self
+        }
+        /// 元の頼みの id。書いて置いた時だけ。
+        pub fn cause_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cause_id = input;
+            self
+        }
+        /// 道への入り方。書いて置いた時だけ。
+        pub fn cause_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cause_by = input;
+            self
+        }
+        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻。書いて置いた時だけ。
+        pub fn relayed_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.relayed_at = input;
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻。書いて置いた時だけ。
+        pub fn pm_input_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.pm_input_at = input;
+            self
+        }
         /// Consumes the builder and constructs a [`Message`](crate::model::Message).
         ///
         /// The builder fails to construct a [`Message`](crate::model::Message) if you do not provide a value for all non-`Option`al members.
@@ -2512,6 +2713,11 @@ pub mod message {
                     .ok_or(ConstraintViolation::MissingUpdatedAt)?,
                 sender: self.sender,
                 to_project: self.to_project,
+                route_id: self.route_id,
+                cause_id: self.cause_id,
+                cause_by: self.cause_by,
+                relayed_at: self.relayed_at,
+                pm_input_at: self.pm_input_at,
             })
         }
     }

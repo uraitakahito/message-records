@@ -71,5 +71,24 @@ pub fn ser_message(
     if let Some(var_8) = &input.to_project {
         object.key("toProject").string(var_8.as_str());
     }
+    if let Some(var_9) = &input.route_id {
+        object.key("routeId").string(var_9.as_str());
+    }
+    if let Some(var_10) = &input.cause_id {
+        object.key("causeId").string(var_10.as_str());
+    }
+    if let Some(var_11) = &input.cause_by {
+        object.key("causeBy").string(var_11.as_str());
+    }
+    if let Some(var_12) = &input.relayed_at {
+        object
+            .key("relayedAt")
+            .date_time(var_12, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
+    if let Some(var_13) = &input.pm_input_at {
+        object
+            .key("pmInputAt")
+            .date_time(var_13, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
     Ok(())
 }

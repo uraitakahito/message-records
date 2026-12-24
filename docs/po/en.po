@@ -2622,6 +2622,56 @@ msgstr ""
 "(`.` and `..` are 400)"
 
 #: src/api-reference/index.md
+msgid "`routeId`・`causeId`"
+msgstr "`routeId`, `causeId`"
+
+#: src/api-reference/index.md
+msgid ""
+"任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送り"
+"を出す元になった頼み）。`id` と同じ形"
+msgstr ""
+"Optional (from 4.2.0). The route id (the id of the request that opened the "
+"route) and the cause id (the request this message was sent from). The same "
+"shape as `id`"
+
+#: src/api-reference/index.md
+msgid "`causeBy`"
+msgstr "`causeBy`"
+
+#: src/api-reference/index.md
+msgid ""
+"任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`"
+"（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・"
+"`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入ら"
+"ない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` "
+"を持てば 400（別々の書き込みで揃っても。server。何も替えない）"
+msgstr ""
+"Optional (from 4.2.0). How the message joined the route: `opened` (this "
+"request opened the route), `reply` (it joined the route of the message it "
+"replies to), `named` (the caller named the cause), `picked` (the caller "
+"picked the only unused request), `outside` (a message outside any route). If "
+"the record after merging the append is `outside` but has a `routeId` or "
+"`causeId`, 400 (even when separate writes brought them together; server; "
+"nothing changes)"
+
+#: src/api-reference/index.md
+msgid "`relayedAt`・`pmInputAt`"
+msgstr "`relayedAt`, `pmInputAt`"
+
+#: src/api-reference/index.md
+msgid ""
+"任意（4.2.0 から）。`relayedAt` は `ask-pm` の行の、TPM が Product Manager に"
+"伝えた時刻（送った後の書き足しで入れる）。`pmInputAt` は `answer` の行の、"
+"answer の前の、TPM の居場所への最後の人の入力の時刻。どちらも `sentAt` と同じ"
+"形。置き場は、見出しとの組を見ない"
+msgstr ""
+"Optional (from 4.2.0). `relayedAt`, on an `ask-pm` row, is when the TPM "
+"relayed it to the Product Manager (written by a later append). `pmInputAt`, "
+"on an `answer` row, is the last human input in the TPM's place before the "
+"answer. Both have the same shape as `sentAt`. The store does not check them "
+"against the heading"
+
+#: src/api-reference/index.md
 msgid ""
 "字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 "
 "`ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は "
@@ -2782,6 +2832,18 @@ msgstr ""
 "from an older caller arrives first, a later write fills it in)"
 
 #: src/api-reference/index.md
+msgid "`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`"
+msgstr "`routeId`, `causeId`, `causeBy`, `relayedAt`, `pmInputAt`"
+
+#: src/api-reference/index.md
+msgid ""
+"欄ごとに、まだ空なら入れ、もう入っていれば替えない（`toProject` と同じ。"
+"4.2.0 から）"
+msgstr ""
+"Each is set while it is still empty; once set, it is not changed (the same "
+"as `toProject`; from 4.2.0)"
+
+#: src/api-reference/index.md
 msgid "`sender`"
 msgstr "`sender`"
 
@@ -2848,11 +2910,16 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`sender`（`ai.paget"
-"ray#Sender`。上の「送り手」）。"
+"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・"
+"`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`・"
+"`sender`（`ai.pagetray#Sender`。上の「送り手」）。4.2.0 より前に置いた記録に"
+"は、道の 5 つの欄が無い（`null` でなく、欄が無い）。"
 msgstr ""
 "Only when they have a value: `key`, `deliveredAt`, `via`, `deliveries`, "
-"`replyTo`, `toProject`, `sender` (`ai.pagetray#Sender`; \"Senders\" above)."
+"`replyTo`, `toProject`, `routeId`, `causeId`, `causeBy`, `relayedAt`, "
+"`pmInputAt`, `sender` (`ai.pagetray#Sender`; \"Senders\" above). Records put "
+"before 4.2.0 have none of the five route fields (the fields are absent, not "
+"`null`)."
 
 #: src/api-reference/index.md
 msgid "本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。"
@@ -2877,6 +2944,23 @@ msgid "同じ値の物。形は置く時と同じ（違えば 400）"
 msgstr ""
 "Records with the same value. The shapes are the same as when putting "
 "(otherwise 400)"
+
+#: src/api-reference/index.md
+msgid "`routeId`"
+msgstr "`routeId`"
+
+#: src/api-reference/index.md
+msgid ""
+"同じ道の id の物（4.2.0 から）。`project` を書かなければ、project をまたいで"
+"探す。道の欄の無い記録（4.2.0 より前の物）は出ない。4.2.0 より前の server "
+"は、この引数を読み捨てて、絞らずに返すので、呼ぶ側は `/healthz` の版を見てか"
+"ら使う"
+msgstr ""
+"Records with the same route id (from 4.2.0). Without `project`, it searches "
+"across projects. Records without route fields (those from before 4.2.0) are "
+"not returned. A server older than 4.2.0 ignores this parameter and returns "
+"everything unfiltered, so callers check the `/healthz` version before using "
+"it"
 
 #: src/api-reference/index.md
 msgid "`q`"
@@ -2927,15 +3011,18 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500。`explain "
-"query plan` の試験（`crates/server/tests/messages.rs`）が、messages "
-"を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むことを見る。"
+"読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤"
+"りは 500。`explain query plan` の試験（`crates/server/tests/messages.rs`）"
+"が、messages を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は"
+"送った時刻の索引（`messages_sent`）の順に読むこと、`routeId` で絞る時は道の索"
+"引（`messages_route`）で読むことを見る。"
 msgstr ""
 "If a read connection cannot be obtained within 3 seconds (`READ_WAIT`), 503 "
-"`Unavailable`; a DB error is 500. The `explain query plan` test "
-"(`crates/server/tests/messages.rs`) checks that messages are never read end "
-"to end without an index, and that a list without conditions and `nextToken` "
-"read in the order of the sent-time index (`messages_sent`)."
+"`Unavailable`; a DB error is 500. The `explain query plan` test (`crates/"
+"server/tests/messages.rs`) checks that messages are never read end to end "
+"without an index, that a list without conditions and `nextToken` read in the "
+"order of the sent-time index (`messages_sent`), and that a `routeId` filter "
+"reads by the route index (`messages_route`)."
 
 #: src/api-reference/index.md
 msgid "絞り込みの候補と件数（GetMessageFacets）"
@@ -6047,12 +6134,90 @@ msgstr ""
 "records put without it. Set only while the record's value is still null"
 
 #: src/db.md
+msgid "`route_id`"
+msgstr "`route_id`"
+
+#: src/db.md
+msgid ""
+"道の id（API の `routeId`。道を開いた頼みの id。4.2.0 の移行 "
+"`0006_message_route.sql` で足した列で、前の行と、書かずに置いた物は空。下の "
+"4 つの列もみな同じ）。記録がまだ空の時だけ入れる"
+msgstr ""
+"The route id (`routeId` in the API; the id of the request that opened the "
+"route). A column added by the 4.2.0 migration `0006_message_route.sql`; null "
+"for older rows and for records put without it (the same for the four columns "
+"below). Set only while the record's value is still null"
+
+#: src/db.md
+msgid "`cause_id`"
+msgstr "`cause_id`"
+
+#: src/db.md
+msgid ""
+"元の頼みの id（API の `causeId`。この送りを出す元になった頼み）。記録がまだ空"
+"の時だけ入れる"
+msgstr ""
+"The cause id (`causeId` in the API; the request this message was sent from). "
+"Set only while the record's value is still null"
+
+#: src/db.md
+msgid "`cause_by`"
+msgstr "`cause_by`"
+
+#: src/db.md
+msgid ""
+"道への入り方（API の `causeBy`。`opened`・`reply`・`named`・`picked`・"
+"`outside`。形は API が見る）。記録がまだ空の時だけ入れる"
+msgstr ""
+"How the message joined the route (`causeBy` in the API; `opened`, `reply`, "
+"`named`, `picked`, `outside`; the API checks the shape). Set only while the "
+"record's value is still null"
+
+#: src/db.md
+msgid "`relayed_at`"
+msgstr "`relayed_at`"
+
+#: src/db.md
+msgid ""
+"`ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（API の `relayedAt`。"
+"送った後の書き足しで入る）。記録がまだ空の時だけ入れる"
+msgstr ""
+"Only on `ask-pm` rows: when the TPM relayed it to the Product Manager "
+"(`relayedAt` in the API; written by a later append). Set only while the "
+"record's value is still null"
+
+#: src/db.md
+msgid "`pm_input_at`"
+msgstr "`pm_input_at`"
+
+#: src/db.md
+msgid ""
+"`answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（API "
+"の `pmInputAt`）。記録がまだ空の時だけ入れる"
+msgstr ""
+"Only on `answer` rows: the last human input in the TPM's place before the "
+"answer (`pmInputAt` in the API). Set only while the record's value is still "
+"null"
+
+#: src/db.md
 msgid "一意: `(project, message_id)`"
 msgstr "Unique: `(project, message_id)`"
 
 #: src/db.md
 msgid "索引: `messages_sent` `(sent_at)`"
 msgstr "Index: `messages_sent` `(sent_at)`"
+
+#: src/db.md
+msgid "索引: `messages_route` `(route_id, sent_at, id)`"
+msgstr "Index: `messages_route` `(route_id, sent_at, id)`"
+
+#: src/db.md
+msgid ""
+"`messages_route` は、道の id で集める読み口（`ListMessages` の `routeId`）が"
+"表を端から読まないための索引（4.2.0）。"
+msgstr ""
+"`messages_route` is the index that keeps the route read path (`routeId` of "
+"`ListMessages`) from reading the table end to end (4.2.0)."
 
 #: src/db.md
 msgid ""
@@ -6066,15 +6231,17 @@ msgstr ""
 msgid ""
 "**書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・"
 "`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・"
-"`delivered_at`・`sender_id`・`to_project`（どれも、空の時だけ入る）・`updated_at`。ほかの"
-"列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き"
-"足しの決まり」）。"
+"`delivered_at`・`sender_id`・`to_project`・`route_id`・`cause_id`・"
+"`cause_by`・`relayed_at`・`pm_input_at`（どれも、空の時だけ入る）・"
+"`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/"
+"index.html) のページの「書き足しの決まり」）。"
 msgstr ""
 "**Columns an append changes**: `state` (only to a stronger state; it only "
 "moves forward), `deliveries` (the larger value), `via` (only when the state "
-"changed or while null), `delivered_at`, `sender_id` and `to_project` (each "
-"set only while null), and `updated_at`. The other columns stay as first put (\"Rules for "
-"appending\" on the [API](api-reference/index.html) page)."
+"changed or while null), `delivered_at`, `sender_id`, `to_project`, "
+"`route_id`, `cause_id`, `cause_by`, `relayed_at` and `pm_input_at` (each set "
+"only while null), and `updated_at`. The other columns stay as first put "
+"(\"Rules for appending\" on the [API](api-reference/index.html) page)."
 
 #: src/db.md
 msgid "`state` は、SQL の `check` で上の名だけを受ける。"

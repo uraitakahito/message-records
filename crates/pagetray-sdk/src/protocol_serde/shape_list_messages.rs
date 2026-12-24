@@ -28,6 +28,7 @@ where
         let mut next_token_seen = false;
         let mut project_seen = false;
         let mut q_seen = false;
+        let mut route_id_seen = false;
         let mut sort_seen = false;
         let mut state_seen = false;
         let mut to_seen = false;
@@ -69,6 +70,12 @@ where
             if !q_seen && k == "q" {
                 input = input.set_q(crate::protocol_serde::shape_list_messages_input::de_q(&v)?);
                 q_seen = true;
+            }
+            if !route_id_seen && k == "routeId" {
+                input = input.set_route_id(
+                    crate::protocol_serde::shape_list_messages_input::de_route_id(&v)?,
+                );
+                route_id_seen = true;
             }
             if !sort_seen && k == "sort" {
                 input = input.set_sort(crate::protocol_serde::shape_list_messages_input::de_sort(

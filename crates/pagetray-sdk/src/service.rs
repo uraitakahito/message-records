@@ -766,6 +766,7 @@ impl<Body, L, HttpPl, ModelPl> PagetrayBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::MessageHeading::compile_regex();
             crate::model::MessageState::compile_regex();
             crate::model::MessageVia::compile_regex();
+            crate::model::MessageRouteCause::compile_regex();
             crate::model::MessageSort::compile_regex();
             crate::model::SessionId::compile_regex();
             crate::model::SessionKind::compile_regex();

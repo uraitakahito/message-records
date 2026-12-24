@@ -75,12 +75,19 @@ erDiagram
 | `updated_at` | text | 不可 | 最後に書き足された時刻（置いただけなら `created_at` と同じ） |
 | `sender_id` | integer | 可 | 送り手（`senders.id`）。「送った側」の書き込み（状態が `waiting`・`carried`）に付随する id が書かれるまでは空 |
 | `to_project` | text | 可 | 宛先の project の名（API の `toProject`。ほかの project の受け手へ送った物だけ。4.1.0 の移行 `0005_message_to_project.sql` で足した列で、前の行と、書かずに置いた物は空）。記録がまだ空の時だけ入れる |
+| `route_id` | text | 可 | 道の id（API の `routeId`。道を開いた頼みの id。4.2.0 の移行 `0006_message_route.sql` で足した列で、前の行と、書かずに置いた物は空。下の 4 つの列もみな同じ）。記録がまだ空の時だけ入れる |
+| `cause_id` | text | 可 | 元の頼みの id（API の `causeId`。この送りを出す元になった頼み）。記録がまだ空の時だけ入れる |
+| `cause_by` | text | 可 | 道への入り方（API の `causeBy`。`opened`・`reply`・`named`・`picked`・`outside`。形は API が見る）。記録がまだ空の時だけ入れる |
+| `relayed_at` | text | 可 | `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（API の `relayedAt`。送った後の書き足しで入る）。記録がまだ空の時だけ入れる |
+| `pm_input_at` | text | 可 | `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（API の `pmInputAt`）。記録がまだ空の時だけ入れる |
 
 - 主キー: `(id)`
 - 一意: `(project, message_id)`
 - 索引: `messages_sent` `(sent_at)`
+- 索引: `messages_route` `(route_id, sent_at, id)`
+- `messages_route` は、道の id で集める読み口（`ListMessages` の `routeId`）が表を端から読まないための索引（4.2.0）。
 - 書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・`Db::message_facets`（`GetMessageFacets`）。消す所は無い。
-- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`・`to_project`（どれも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
+- **書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・`delivered_at`・`sender_id`・`to_project`・`route_id`・`cause_id`・`cause_by`・`relayed_at`・`pm_input_at`（どれも、空の時だけ入る）・`updated_at`。ほかの列は、初めに置いた値のまま（[API](api-reference/index.html) のページの「書き足しの決まり」）。
 - `state` は、SQL の `check` で上の名だけを受ける。
 
 ## ほかの表

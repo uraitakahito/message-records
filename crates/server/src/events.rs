@@ -157,6 +157,23 @@ fn message_json(message: &Message) -> Result<Value, String> {
     );
     put(
         &mut object,
+        "routeId",
+        message.route_id.clone().map(Value::from),
+    );
+    put(
+        &mut object,
+        "causeId",
+        message.cause_id.clone().map(Value::from),
+    );
+    put(
+        &mut object,
+        "causeBy",
+        message.cause_by.clone().map(Value::from),
+    );
+    put(&mut object, "relayedAt", at(message.relayed_at.as_ref())?);
+    put(&mut object, "pmInputAt", at(message.pm_input_at.as_ref())?);
+    put(
+        &mut object,
         "sender",
         message.sender.as_ref().map(sender_json).transpose()?,
     );

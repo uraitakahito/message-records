@@ -223,6 +223,167 @@ async fn every_field_reads_back() {
     }
 }
 
+/// 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`。4.2.0）: 書いた物は読める。書かない物（前の版の呼び手）は
+/// 欄が無い。どれも記録がまだ空なら書き足しで入り、もう入っていれば替わらない（`relayedAt` は送った後の書き足しで入る）。
+/// `routeId` で絞ると、project をまたいで同じ道の物だけが送った時刻の順に出る。
+#[tokio::test]
+async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
+    let app = App::start().await;
+    let route = "r-1";
+    let asked = place(
+        &app,
+        "ai",
+        route,
+        with(
+            waiting(),
+            json!({ "heading": "ask-pm", "routeId": route, "causeBy": "opened" }),
+        ),
+    )
+    .await;
+    assert_eq!(asked["routeId"], route);
+    assert_eq!(asked["causeBy"], "opened");
+    assert!(asked.get("causeId").is_none(), "{asked}");
+    assert!(asked.get("relayedAt").is_none(), "{asked}");
+    // TPM が PM に伝えた時刻は、後から書き足す。2 度目は替わらない。
+    let relayed = append(
+        &app,
+        "ai",
+        route,
+        with(
+            waiting(),
+            json!({ "relayedAt": "2026-11-24T00:00:04.123Z" }),
+        ),
+    )
+    .await;
+    assert_eq!(relayed["relayedAt"], "2026-11-24T00:00:04.123Z");
+    assert_eq!(relayed["routeId"], route);
+    let kept = append(
+        &app,
+        "ai",
+        route,
+        with(
+            waiting(),
+            json!({ "relayedAt": "2026-11-24T00:00:09Z", "routeId": "r-2", "causeBy": "picked" }),
+        ),
+    )
+    .await;
+    assert_eq!(kept["relayedAt"], "2026-11-24T00:00:04.123Z");
+    assert_eq!(
+        (&kept["routeId"], &kept["causeBy"]),
+        (&json!(route), &json!("opened"))
+    );
+    let answer = place(
+        &app,
+        "ai",
+        "a-1",
+        with(
+            waiting(),
+            json!({ "heading": "answer", "sentAt": "2026-11-24T00:03:00Z", "replyTo": route,
+                    "routeId": route, "causeBy": "reply", "pmInputAt": "2026-11-24T00:02:50Z" }),
+        ),
+    )
+    .await;
+    assert_eq!(answer["pmInputAt"], "2026-11-24T00:02:50Z");
+    // 答えから出た次の頼み（ほかの project の記録）。
+    let next = place(
+        &app,
+        "wc",
+        "n-1",
+        with(
+            waiting(),
+            json!({ "heading": "ask-other-tpm", "sentAt": "2026-11-24T00:03:01Z", "routeId": route,
+                    "causeId": "a-1", "causeBy": "named" }),
+        ),
+    )
+    .await;
+    assert_eq!(next["causeId"], "a-1");
+    let outside = place(
+        &app,
+        "ai",
+        "o-1",
+        with(
+            waiting(),
+            json!({ "heading": "merged", "sentAt": "2026-11-24T00:01:00Z", "causeBy": "outside" }),
+        ),
+    )
+    .await;
+    assert!(outside.get("routeId").is_none(), "{outside}");
+    let plain = place(&app, "ai", "p-1", waiting()).await;
+    for name in ["routeId", "causeId", "causeBy", "relayedAt", "pmInputAt"] {
+        assert!(plain.get(name).is_none(), "{name}: {plain}");
+    }
+    assert_eq!(
+        listed(&app, &format!("routeId={route}&sort=sentAt")).await,
+        ["r-1", "a-1", "n-1"]
+    );
+    assert_eq!(
+        listed(&app, &format!("routeId={route}&project=wc")).await,
+        ["n-1"]
+    );
+    assert!(listed(&app, "routeId=r-9").await.is_empty());
+    // outside の時に道の id を置く・時刻が細かすぎる・道の id の形が違う、は 400 で、何も替えない。
+    for (id, bad) in [
+        ("b-1", json!({ "causeBy": "outside", "routeId": route })),
+        ("b-2", json!({ "causeBy": "outside", "causeId": route })),
+        ("b-3", json!({ "relayedAt": "2026-11-24T00:00:00.0001Z" })),
+        ("b-4", json!({ "pmInputAt": "2026-11-24T00:00:00.0001Z" })),
+        ("b-5", json!({ "causeBy": "maybe" })),
+        ("b-6", json!({ "routeId": "a b" })),
+    ] {
+        let (status, _, json) = put(&app, "ai", id, "", with(waiting(), bad.clone())).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}: {json}");
+    }
+    assert_eq!(app.count("messages").await, 5);
+    // 決まりは、書き足しを合わせた記録で見る: 別々の書き込みで outside と道の id を揃えても 400 で、記録は替わらない（どちらの順も）。
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "o-1",
+        "",
+        with(waiting(), json!({ "heading": "merged", "routeId": route })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
+    let kept = append(&app, "ai", "o-1", waiting()).await;
+    assert!(kept.get("routeId").is_none(), "{kept}");
+    assert_eq!(kept["causeBy"], "outside");
+    // 入り方を持つ記録（r-1 は opened）は、後の outside で替わらないので、合わせても破らない（200）。
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "r-1",
+        "",
+        with(
+            waiting(),
+            json!({ "heading": "ask-pm", "causeBy": "outside" }),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{json}");
+    assert_eq!(json["causeBy"], "opened");
+    // 先に入り方の無い記録に元の頼みの id があり、後から outside が来る順。
+    let first = place(
+        &app,
+        "ai",
+        "c-1",
+        with(waiting(), json!({ "causeId": route })),
+    )
+    .await;
+    assert!(first.get("causeBy").is_none(), "{first}");
+    let (status, _, json) = put(
+        &app,
+        "ai",
+        "c-1",
+        "",
+        with(waiting(), json!({ "causeBy": "outside" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
+    let kept = append(&app, "ai", "c-1", waiting()).await;
+    assert!(kept.get("causeBy").is_none(), "{kept}");
+    assert_eq!(app.count("messages").await, 6);
+}
+
 /// 宛先の project（`toProject`）: 書いた物は読める。書かない物（前の版の呼び手）は欄が無い。記録がまだ空なら書き足しで入り、
 /// もう入っていれば替わらない。`.`・`..` は 400 で、何も替えない。
 #[tokio::test]
@@ -877,7 +1038,16 @@ async fn the_list_sql_reads_messages_by_an_index() {
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     let ordered = ["plain", "oldest", "after", "after_oldest"];
     for name in ordered.iter().chain(&[
-        "project", "key", "to", "from", "state", "heading", "q", "all",
+        "project",
+        "key",
+        "to",
+        "from",
+        "state",
+        "heading",
+        "q",
+        "route",
+        "route_oldest",
+        "all",
     ]) {
         assert!(names.contains(name), "{name} が plans に無い: {names:?}");
     }
@@ -896,6 +1066,14 @@ async fn the_list_sql_reads_messages_by_an_index() {
             })
             .collect();
         assert!(bare.is_empty(), "{name} が端から読む: {details:?}\n{sql}");
+        if name.starts_with("route") {
+            assert!(
+                details
+                    .iter()
+                    .any(|d| d.contains("USING INDEX messages_route")),
+                "{name} が道の索引で読まない: {details:?}\n{sql}"
+            );
+        }
         if ordered.contains(name) {
             assert!(
                 details
@@ -1320,7 +1498,9 @@ async fn every_put_is_pushed_as_a_message_event() {
         AS_A,
         with(
             waiting(),
-            json!({ "key": "A-1", "via": "prompt", "deliveries": 1, "replyTo": "m-0", "sentAt": "2026-11-24T00:00:00.5Z" }),
+            json!({ "key": "A-1", "via": "prompt", "deliveries": 1, "replyTo": "m-0", "sentAt": "2026-11-24T00:00:00.5Z",
+                    "routeId": "m-0", "causeId": "m-0", "causeBy": "named",
+                    "relayedAt": "2026-11-24T00:00:01.5Z", "pmInputAt": "2026-11-24T00:00:02Z" }),
         ),
     )
     .await;
@@ -1330,6 +1510,20 @@ async fn every_put_is_pushed_as_a_message_event() {
     assert_eq!(json, made);
     assert_eq!(json, list(&app, "").await["messages"][0]);
     assert!(json.get("status").is_none(), "{json}");
+    assert_eq!(
+        (
+            &json["routeId"],
+            &json["causeBy"],
+            &json["relayedAt"],
+            &json["pmInputAt"]
+        ),
+        (
+            &json!("m-0"),
+            &json!("named"),
+            &json!("2026-11-24T00:00:01.5Z"),
+            &json!("2026-11-24T00:00:02Z")
+        )
+    );
 
     // 断った物（400）は流さず、次の書き足しが次の知らせ。同じ中身の書き足しも流す。
     let (status, _, _) = put(&app, "p", "m-1", "", with(waiting(), json!({ "text": "" }))).await;

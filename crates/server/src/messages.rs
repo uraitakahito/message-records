@@ -13,7 +13,7 @@ use pagetray_sdk::output::{GetMessageFacetsOutput, ListMessagesOutput, PutMessag
 
 use crate::castlist::Castlist;
 use crate::checks::{ask, check, is_dot, stamp_of};
-use crate::db::{Db, NewMessage, message_from_sender};
+use crate::db::{Db, NewMessage, NewRoute, message_from_sender};
 use crate::errors::{Failure, PutFailure, internal, invalid};
 use crate::events::Events;
 use crate::facets::{Count, MessagePicked};
@@ -68,6 +68,24 @@ pub async fn put_message(
         .map(|t| stamp_of("deliveredAt", t))
         .transpose()
         .map_err(PutFailure::Invalid)?;
+    // 同じ書き込みの中の破りは、castlist に聞く前に断る（書き足しを合わせた記録は、db が取引の中で見る）。
+    if input.cause_by.as_deref() == Some("outside")
+        && (input.route_id.is_some() || input.cause_id.is_some())
+    {
+        return Err(PutFailure::Invalid(text("route-outside")).into());
+    }
+    let relayed_at = input
+        .relayed_at
+        .as_ref()
+        .map(|t| stamp_of("relayedAt", t))
+        .transpose()
+        .map_err(PutFailure::Invalid)?;
+    let pm_input_at = input
+        .pm_input_at
+        .as_ref()
+        .map(|t| stamp_of("pmInputAt", t))
+        .transpose()
+        .map_err(PutFailure::Invalid)?;
     let query = query.filter(|_| message_from_sender(&input.state));
     let sender = ask(castlist.as_ref(), query).await?;
     let (created, row) = db
@@ -86,6 +104,13 @@ pub async fn put_message(
             deliveries: input.deliveries.map(i64::from),
             reply_to: input.reply_to.as_deref(),
             to_project: input.to_project.as_deref(),
+            route: NewRoute {
+                route_id: input.route_id.as_deref(),
+                cause_id: input.cause_id.as_deref(),
+                cause_by: input.cause_by.as_deref(),
+                relayed_at: relayed_at.as_deref(),
+                pm_input_at: pm_input_at.as_deref(),
+            },
             sender: sender.as_ref(),
         })
         .await
@@ -132,6 +157,7 @@ pub async fn list_messages(
         state: input.state,
         heading: input.heading,
         q: input.q,
+        route_id: input.route_id,
         oldest,
         after,
         // 1〜1000 は定義が見てある。

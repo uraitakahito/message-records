@@ -23,6 +23,8 @@ pub struct MessageQuery {
     pub heading: Option<String>,
     /// 本文と送り手・受け手の名に含まれる字（前後の空白を落とし、空なら絞らない。大小を分ける）。
     pub q: Option<String>,
+    /// 道の id（同じ値の物。4.2.0 から）。
+    pub route_id: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
     /// 前のページの最後の行の、送った時刻と id。
@@ -79,6 +81,7 @@ impl MessageQuery {
             ("from_name", &self.from),
             ("state", &self.state),
             ("heading", &self.heading),
+            ("route_id", &self.route_id),
         ] {
             if let Some(value) = value {
                 q.push(format!(" and m.{column} = "))
@@ -145,6 +148,11 @@ pub fn message_plans() -> Vec<(&'static str, String)> {
         ("state", sql(|q| q.state = x())),
         ("heading", sql(|q| q.heading = x())),
         ("q", sql(|q| q.q = x())),
+        ("route", sql(|q| q.route_id = x())),
+        (
+            "route_oldest",
+            sql(|q| (q.oldest, q.route_id) = (true, x())),
+        ),
         ("after", sql(|q| q.after = after())),
         (
             "after_oldest",

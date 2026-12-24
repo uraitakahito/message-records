@@ -108,6 +108,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `deliveries` | 任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上 |
 | `replyTo` | 任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない） |
 | `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
+| `routeId`・`causeId` | 任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送りを出す元になった頼み）。`id` と同じ形 |
+| `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` を持てば 400（別々の書き込みで揃っても。server。何も替えない） |
+| `relayedAt`・`pmInputAt` | 任意（4.2.0 から）。`relayedAt` は `ask-pm` の行の、TPM が Product Manager に伝えた時刻（送った後の書き足しで入れる）。`pmInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。どちらも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
 - 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。
@@ -138,6 +141,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `deliveredAt` | まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ |
 | `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` | 初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない |
 | `toProject` | まだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後の書き込みで埋まる） |
+| `routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt` | 欄ごとに、まだ空なら入れ、もう入っていれば替えない（`toProject` と同じ。4.2.0 から） |
 | `sender` | 「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り手だけを残す。まだ空なら入れ、もう入っていれば替えない |
 | `createdAt`・`updatedAt` | `createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする（値が替わらなくても） |
 
@@ -149,7 +153,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 `PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。
 
 - いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。
-- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`sender`（`ai.pagetray#Sender`。上の「送り手」）。
+- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`・`sender`（`ai.pagetray#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の 5 つの欄が無い（`null` でなく、欄が無い）。
 - 本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。
 
 ## 探す（ListMessages）
@@ -157,12 +161,13 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 引数 | 決まり |
 |---|---|
 | `project`・`key`・`to`・`from`・`state`・`heading` | 同じ値の物。形は置く時と同じ（違えば 400） |
+| `routeId` | 同じ道の id の物（4.2.0 から）。`project` を書かなければ、project をまたいで探す。道の欄の無い記録（4.2.0 より前の物）は出ない。4.2.0 より前の server は、この引数を読み捨てて、絞らずに返すので、呼ぶ側は `/healthz` の版を見てから使う |
 | `q` | 前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物（`instr`。大小を分ける。全文の索引は使わない） |
 | `sort` | `-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
 | `maxResults`・`nextToken` | 上の「ページ送り」（keyset。印の頭は `messages` で、前のページの最後の行の `sentAt` と行の id。ほかの検索の印（2.x のページと file の検索の物も）・`sort` の違う印は 400） |
 
 - 並びもページの続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前のページより新しい `sentAt` の記録が置かれても、新しい順の続きには出ない。
-- 読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500。`explain query plan` の試験（`crates/server/tests/messages.rs`）が、messages を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むことを見る。
+- 読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500。`explain query plan` の試験（`crates/server/tests/messages.rs`）が、messages を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むこと、`routeId` で絞る時は道の索引（`messages_route`）で読むことを見る。
 
 ## 絞り込みの候補と件数（GetMessageFacets）
 
