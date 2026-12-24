@@ -78,7 +78,7 @@ pub struct NewMessage<'a> {
 /// メッセージの記録の行（送り手の列は senders を left join した物）。
 #[derive(Clone, Debug, FromRow)]
 pub struct MessageRow {
-    /// 行の番号（頁の続きの印に使う）。
+    /// 行の番号（ページの続きの印に使う）。
     pub id: i64,
     pub project: String,
     /// メッセージの id（呼ぶ側が付けた物）。

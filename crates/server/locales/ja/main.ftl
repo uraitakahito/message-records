@@ -41,7 +41,7 @@ castlist-unreadable = castlist に聞けない（答えが読めない）。少�
 castlist-shape = castlist に聞けない（答えの形が合わない）。少し待ってから送り直す
 castlist-missing = castlist に聞けない（答えに、聞いた送り手が無い）。少し待ってから送り直す
 
-## 頁の印（src/token.rs）
+## ページの印（src/token.rs）
 
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
 token-other-messages = nextToken が読めない（メッセージの検索の nextToken ではない）

@@ -157,9 +157,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `project`・`key`・`to`・`from`・`state`・`heading` | 同じ値の物。形は置く時と同じ（違えば 400） |
 | `q` | 前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物（`instr`。大小を分ける。全文の索引は使わない） |
 | `sort` | `-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
-| `maxResults`・`nextToken` | 上の「ページ送り」（keyset。印の頭は `messages` で、前の頁の最後の行の `sentAt` と行の id。ほかの検索の印（2.x のページと file の検索の物も）・`sort` の違う印は 400） |
+| `maxResults`・`nextToken` | 上の「ページ送り」（keyset。印の頭は `messages` で、前のページの最後の行の `sentAt` と行の id。ほかの検索の印（2.x のページと file の検索の物も）・`sort` の違う印は 400） |
 
-- 並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前の頁より新しい `sentAt` の記録が置かれても、新しい順の続きには出ない。
+- 並びもページの続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決める。辿る間に、前のページより新しい `sentAt` の記録が置かれても、新しい順の続きには出ない。
 - 読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500。`explain query plan` の試験（`crates/server/tests/messages.rs`）が、messages を索引なしに端から読まないこと、条件の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むことを見る。
 
 ## 絞り込みの候補と件数（GetMessageFacets）

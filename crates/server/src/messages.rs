@@ -23,7 +23,7 @@ use crate::record;
 use crate::search::{LIMIT, MessageQuery};
 use crate::token;
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// ページの印の頭（ほかの検索の印と分ける）。
 pub(crate) const TOKEN_KIND: &str = "messages";
 
 /// 一覧の並べ方の名（定義の `MessageSort` の字）。

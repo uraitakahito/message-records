@@ -291,7 +291,7 @@ operation PutMessage {
 /// メッセージの記録を探す（送った時刻の新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。
 /// - `to`・`from`・`state`・`heading`・`project`・`key` は、同じ値の物。
 /// - `q` は前後の空白を落とし、空なら絞らない。本文か `from` か `to` に、`q` を含む物（大小を分ける）。
-/// - 頁は `sentAt` と行の順で続ける（頁の作りは 2.x の ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す（違えば 400）。
+/// - ページは `sentAt` と行の順で続ける（ページの作りは 2.x の ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "messages")
 @http(method: "GET", uri: "/api/messages")
@@ -331,7 +331,7 @@ operation PutMessage {
 @httpResponseTests([
     {
         id: "PagetrayListMessagesResponse"
-        documentation: "メッセージの記録。任意の欄は、ある時だけ。次の頁があれば nextToken"
+        documentation: "メッセージの記録。任意の欄は、ある時だけ。次のページがあれば nextToken"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -392,7 +392,7 @@ operation ListMessages {
         @httpQuery("sort")
         sort: MessageSort
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -405,7 +405,7 @@ operation ListMessages {
         @required
         messages: Messages
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
     }
 

@@ -57,7 +57,7 @@ erDiagram
 
 | 列 | 型 | 空 | 意味 |
 |---|---|---|---|
-| `id` | integer | 不可 | 行の番号（一覧の頁の続きに使う） |
+| `id` | integer | 不可 | 行の番号（一覧のページの続きに使う） |
 | `project` | text | 不可 | project の名（roster の状態の folder の名） |
 | `message_id` | text | 不可 | メッセージの id（呼ぶ側が付ける。API の `id`） |
 | `key` | text | 可 | Key。書かずに置けば空 |

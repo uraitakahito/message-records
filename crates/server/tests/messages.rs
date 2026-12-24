@@ -68,7 +68,7 @@ async fn append(app: &App, project: &str, id: &str, body: Value) -> Value {
     json
 }
 
-/// 一覧の 1 頁（200 を見る）。
+/// 一覧の 1 ページ（200 を見る）。
 async fn list(app: &App, query: &str) -> Value {
     let (status, _, json) = app.json(&format!("/api/messages?{query}")).await;
     assert_eq!(status, StatusCode::OK, "{query}: {json}");
@@ -85,7 +85,7 @@ fn ids(json: &Value) -> Vec<String> {
         .collect()
 }
 
-/// `query` の一覧の 1 頁の id。
+/// `query` の一覧の 1 ページの id。
 async fn listed(app: &App, query: &str) -> Vec<String> {
     ids(&list(app, query).await)
 }
@@ -685,7 +685,7 @@ async fn filters_combine_and_sort_by_the_sent_time() {
     assert!(listed(&app, "to=tp").await.is_empty());
 }
 
-/// 頁は送った時刻と行の順で続ける（同じ時刻の行が頁の境に並んでも、抜けず重ならない）。
+/// ページは送った時刻と行の順で続ける（同じ時刻の行がページの境に並んでも、抜けず重ならない）。
 #[tokio::test]
 async fn pages_continue_with_the_next_token() {
     let app = App::start().await;
@@ -731,7 +731,7 @@ async fn pages_continue_with_the_next_token() {
             assert_eq!(found, want, "sort={sort} maxResults={max}");
         }
     }
-    // ちょうど 1 頁で終わる時は、次の印が無い。
+    // ちょうど 1 ページで終わる時は、次の印が無い。
     assert!(list(&app, "maxResults=8").await.get("nextToken").is_none());
 }
 
@@ -789,7 +789,7 @@ async fn bad_list_arguments_are_refused() {
             "{query}: {headers:?}"
         );
     }
-    // 1 頁は既定 100。
+    // 1 ページは既定 100。
     for i in 0..101 {
         place(&app, "many", &format!("n-{i}"), waiting()).await;
     }

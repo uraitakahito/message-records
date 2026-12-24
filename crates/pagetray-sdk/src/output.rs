@@ -165,7 +165,7 @@ impl PutMessageOutput {
 pub struct ListMessagesOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub messages: ::std::vec::Vec<crate::model::Message>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListMessagesOutput {
@@ -174,7 +174,7 @@ impl ListMessagesOutput {
         use std::ops::Deref;
         self.messages.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -548,7 +548,7 @@ pub mod list_messages_output {
             self.messages = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
