@@ -1702,23 +1702,6 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"ページと file（2.x の "
-"`CreatePage`・`ListPages`・`SetReplyState`・`AddReviewMarks`・`DeletePages`・`Cre"
-"ateFile`・`ListFiles`・`DeleteFiles`・`GetPageFacets`・`ListReviews`・`GetFileRul"
-"es` と、ページの本文・file の中身の道）は、3.0.0 で "
-"[artifact-shelf](https://github.com/uraitakahito/artifact-shelf) "
-"に移した。pagetray のそれらの道は、生成した層の 404 `UnknownOperationException`（知らない道と同じ）を返す。"
-msgstr ""
-"Pages and files (the 2.x `CreatePage`, `ListPages`, `SetReplyState`, "
-"`AddReviewMarks`, `DeletePages`, `CreateFile`, `ListFiles`, `DeleteFiles`, "
-"`GetPageFacets`, `ListReviews`, `GetFileRules`, and the routes for page "
-"bodies and file contents) were moved to "
-"[artifact-shelf](https://github.com/uraitakahito/artifact-shelf) in 3.0.0. "
-"pagetray's routes for them return the generated layer's 404 "
-"`UnknownOperationException` (the same as an unknown route)."
-
-#: src/api-reference/index.md
-msgid ""
 "このページの上の章（「共通の決まり」から「定義の取り方」まで）は、手で書いた決まり。その下の操作ごとの道・引数・本文の欄・答え・誤りの形は、定義から作っ"
 "た OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) "
 "で描いた物で、定義のとおりに見られる。"

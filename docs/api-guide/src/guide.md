@@ -2,8 +2,6 @@ pagetray を呼ぶ側（[roster](https://github.com/uraitakahito/roster)・[call
 
 守るのは、データ（メッセージの記録と、その送り手）と、そこから決まる振る舞い（書き足しは届く順に依らない・状態は前へだけ進む など）。
 
-ページと file（2.x の `CreatePage`・`ListPages`・`SetReplyState`・`AddReviewMarks`・`DeletePages`・`CreateFile`・`ListFiles`・`DeleteFiles`・`GetPageFacets`・`ListReviews`・`GetFileRules` と、ページの本文・file の中身の道）は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した。pagetray のそれらの道は、生成した層の 404 `UnknownOperationException`（知らない道と同じ）を返す。
-
 このページの上の章（「共通の決まり」から「定義の取り方」まで）は、手で書いた決まり。その下の操作ごとの道・引数・本文の欄・答え・誤りの形は、定義から作った OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物で、定義のとおりに見られる。
 
 - 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語版では英語。
