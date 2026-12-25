@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 5.1.1
+
+API の版: 無い。API の形は変わらない。
+
+- docs の概要のページから、ページと file を 3.0.0 で artifact-shelf に移したという段落を消した（日本語と英語）。今の message-records を読む人には要らない説明だった。動きは変わらない。
+- docs の「動かす」の「確かめる」に、ほかの container から名 `message-records.box` が引けるまで待つ項を足した（Apple Container の時。起こし直した後、DNS が新しい IP を答えるまで 1 分を超えることがある）。
+
 ## 5.1.0
 
 API の版: 無い。答えの欄と、同じ物の新しい名を足しただけなので、呼ぶ側は変えなくてよい（前の名もそのまま受け、そのまま返す）。
