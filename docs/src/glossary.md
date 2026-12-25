@@ -12,7 +12,7 @@ message-records の文書と code で使う語を、1 か所に並べる。語�
 
 | 語 | code の名 | 意味 | 使わない言い方 |
 |---|---|---|---|
-| 置き場（store） | — | AI 同士のメッセージの記録を DB に持ち、絞って返す、このサーバーのこと（3.0.0 から。2.x まではページと file の置き場でもあった） | pagestore |
+| 置き場（store） | — | AI 同士のメッセージの記録を DB に持ち、絞って返す、このサーバーのこと | pagestore |
 | サーバー（server） | `message-records-server` | 置き場の本体。container の中で動く binary | — |
 | CLI | `message-records` | 置き場を端末から操作する命令 | — |
 | project | `project` | メッセージの記録をまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
@@ -23,7 +23,6 @@ message-records の文書と code で使う語を、1 か所に並べる。語�
 | 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
 | メッセージの記録（message record） | `messages`・`ai.messagerecords#Message` | ほかの道具（roster）が NATS で配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す。lightboard の `/messages` が見せる | — |
 | メッセージの状態（message state） | `state` | メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道具で運んだ（`carried`）。書き足しでは、前へだけ進む | — |
-| artifact-shelf | — | 3.0.0 で、ページ（HTML）と file（画像・PDF・字の file）を pagetray（今の message-records）から移した先の、別の repo・別の container のサーバー（[artifact-shelf](https://github.com/uraitakahito/artifact-shelf)）。pagetray の 2.x の `pages`・`files` などの表は、移行 `0003_drop_artifacts.sql` で落とした（[DB の作り](db.md) の「落とした表」） | — |
 | 移行（migration） | `crates/server/migrations/` | DB の表を作る・変える SQL。サーバーが起きる時に、まだ当てていない物を番号の順に当てる。当てた物は変えない | — |
 | 写し（backup） | `message-records backup` | DB をそのまま写した、SQLite の file 1 つ | バックアップ |
 

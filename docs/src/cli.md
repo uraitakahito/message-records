@@ -2,8 +2,6 @@
 
 `message-records` は、置き場（AI 同士のメッセージの記録の置き場）を端末から操作する命令。置き場の API（形の決まりは [API](api-reference/index.html) のページ）を HTTP で呼ぶ。接続できるのは、コマンドを実行するマシンと同じマシンで動いている置き場（`127.0.0.1`）だけ。認証は無く、設定ファイルも要らない。
 
-2.x の `page`・`file` の命令（`page list`・`page view`・`page put`・`page delete`・`page reply`・`page watch`・`file list`・`file view`・`file put`・`file delete`）は、3.0.0 で外した（ページと file は [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した）。打つと、知らない命令として code 2。
-
 ## 入れる
 
 release に、macOS（arm64）用の binary が付いている。`gh` で取り、checksum を確かめてから置く。
@@ -93,7 +91,7 @@ MESSAGE_RECORDS_LANG=ja message-records status
 |---|---|
 | `0` | できた |
 | `1` | 置き場が断った（`4xx`・`5xx`）。file に書けない時も |
-| `2` | 使い方の誤り（3.0.0 で外した `page`・`file` の命令を含む） |
+| `2` | 使い方の誤り |
 | `3` | 置き場が応えない（つながらない・10 秒で答えない・答えが読めない・`backup` の本文が 10 秒届かない） |
 | `4` | 置き場の API が、この CLI の話す形でない: 生成した操作か、CLI が自分で組む手の道に、生成した層が 404 `UnknownOperationException` を返した（この CLI の呼ぶ操作を知らない、定義より古い置き場）。`api` の命令の道では code 1（上の「直に呼ぶ」） |
 | `130`・`143` | `backup` を止める合図（SIGINT・SIGTERM）で止めた（書きかけの写しは消した） |
@@ -105,4 +103,4 @@ MESSAGE_RECORDS_LANG=ja message-records status
 
 ## roster との関わり
 
-メッセージの記録を置くのは roster（NATS で配ったメッセージの写しを、`PutMessage` で置く）。`message-records` の CLI は、人の手元で置き場の様子を見る・写しを取るための道具で、メッセージを置く命令は持たない。ページと file は、artifact-shelf の物（使い方は artifact-shelf の docs）。
+メッセージの記録を置くのは roster（NATS で配ったメッセージの写しを、`PutMessage` で置く）。`message-records` の CLI は、人の手元で置き場の様子を見る・写しを取るための道具で、メッセージを置く命令は持たない。
