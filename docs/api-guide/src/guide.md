@@ -226,7 +226,7 @@ message-records は画面を持たない（2.0.0 で外した）。メッセー�
 
 # データ
 
-- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の表を落とす（当てた後は 2.x の image で開けない。[動かす](../run.html) の「3.0.0 に上げる」は、新しい volume に写して上げる）。
+- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の表を落とす（当てた後は 2.x の image で開けない）。
 - 接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。
 - 0.8.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](../release.html) の「切り替え（済み）」）。
 - `_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
