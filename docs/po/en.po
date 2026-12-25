@@ -83,19 +83,6 @@ msgstr ""
 "5.0.0\" in [Running](run.md))."
 
 #: src/index.md
-msgid ""
-"ページ（HTML）と file（画像・PDF・字の file）の置き場は、3.0.0 で [artifact-"
-"shelf](https://github.com/uraitakahito/artifact-shelf)（別の repo・別の "
-"container。`127.0.0.1:8801` と `127.0.0.1:8800`）に移した。2.x のページと "
-"file の操作と道は、もう無い。"
-msgstr ""
-"The store of pages (HTML) and files (images, PDFs, text files) was moved in "
-"3.0.0 to [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) (a "
-"separate repo and a separate container; `127.0.0.1:8801` and "
-"`127.0.0.1:8800`). The page and file operations and routes of 2.x no longer "
-"exist."
-
-#: src/index.md
 msgid "<figure data-archify=\"overview\"></figure>\n"
 msgstr "<figure data-archify=\"overview-en\"></figure>\n"
 
