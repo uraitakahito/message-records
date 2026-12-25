@@ -2,6 +2,12 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 5.1.2
+
+API の版: 無い。API の形は変わらない。
+
+- docs の CLI・DB の作り・用語集・「動かす」のページから、ページと file を 3.0.0 で artifact-shelf に移したという説明を消した（日本語と英語）。今の message-records を読む人には要らない説明だった。古い DB や写しを扱う時に要る説明（移行 0003 が落とす表など）は残した。動きは変わらない。
+
 ## 5.1.1
 
 API の版: 無い。API の形は変わらない。
