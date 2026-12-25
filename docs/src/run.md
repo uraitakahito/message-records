@@ -6,14 +6,14 @@ Apple Container（`container` CLI）で、release の image を動かす。`127.
 |---|---|
 | image | `ghcr.io/uraitakahito/message-records:v<version>`（[release](https://github.com/uraitakahito/message-records/releases) に digest がある。arm64） |
 | container | `message-records.box`（5.0.0 から。4.x までは `pagetray.box`。`127.0.0.1:8806` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | `http://127.0.0.1:8806`（API）。2.x の `8801`・`8800` は、3.0.0 からページと file の置き場の artifact-shelf が使う |
+| URL | `http://127.0.0.1:8806`（API） |
 | DB | 名前つきの volume `message-records-data-v1`（中の `/data/message-records.db`。5.0.0 から。4.x までは volume `pagetray-data-v2` の `/data/pages.db`: 下の「5.0.0 に上げる」）。Mac の folder は mount しない |
 | 記録 | 同じ volume の `/data/logs/`（0.7.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
 | 設定 | 環境変数 `MESSAGE_RECORDS_DB`（既定 `/data/message-records.db`）・`MESSAGE_RECORDS_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`MESSAGE_RECORDS_CASTLIST_URL`（0.6.0 から。既定は無し）は下の「送り手を castlist に聞く」 |
 
 誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`message-records`）の字は、`MESSAGE_RECORDS_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。
 
-message-records が持つのは、AI 同士のメッセージの記録の写しだけ（3.0.0 から）。メッセージを送る・配るのは roster（NATS）で、message-records を止めても、送る・配るは続く（止めている間の記録の写しが残らないだけ）。記録の画面は、画面のサーバー lightboard（`http://127.0.0.1:8803`）が出す。ページと file は [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) が持つ。
+message-records が持つのは、AI 同士のメッセージの記録の写しだけ（3.0.0 から）。メッセージを送る・配るのは roster（NATS）で、message-records を止めても、送る・配るは続く（止めている間の記録の写しが残らないだけ）。記録の画面は、画面のサーバー lightboard（`http://127.0.0.1:8803`）が出す。
 
 5.0.0 で、名を pagetray から message-records に替えた（image・container・volume・DB の file・環境変数・CLI の名）。API の形と DB の中身は替わっていない。前の名で動かしている時は、下の「5.0.0 に上げる」。
 
