@@ -48,7 +48,7 @@ container run -d --name message-records.box \
   ghcr.io/uraitakahito/message-records:v<version>
 ```
 
-- container の名は `message-records.box`（1.2.0 から、このドキュメントはこの名で書く）。同じ network の container（画面を出す lightboard）が、名 `message-records.box` で message-records に届く（Apple Container の DNS は、domain `box` の付いた名だけを答える）。host からの URL は `http://127.0.0.1:8806`。
+- container の名は `message-records.box`（5.0.0 から。1.2.0〜4.x は `pagetray.box`）。同じ network の container（画面を出す lightboard）が、名 `message-records.box` で message-records に届く（Apple Container の DNS は、domain `box` の付いた名だけを答える）。host からの URL は `http://127.0.0.1:8806`。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 
 > [!WARNING]
@@ -174,7 +174,15 @@ container run --rm -v message-records-data-v1:/data docker.io/library/rust:1.100
      sh -c 'for s in "" -wal -shm; do [ ! -e "/old/pages.db$s" ] || cp "/old/pages.db$s" "/new/message-records.db$s"; done; ls -l /new'
    ```
 
-5. 「起こす」の `container run` で起こす（castlist に聞くなら `-e MESSAGE_RECORDS_CASTLIST_URL=http://castlist.box:8080`。前の container の `-e`（`PAGETRAY_*`）は写さない。付いていると起きない）。「確かめる」をし、写しをもう 1 つ取って、件数が 2 の控えと同じかを見る。
+5. 「起こす」の `container run` で起こす（castlist に聞くなら `-e MESSAGE_RECORDS_CASTLIST_URL=http://castlist.box:8080`。前の container の `-e`（`PAGETRAY_*`）は写さない。付いていると起きない）。「確かめる」をし、写しをもう 1 つ取って、件数が 2 の控え以上かを見る（2 は動いている間に取るので、2 と 3 の間に置かれた記録の分だけ多くなりうる）。
 6. 同じ network でこの container を名で引く物を、新しい名に向ける（lightboard は `LIGHTBOARD_MESSAGE_RECORDS_URL=http://message-records.box:8080`。lightboard の docs の「動かす」）。
-7. 駄目なら、`container stop message-records.box` の後、`container start pagetray.box`（前の volume は 3 で止めた時のまま）。6 で向けた物も前の名に戻す。5 の後に新しい DB に入った記録を前の volume に戻すなら、4 を逆向きに（新しい volume を `:ro` で付け、`message-records.db*` を `pages.db*` の名で写す）。5.0.0 は移行を足していないので、4.2.x の image で開ける。
+7. 駄目なら、`container stop message-records.box` で止める。5 の後に新しい DB に入った記録も前の volume に戻すなら、ここで、前の volume に残った `-wal`・`-shm` を先に消してから、逆向きに写す（残すと、写した DB と合わない WAL を SQLite が当てて、DB を壊しうる。戻さなければ、前の volume は 3 で止めた時のまま）:
+
+   ```sh
+   container run --rm -v message-records-data-v1:/new:ro -v pagetray-data-v2:/old \
+     docker.io/library/rust:1.100.0-alpine \
+     sh -c 'rm -f /old/pages.db-wal /old/pages.db-shm && for s in "" -wal -shm; do [ ! -e "/new/message-records.db$s" ] || cp "/new/message-records.db$s" "/old/pages.db$s"; done; ls -l /old'
+   ```
+
+   その後、`container start pagetray.box` で前の版を起こし、6 で向けた物も前の名に戻す。5.0.0 は移行を足していないので、4.2.x の image で開ける。
 8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM 担当に相談する。

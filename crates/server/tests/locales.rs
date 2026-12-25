@@ -113,7 +113,7 @@ type Copied = (
     &'static str,
 );
 
-/// 鍵へ移す前（message-records 2.0.0）の日本語の字の写し: 鍵・見本の値・その値を入れた字。
+/// 鍵へ移す前（pagetray 2.0.0）の日本語の字の写し: 鍵・見本の値・その値を入れた字。
 /// 字を替える時は、ここと CHANGELOG を一緒に直す（roster は、この日本語を担当にそのまま出す）。
 const JA: &[Copied] = &[
     (
