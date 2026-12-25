@@ -31,7 +31,7 @@ help-completion-shell = shell の名
 value-fields = 名=値
 
 ## 出力の字（stdout・stderr に出す文。out-<何の文か>）。コードが鍵を字で名指して引く（src/i18n.rs の text・text_with）。
-## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster と担当が、この日本語を読む）。
+## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster とメンバーが、この日本語を読む）。
 ## 頭の「message-records: 」と行の終わりの改行は、コードが足す。行をまたぐ出力は、行ごとの鍵に分ける。物の名や数え方を
 ## 値で埋めて文を使い回さない（言語で語順が変わるので、物ごとに文を分ける）。
 

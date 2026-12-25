@@ -138,7 +138,7 @@ container run --rm -v message-records-data-v1:/data docker.io/library/rust:1.100
 
 - 止めている間、メッセージの記録の写しは残らない（roster が置けずに断られる。メッセージを送る・配るのは NATS で続く）。止めるのは `container stop message-records.box`。DB は volume に残る。
 - Mac を起こし直すと止まったままになる。`container system start` の後に `container start message-records.box` を打ち、「確かめる」をする。
-- volume（`message-records-data-v1`）は消さない。4.x までの `pagetray-data-v2`（と 2.x の `pagetray-data-v1`）も、消すのは TPM 担当に相談してから。
+- volume（`message-records-data-v1`）は消さない。4.x までの `pagetray-data-v2`（と 2.x の `pagetray-data-v1`）も、消すのは TPM メンバーに相談してから。
 
 ## 版を上げる
 
@@ -210,4 +210,4 @@ sqlite3 "$B" 'select count(*) from messages'; sqlite3 "$B.try" 'select count(*) 
    ```
 
    その後、`container start pagetray.box` で前の版を起こし、6 で向けた物も前の名に戻す。5.0.0 は移行を足していないので、4.2.x の image で開ける。
-8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM 担当に相談する。
+8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM メンバーに相談する。

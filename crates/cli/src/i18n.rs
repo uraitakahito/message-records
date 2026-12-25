@@ -99,7 +99,7 @@ mod tests {
     /// 鍵へ移す前（pagetray 2.0.0）の、出力の日本語の字の写し: 鍵・見本の値・その値を入れた字。
     /// 字は、移す前のコード（client.rs・main.rs）から写した（訳の file からは写さない）。3.0.0 で、`page`・`file` の命令の
     /// 字を外し、`api` の path の例を `/api/messages` に替えた。
-    /// 字を替える時は、ここも一緒に直す（roster と担当は、この日本語を読む）。
+    /// 字を替える時は、ここも一緒に直す（roster とメンバーは、この日本語を読む）。
     /// 改行をまたぐ出力（status）は、行ごとの鍵に分けてある（行の並びは tests/output.rs が見る）。
     const JA_OUTPUT: &[Copied] = &[
         // client.rs

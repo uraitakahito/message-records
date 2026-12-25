@@ -6,7 +6,7 @@ message-records の文書と code で使う語を、1 か所に並べる。語�
 - **code の名**: 型・欄・表・命令・環境変数など。無ければ「—」。
 - **使わない言い方**: 前に使っていた語や、ほかの物と紛れる語。文書にも註にも書かない。
 
-[roster](https://github.com/uraitakahito/roster) の語（担当・依頼書・控えなど）は、roster の docs にある。
+[roster](https://github.com/uraitakahito/roster) の語（メンバー・依頼書・控えなど）は、roster の docs にある。
 
 ## 置き場の物
 
