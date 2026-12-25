@@ -84,7 +84,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 # メッセージの記録（PutMessage・ListMessages）
 
-ほかの道具（roster。AI の担当どうしのメッセージを NATS で配る）が、「誰が誰に何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。lightboard の `/messages` が、この記録を見せる。置き場は**見せるだけ**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そのまま残して返す。消す操作は無い。
+ほかの道具（roster。AI のメンバーどうしのメッセージを NATS で配る）が、「誰が誰に何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。lightboard の `/messages` が、この記録を見せる。置き場は**見せるだけ**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そのまま残して返す。消す操作は無い。
 
 ## 置く・書き足す（PutMessage）
 
@@ -108,10 +108,10 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 | `routeId`・`causeId` | 任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送りを出す元になった頼み）。`id` と同じ形 |
 | `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` を持てば 400（別々の書き込みで揃っても。server。何も替えない） |
-| `relayedAt`・`pmInputAt` | 任意（4.2.0 から）。`relayedAt` は `ask-pm` の行の、TPM が Product Manager に伝えた時刻（送った後の書き足しで入れる）。`pmInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。どちらも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
+| `relayedAt`・`ceoInputAt`・`pmInputAt` | 任意（4.2.0 から。`ceoInputAt` は 5.1.0 から）。`relayedAt` は `ask-ceo`（前の名 `ask-pm`。同じ物）の行の、TPM が CEO に伝えた時刻（送った後の書き足しで入れる）。`ceoInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。`pmInputAt` は `ceoInputAt` の前の名で、同じ物（どちらで書いてもよい。両方を書くなら同じ時刻にする。違えば 400 で、何も替えない。前の名は後の版で外す）。どれも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
-- 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。
+- 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・答えた時刻の 2 つの名の食い違い・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。
 - 混んでいて書く接続を 2 秒待っても取れなければ 503 `Unavailable`。409 は無い（同じ id は書き足す）。
 - だれが置いてよいかは、呼ぶ側が持つ。browser の中のページからは書けない（守りの層が `Origin` の付いた要求を 403）。
 
@@ -139,7 +139,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `deliveredAt` | まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ |
 | `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` | 初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない |
 | `toProject` | まだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後の書き込みで埋まる） |
-| `routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt` | 欄ごとに、まだ空なら入れ、もう入っていれば替えない（`toProject` と同じ。4.2.0 から） |
+| `routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`（`pmInputAt`） | 欄ごとに、まだ空なら入れ、もう入っていれば替えない（`toProject` と同じ。4.2.0 から。`ceoInputAt` と `pmInputAt` は 1 つの欄で、どちらの名で来ても同じ） |
 | `sender` | 「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り手だけを残す。まだ空なら入れ、もう入っていれば替えない |
 | `createdAt`・`updatedAt` | `createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする（値が替わらなくても） |
 
@@ -151,7 +151,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 `PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.messagerecords#Message`）。
 
 - いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。
-- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`・`sender`（`ai.messagerecords#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の 5 つの欄が無い（`null` でなく、欄が無い）。
+- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`・`pmInputAt`・`sender`（`ai.messagerecords#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の欄が無い（`null` でなく、欄が無い）。答えた時刻は、5.1.0 から `ceoInputAt` と前の名 `pmInputAt` の両方に同じ値を載せる（5.0.x までを読む呼び手のため。前の名は後の版で外す）。
 - 本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。
 
 ## 探す（ListMessages）

@@ -171,6 +171,12 @@ fn message_json(message: &Message) -> Result<Value, String> {
         message.cause_by.clone().map(Value::from),
     );
     put(&mut object, "relayedAt", at(message.relayed_at.as_ref())?);
+    // 答えた時刻は、新しい名と前の名（5.0.x までを読む画面のため。C4 で外す）の両方に同じ値で載せる。
+    put(
+        &mut object,
+        "ceoInputAt",
+        at(message.ceo_input_at.as_ref())?,
+    );
     put(&mut object, "pmInputAt", at(message.pm_input_at.as_ref())?);
     put(
         &mut object,

@@ -81,10 +81,12 @@ pub struct PutMessageOutput {
     pub cause_id: ::std::option::Option<::std::string::String>,
     /// 道への入り方。書いて置いた時だけ。
     pub cause_by: ::std::option::Option<::std::string::String>,
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
     pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
     pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。書いて置いた時だけ。
+    pub ceo_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl PutMessageOutput {
     /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -178,13 +180,17 @@ impl PutMessageOutput {
     pub fn cause_by(&self) -> ::std::option::Option<&str> {
         self.cause_by.as_deref()
     }
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
     pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.relayed_at.as_ref()
     }
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
     pub fn pm_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.pm_input_at.as_ref()
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。書いて置いた時だけ。
+    pub fn ceo_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.ceo_input_at.as_ref()
     }
 }
 impl PutMessageOutput {
@@ -427,6 +433,7 @@ pub mod put_message_output {
         pub(crate) cause_by: ::std::option::Option<::std::string::String>,
         pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) ceo_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -537,7 +544,7 @@ pub mod put_message_output {
             self.cause_by = input;
             self
         }
-        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
         pub fn relayed_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -545,12 +552,20 @@ pub mod put_message_output {
             self.relayed_at = input;
             self
         }
-        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+        /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
         pub fn pm_input_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.pm_input_at = input;
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。書いて置いた時だけ。
+        pub fn ceo_input_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.ceo_input_at = input;
             self
         }
         /// Consumes the builder and constructs a [`PutMessageOutput`](crate::output::PutMessageOutput).
@@ -591,6 +606,7 @@ pub mod put_message_output {
                 cause_by: self.cause_by,
                 relayed_at: self.relayed_at,
                 pm_input_at: self.pm_input_at,
+                ceo_input_at: self.ceo_input_at,
             })
         }
     }

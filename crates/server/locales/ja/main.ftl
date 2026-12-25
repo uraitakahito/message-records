@@ -1,5 +1,5 @@
 # message-records のサーバーが外に出す文（日本語）。鍵は `<所>-<中身>`。英語は ../en/main.ftl（同じ鍵と、同じ値の名を持つ。試験が見る）。
-# 日本語の字は、roster と担当が読む。字を替える時は、tests/locales.rs の写しと CHANGELOG を一緒に直す（roster は、いつも日本語を頼む）。
+# 日本語の字は、roster とメンバーが読む。字を替える時は、tests/locales.rs の写しと CHANGELOG を一緒に直す（roster は、いつも日本語を頼む）。
 
 ## 守りの層（src/guard.rs）
 
@@ -26,6 +26,7 @@ key-dots = key に . と .. は使えない
 id-dots = id に . と .. は使えない
 to-project-dots = toProject に . と .. は使えない
 route-outside = causeBy が outside の時は、routeId と causeId を置けない
+input-at-conflict = ceoInputAt と pmInputAt（前の名）は同じ物。両方書くなら同じ時刻にする
 session-pair = sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない
 session-legacy = 古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う
 time-milliseconds = { $name } はミリ秒まで

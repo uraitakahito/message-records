@@ -138,16 +138,41 @@ container run --rm -v message-records-data-v1:/data docker.io/library/rust:1.100
 
 - 止めている間、メッセージの記録の写しは残らない（roster が置けずに断られる。メッセージを送る・配るのは NATS で続く）。止めるのは `container stop message-records.box`。DB は volume に残る。
 - Mac を起こし直すと止まったままになる。`container system start` の後に `container start message-records.box` を打ち、「確かめる」をする。
-- volume（`message-records-data-v1`）は消さない。4.x までの `pagetray-data-v2`（と 2.x の `pagetray-data-v1`）も、消すのは TPM 担当に相談してから。
+- volume（`message-records-data-v1`）は消さない。4.x までの `pagetray-data-v2`（と 2.x の `pagetray-data-v1`）も、消すのは TPM メンバーに相談してから。
 
 ## 版を上げる
 
 1. [CHANGELOG.md](https://github.com/uraitakahito/message-records/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（前の名 pagetray の 4.x から 5.0.0 へは、下の「5.0.0 に上げる」の手順。移行が足された版は、当てた後に前の版へ戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起きない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる。
-3. 「DB の写しを取る」をする。
+3. 「DB の写しを取る」をする。移行の足された版なら、続けて下の「移行のある版を、写しで試す」をし、数が合うのを見てから 4 へ進む。
 4. `container stop message-records.box`・`container delete message-records.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
 5. 駄目なら、`container delete message-records.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しから戻す）。
 6. 古い image は `container image delete` で消す。
+
+## 移行のある版を、写しで試す
+
+移行の SQL を足した版（5.1.0 の `0007_ceo_input_at.sql` など）は、当てた後に前の版へ戻せない。上げる前に、「DB の写しを取る」で取った写し `$B` を、別の名の volume と container で新しい版に開かせ、移行の前と後の値を突き合わせる。動いている `message-records.box` と `message-records-data-v1` には触らない（試しの名は、roster の guard が守る名 `message-records.box`・`message-records-data*` に当たらない物にする）。
+
+```sh
+V=v<version>
+sqlite3 "$B" "select count(*) || '|' || coalesce(group_concat(id || ':' || pm_input_at, ',' ), '') from (select id, pm_input_at from messages where pm_input_at is not null order by id)" > "$B.before"
+container volume create message-records-try
+container run --rm -v message-records-try:/data -v "$HOME/message-records-backups:/in:ro" \
+  docker.io/library/rust:1.100.0-alpine \
+  sh -c "cp /in/$(basename "$B") /data/message-records.db"
+container run -d --name message-records-try.box -p 127.0.0.1:8816:8080 -v message-records-try:/data -m 200M -c 1 \
+  ghcr.io/uraitakahito/message-records:$V
+curl -s http://127.0.0.1:8816/healthz                    # version is the new one
+(umask 077 && curl -fsS -o "$B.try" http://127.0.0.1:8816/api/backup)
+sqlite3 "$B.try" "select count(*) || '|' || coalesce(group_concat(id || ':' || ceo_input_at, ',' ), '') from (select id, ceo_input_at from messages where ceo_input_at is not null order by id)" > "$B.after"
+diff "$B.before" "$B.after" && echo same
+sqlite3 "$B" 'select count(*) from messages'; sqlite3 "$B.try" 'select count(*) from messages'   # the row counts match too
+```
+
+- 上の 2 つの `sqlite3` の SQL は 5.1.0 の物（列 `pm_input_at` が `ceo_input_at` に名を替える）。ほかの移行では、その移行の替える物を突き合わせる。
+- `diff` が何も出さず（`same` と出る）、行の数も同じなら、試しを片付けてから「版を上げる」の 4 へ進む。違えば上げない（試しの物を残して、訳を調べる）。
+- 片付け（名を書いて消す）: `container stop message-records-try.box`・`container delete message-records-try.box`・`container volume delete message-records-try`・`rm "$B.try" "$B.before" "$B.after"`（`$B` は戻すための控えなので残す）。
+- 8816 が使われていたら、別の port にする（`127.0.0.1:` は必ず書く）。
 
 ## 5.0.0 に上げる（pagetray から改名した版）
 
@@ -185,4 +210,4 @@ container run --rm -v message-records-data-v1:/data docker.io/library/rust:1.100
    ```
 
    その後、`container start pagetray.box` で前の版を起こし、6 で向けた物も前の名に戻す。5.0.0 は移行を足していないので、4.2.x の image で開ける。
-8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM 担当に相談する。
+8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM メンバーに相談する。

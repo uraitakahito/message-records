@@ -2,6 +2,19 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 5.1.0
+
+API の版: 無い。答えの欄と、同じ物の新しい名を足しただけなので、呼ぶ側は変えなくてよい（前の名もそのまま受け、そのまま返す）。
+
+利用者の役職名を Product Manager から CEO に替える（t-pdu8 の段 C1。読む側が新旧の両方を読む段）。この版は、新しい名を受けて読み、前の名でも返す。前の名をやめるのは後の版。
+
+- 答えた時刻の欄に、新しい名 `ceoInputAt` を足した（前の名 `pmInputAt` と同じ物）。`PutMessage` の本文はどちらの名でも受ける: 片方ならそれ、両方が同じ時刻ならそれ、違えば 400 `ValidationException`（文 `input-at-conflict`。何も替えない）。記録（`PutMessage` の答え・`ListMessages` の行・新着の知らせ `message-record`）には、値のある時、両方の名に同じ値を載せる（5.0.x までを読む呼び手のため）。
+- `relayedAt` の説明に、見出し `ask-ceo`（前の名 `ask-pm`。同じ物）を並べた。見出しの名は前から自由な字で、server は替えていない。
+- DB の移行 `0007_ceo_input_at.sql` を足した: `messages` の列 `pm_input_at` の名を `ceo_input_at` に替えるだけ（値は動かさない。SQLite の列の名替えは表を書き直さない）。**当てた後の DB は 5.0.x の image では開かない**（5.0.x の server は、自分の知らない移行 7 を当てた DB を断る）。戻すなら、上げる前に取った写し（[動かす](docs/src/run.md) の「DB の写しを取る」）から戻す。写しの後に置かれた記録は失われる。上げる前に写しで試す手順を、[動かす](docs/src/run.md) の「移行のある版を、写しで試す」に足した。
+- 試験: 移行の file の表で、4.2.0 で出した `0006_message_route.sql` を「まだ出していない」から「出した」の側に移した（4.2.0 の時に移し忘れていた）。後の版の DB を断る試験の移行の番号を 8 にした。
+- docs・注・誤りの文の「Product Manager」を「CEO」にした（前の版の節は替えない）。
+- docs と注の古い語「担当」を、roster の今の語「メンバー」にした（本の訳の「role」「agent」も「member」にそろえた）。誤りの文と CLI の出力の字は替わらない。
+
 ## 5.0.0
 
 API の版: 無い。HTTP の path・引数・欄・誤りの型の名（`X-Amzn-Errortype`）は替わらない。替わるのは、生成した層が返す 400 の文の中の型の id（`ai.pagetray#Segment` → `ai.messagerecords#Segment`）だけ。定義の namespace と service の名を替えたので、大きい版を上げた。

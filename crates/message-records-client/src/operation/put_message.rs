@@ -778,6 +778,11 @@ mod put_message_test {
             expected_output.pm_input_at,
             "Unexpected value for `pm_input_at`"
         );
+        ::pretty_assertions::assert_eq!(
+            parsed.ceo_input_at,
+            expected_output.ceo_input_at,
+            "Unexpected value for `ceo_input_at`"
+        );
     }
 
     /// もうある id なら 200 で、書き足した後の記録
@@ -960,6 +965,11 @@ mod put_message_test {
             parsed.pm_input_at,
             expected_output.pm_input_at,
             "Unexpected value for `pm_input_at`"
+        );
+        ::pretty_assertions::assert_eq!(
+            parsed.ceo_input_at,
+            expected_output.ceo_input_at,
+            "Unexpected value for `ceo_input_at`"
         );
     }
 }

@@ -22,7 +22,7 @@ impl crate::operation::put_message::builders::PutMessageInputBuilder {
 }
 /// Fluent builder constructing a request to `PutMessage`.
 ///
-/// メッセージの記録を 1 件置く・書き足す（同じ project と id に、何度打ってもよい）。message-records は、ほかの道具（roster）が配った メッセージの記録を写して見せるだけで、配らず、状態を自分で決めず、期限を持たない。 - 初めての id なら作る（201。状態は来たまま）。もうある id なら書き足す（200）。書き足しは、届く順に依らない （「渡した」の記録が「送った」の記録より先に届いても、同じ記録になる）: - `state` は前へだけ進む。強さは `waiting`＝`carried` ＜ `expired`＝`undeliverable` ＜ `delivered` で、今より強い時だけ替える。 - `deliveries` は大きい方を保つ。`via` は、`state` を替えた時か、今が空の時だけ入れる（どちらも、書かなければ前のまま）。 - `deliveredAt` は、まだ無い時だけ入れる（初めの時刻を保つ）。 - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、 誤りにもしない）。形は、書き足す時も見る。 - `toProject` は、記録がまだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後で埋まる）。 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`。4.2.0 から）も同じ（`relayedAt` は、送った後の書き足しで入る）。 - 書き足しを合わせた記録の `causeBy` が `outside` なのに `routeId` か `causeId` があれば 400（何も替えない。別々の書き込みで揃っても同じ）。 - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id （`sessionIssuer`・`sessionRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503 （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、 付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。 - 送り手の古い名（`actorIssuer`・`actorRef`）は、4.0.0 から 1 つでもあれば 400 で断る（何も替えない）。 - 時刻（`sentAt`・`deliveredAt`・`relayedAt`・`pmInputAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
+/// メッセージの記録を 1 件置く・書き足す（同じ project と id に、何度打ってもよい）。message-records は、ほかの道具（roster）が配った メッセージの記録を写して見せるだけで、配らず、状態を自分で決めず、期限を持たない。 - 初めての id なら作る（201。状態は来たまま）。もうある id なら書き足す（200）。書き足しは、届く順に依らない （「渡した」の記録が「送った」の記録より先に届いても、同じ記録になる）: - `state` は前へだけ進む。強さは `waiting`＝`carried` ＜ `expired`＝`undeliverable` ＜ `delivered` で、今より強い時だけ替える。 - `deliveries` は大きい方を保つ。`via` は、`state` を替えた時か、今が空の時だけ入れる（どちらも、書かなければ前のまま）。 - `deliveredAt` は、まだ無い時だけ入れる（初めの時刻を保つ）。 - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、 誤りにもしない）。形は、書き足す時も見る。 - `toProject` は、記録がまだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後で埋まる）。 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`。4.2.0 から。`ceoInputAt` の前の名は `pmInputAt`）も同じ（`relayedAt` は、送った後の書き足しで入る）。 - 答えた時刻は、5.1.0 から `ceoInputAt` と前の名 `pmInputAt` のどちらでも受ける（片方ならそれ・両方が同じ時刻ならそれ・ 違えば 400 で何も替えない）。答えと記録では、両方の名に同じ値を載せる（前の名は C4 で外す）。 - 書き足しを合わせた記録の `causeBy` が `outside` なのに `routeId` か `causeId` があれば 400（何も替えない。別々の書き込みで揃っても同じ）。 - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id （`sessionIssuer`・`sessionRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503 （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、 付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。 - 送り手の古い名（`actorIssuer`・`actorRef`）は、4.0.0 から 1 つでもあれば 400 で断る（何も替えない）。 - 時刻（`sentAt`・`deliveredAt`・`relayedAt`・`ceoInputAt`・`pmInputAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutMessageFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -426,12 +426,12 @@ impl PutMessageFluentBuilder {
     pub fn get_cause_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_cause_by()
     }
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn relayed_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.inner = self.inner.relayed_at(input);
         self
     }
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn set_relayed_at(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -439,16 +439,16 @@ impl PutMessageFluentBuilder {
         self.inner = self.inner.set_relayed_at(input);
         self
     }
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn get_relayed_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_relayed_at()
     }
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub fn pm_input_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.inner = self.inner.pm_input_at(input);
         self
     }
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub fn set_pm_input_at(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -456,8 +456,25 @@ impl PutMessageFluentBuilder {
         self.inner = self.inner.set_pm_input_at(input);
         self
     }
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub fn get_pm_input_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_pm_input_at()
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+    pub fn ceo_input_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+        self.inner = self.inner.ceo_input_at(input);
+        self
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+    pub fn set_ceo_input_at(
+        mut self,
+        input: ::std::option::Option<::aws_smithy_types::DateTime>,
+    ) -> Self {
+        self.inner = self.inner.set_ceo_input_at(input);
+        self
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+    pub fn get_ceo_input_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
+        self.inner.get_ceo_input_at()
     }
 }

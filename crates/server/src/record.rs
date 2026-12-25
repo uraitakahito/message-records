@@ -32,11 +32,14 @@ fn sender(
 /// DB のメッセージの記録の行を、答えの記録にする。直せなければ（DB の時刻が読めない）、その訳の字。
 pub fn message(r: MessageRow) -> Result<Message, String> {
     let time = |t: Option<&str>| t.map(datetime).transpose();
+    let ceo_input_at = time(r.ceo_input_at.as_deref())?;
     Ok(Message {
         sent_at: datetime(&r.sent_at)?,
         delivered_at: time(r.delivered_at.as_deref())?,
         relayed_at: time(r.relayed_at.as_deref())?,
-        pm_input_at: time(r.pm_input_at.as_deref())?,
+        // 前の名 `pmInputAt` にも同じ値を載せる（5.0.x までを読む呼び手のため。C4 で外す）。
+        pm_input_at: ceo_input_at,
+        ceo_input_at,
         created_at: datetime(&r.created_at)?,
         updated_at: datetime(&r.updated_at)?,
         sender: sender(
@@ -86,6 +89,7 @@ pub fn put_message_output(m: Message, status: i32) -> PutMessageOutput {
         cause_by: m.cause_by,
         relayed_at: m.relayed_at,
         pm_input_at: m.pm_input_at,
+        ceo_input_at: m.ceo_input_at,
         created_at: m.created_at,
         updated_at: m.updated_at,
         sender: m.sender,

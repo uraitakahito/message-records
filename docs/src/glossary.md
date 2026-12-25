@@ -6,7 +6,7 @@ message-records の文書と code で使う語を、1 か所に並べる。語�
 - **code の名**: 型・欄・表・命令・環境変数など。無ければ「—」。
 - **使わない言い方**: 前に使っていた語や、ほかの物と紛れる語。文書にも註にも書かない。
 
-[roster](https://github.com/uraitakahito/roster) の語（担当・依頼書・控えなど）は、roster の docs にある。
+[roster](https://github.com/uraitakahito/roster) の語（メンバー・依頼書・控えなど）は、roster の docs にある。
 
 ## 置き場の物
 
@@ -17,8 +17,8 @@ message-records の文書と code で使う語を、1 か所に並べる。語�
 | CLI | `message-records` | 置き場を端末から操作する命令 | — |
 | project | `project` | メッセージの記録をまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
 | Key | `key` | 課題の名（`AI-22` など）。メッセージの記録に付けてよい | 鍵 |
-| castlist | `MESSAGE_RECORDS_CASTLIST_URL` | message-records を動かす環境で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `MESSAGE_RECORDS_CASTLIST_URL`） | — |
-| セッション（session） | `session` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 4.0.0 で落とした） |
+| castlist | `MESSAGE_RECORDS_CASTLIST_URL` | message-records を動かす環境で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・CEO）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `MESSAGE_RECORDS_CASTLIST_URL`） | — |
+| セッション（session） | `session` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、CEO） | 「アクター」（前の名。古い名 `actor` は 4.0.0 で落とした） |
 | 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。3.x までは `actor_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
 | メッセージの記録（message record） | `messages`・`ai.messagerecords#Message` | ほかの道具（roster）が NATS で配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す。lightboard の `/messages` が見せる | — |
