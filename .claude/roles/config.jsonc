@@ -40,7 +40,7 @@
     // 前の名の volume を消すまで pagetray のまま。前の container pagetray.box は片付けで消し、その項目も外した（roster と同じ）。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
     // - 項目は命令の語で当て、末尾に * の語は前方一致（message-records-data* は volume の message-records-data-v1 と、
-    //   -v の値 message-records-data-v1:/data に当たる。pagetray-data* は前の volume の pagetray-data-v2・pagetray-data-v1 に当たる）。
+    //   -v の値 message-records-data-v1:/data に当たる。pagetray-data* は前の volume の pagetray-data-v2 に当たる。AI-59 の前の pagetray-data-v1 は 2026-12-03 に消した）。
     //   container の命令の旗はそろえてから当てるので、--name=…・--volume …・--mount …,source=… も、--name …・-v … の項目で当たる。
     //   当てるのは命令の位置の語だけ（roster の t-wdgr。2026-12-20 から。前は、語で当たらなくても、命令の字に項目の字が含まれれば止めていた）。
     // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
@@ -59,7 +59,7 @@
         "container volume rm message-records-data*",
         "container volume delete pagetray-data*",
         "container volume rm pagetray-data*",
-        // volume を付ける命令（写しから戻すもこれに当たる）。動く message-records-data-v1 と、前の pagetray-data-v2・pagetray-data-v1 を守る。
+        // volume を付ける命令（写しから戻すもこれに当たる）。動く message-records-data-v1 と、前の pagetray-data-v2 を守る。
         "-v message-records-data*",
         "-v pagetray-data*",
         // volume の略の v（container v rm …）。語が volume と違うので、略の形も並べる（roster の t-9tac）。
