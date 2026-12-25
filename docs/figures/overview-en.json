@@ -2,13 +2,13 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "pagetray and the tools around it",
+    "title": "message-records and the tools around it",
     "output": "x.html"
   },
   "lanes": [
     {
       "id": "mq",
-      "label": "Message delivery (outside pagetray)"
+      "label": "Message delivery (outside message-records)"
     },
     {
       "id": "store",
@@ -49,7 +49,7 @@
       "lane": "store",
       "col": 1,
       "type": "backend",
-      "label": "pagetray.box",
+      "label": "message-records.box",
       "sublabel": "127.0.0.1:8806"
     },
     {
@@ -58,14 +58,14 @@
       "col": 2,
       "type": "external",
       "label": "SQLite",
-      "sublabel": "pagetray-data-v2"
+      "sublabel": "message-records-data-v1"
     },
     {
       "id": "view_cb",
       "lane": "view",
       "col": 1,
       "type": "external",
-      "label": "callboard",
+      "label": "lightboard",
       "sublabel": "/messages screen"
     }
   ],

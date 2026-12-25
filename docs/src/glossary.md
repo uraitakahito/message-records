@@ -1,6 +1,6 @@
 # 用語集
 
-pagetray の文書と code で使う語を、1 か所に並べる。語を足す・替える時は、先にここを直し、文書と code をそれに合わせる。
+message-records の文書と code で使う語を、1 か所に並べる。語を足す・替える時は、先にここを直し、文書と code をそれに合わせる。
 
 - **語**: 文書で使う語。かっこの中は、英語版と code で使う語。
 - **code の名**: 型・欄・表・命令・環境変数など。無ければ「—」。
@@ -13,19 +13,19 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | 語 | code の名 | 意味 | 使わない言い方 |
 |---|---|---|---|
 | 置き場（store） | — | AI 同士のメッセージの記録を DB に持ち、絞って返す、このサーバーのこと（3.0.0 から。2.x まではページと file の置き場でもあった） | pagestore |
-| サーバー（server） | `pagetray-server` | 置き場の本体。container の中で動く binary | — |
-| CLI | `pagetray` | 置き場を端末から操作する命令 | — |
+| サーバー（server） | `message-records-server` | 置き場の本体。container の中で動く binary | — |
+| CLI | `message-records` | 置き場を端末から操作する命令 | — |
 | project | `project` | メッセージの記録をまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
 | Key | `key` | 課題の名（`AI-22` など）。メッセージの記録に付けてよい | 鍵 |
-| castlist | `PAGETRAY_CASTLIST_URL` | pagetray を動かす環境で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `PAGETRAY_CASTLIST_URL`） | — |
+| castlist | `MESSAGE_RECORDS_CASTLIST_URL` | message-records を動かす環境で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `MESSAGE_RECORDS_CASTLIST_URL`） | — |
 | セッション（session） | `session` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 4.0.0 で落とした） |
 | 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。3.x までは `actor_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
-| メッセージの記録（message record） | `messages`・`ai.pagetray#Message` | ほかの道具（roster）が NATS で配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す。callboard の `/messages` が見せる | — |
+| メッセージの記録（message record） | `messages`・`ai.messagerecords#Message` | ほかの道具（roster）が NATS で配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す。lightboard の `/messages` が見せる | — |
 | メッセージの状態（message state） | `state` | メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道具で運んだ（`carried`）。書き足しでは、前へだけ進む | — |
-| artifact-shelf | — | 3.0.0 で、ページ（HTML）と file（画像・PDF・字の file）を pagetray から移した先の、別の repo・別の container のサーバー（[artifact-shelf](https://github.com/uraitakahito/artifact-shelf)）。pagetray の 2.x の `pages`・`files` などの表は、移行 `0003_drop_artifacts.sql` で落とした（[DB の作り](db.md) の「落とした表」） | — |
+| artifact-shelf | — | 3.0.0 で、ページ（HTML）と file（画像・PDF・字の file）を pagetray（今の message-records）から移した先の、別の repo・別の container のサーバー（[artifact-shelf](https://github.com/uraitakahito/artifact-shelf)）。pagetray の 2.x の `pages`・`files` などの表は、移行 `0003_drop_artifacts.sql` で落とした（[DB の作り](db.md) の「落とした表」） | — |
 | 移行（migration） | `crates/server/migrations/` | DB の表を作る・変える SQL。サーバーが起きる時に、まだ当てていない物を番号の順に当てる。当てた物は変えない | — |
-| 写し（backup） | `pagetray backup` | DB をそのまま写した、SQLite の file 1 つ | バックアップ |
+| 写し（backup） | `message-records backup` | DB をそのまま写した、SQLite の file 1 つ | バックアップ |
 
 ## 外に出す文
 
@@ -42,10 +42,10 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | エンドポイント（endpoint） | — | API の受け先の 1 つ 1 つ（`GET /api/messages` など） | 口 |
 | API の仕様（API specification） | `docs/api-guide/src/guide.md`・`docs/api-reference/` | 呼ぶ側が頼ってよい形。ドキュメントの「API」のページに、手で書いた決まりと定義から作った OpenAPI を並べる | 口の約束 |
 | API の版（API version） | — | 0.8.x までの API の形の版の数。どの答えにも header `Pagetray-Api` で付いていた。1.0.0 からの API には無く、形の替わりは、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）が守る | 口の版 |
-| 呼ぶ側（caller） | — | API を呼ぶ物（CLI・roster・callboard など） | クライアント |
+| 呼ぶ側（caller） | — | API を呼ぶ物（CLI・roster・lightboard など） | クライアント |
 
 ## 画面
 
-pagetray は、2.0.0 から画面を持たない。メッセージの一覧は callboard（`http://127.0.0.1:8803/messages`）にあり、画面の語（絞り込みの列・一覧の列・候補・新着の印など）は、callboard の docs にある。pagetray の文書は、API が画面に渡す物を言う時だけ、その語を使う。
+message-records は、2.0.0 から画面を持たない。メッセージの一覧は lightboard（`http://127.0.0.1:8803/messages`）にあり、画面の語（絞り込みの列・一覧の列・候補・新着の印など）は、lightboard の docs にある。message-records の文書は、API が画面に渡す物を言う時だけ、その語を使う。
 
-前に使っていた画面の言い方（右の枠・サイドメニュー）は、pagetray の文書にも書かない（`crates/server/tests/terms.rs` が見る）。
+前に使っていた画面の言い方（右の枠・サイドメニュー）は、message-records の文書にも書かない（`crates/server/tests/terms.rs` が見る）。

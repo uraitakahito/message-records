@@ -1,4 +1,4 @@
-//! pagetray: AI 同士のメッセージの記録の置き場（pagetray の server）を、端末から操作する CLI。
+//! message-records: AI 同士のメッセージの記録の置き場（message-records の server）を、端末から操作する CLI。
 //! 形の決まりは docs/src/cli.md。置き場に認証は無く、接続できるのは、コマンドを実行するマシンと同じマシンで動いている置き場だけ。
 //! 2.x の `page`・`file` の命令は、3.0.0 で外した（ページと file は artifact-shelf に移した）。
 //!
@@ -26,9 +26,9 @@ const DEFAULT_URL: &str = "http://127.0.0.1:8806";
 // help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
 // 鍵（help-<命令の道>・help-<命令の道>-<欄の名>・value-<欄の名>）から差し替える（help::localize）。
 #[derive(Parser)]
-#[command(name = "pagetray", version, disable_help_subcommand = true)]
+#[command(name = "message-records", version, disable_help_subcommand = true)]
 struct Cli {
-    #[arg(long, global = true, env = "PAGETRAY_URL", default_value = DEFAULT_URL, value_name = "URL")]
+    #[arg(long, global = true, env = "MESSAGE_RECORDS_URL", default_value = DEFAULT_URL, value_name = "URL")]
     url: String,
     // 読むのは lang::from_args（help を作る前に言語が要るので、clap より先に手で見る）。ここは、clap に形を教えるだけ
     // （help に出す・`ja`・`en` のほかの値を断る）。
@@ -90,7 +90,7 @@ fn main() -> ExitCode {
         Ok(runtime) => runtime,
         Err(e) => {
             eprintln!(
-                "pagetray: {}",
+                "message-records: {}",
                 text_with("out-cannot-start", &[("error", &e)])
             );
             return ExitCode::from(1);
@@ -99,7 +99,7 @@ fn main() -> ExitCode {
     match runtime.block_on(run(cli)).and_then(|out| emit(&out)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(failure) => {
-            eprintln!("pagetray: {}", failure.message);
+            eprintln!("message-records: {}", failure.message);
             ExitCode::from(failure.code)
         }
     }
@@ -114,7 +114,7 @@ fn command() -> clap::Command {
 async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
     if let Command::Completion { shell } = cli.command {
         let mut script = Vec::new();
-        clap_complete::generate(shell, &mut command(), "pagetray", &mut script);
+        clap_complete::generate(shell, &mut command(), "message-records", &mut script);
         return Ok(script);
     }
     let store = Store::new(&cli.url, i18n::chosen())?;
@@ -316,9 +316,6 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
         None if body.is_some() => "POST".to_owned(),
         None => "GET".to_owned(),
     };
-    if method == "DELETE" {
-        refuse_delete()?;
-    }
     let mut query = Vec::new();
     for field in &args.fields {
         let Some(pair) = field.split_once('=') else {
@@ -358,16 +355,4 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
             ],
         ),
     ))
-}
-
-/// `PAGETRAY_NO_DELETE` が付いていれば（空と `0` のほか）、`api` の DELETE は何もせずに止まる。消してよい人を呼ぶ側が
-/// 決める時に使う（roster は、担当を起こす時にこれを付ける）。3.0.0 で消す操作（2.x の page delete・file delete）は
-/// 無くなったが、`api` で消す道を呼ばせない決まりとして残す。
-fn refuse_delete() -> Result<(), Failure> {
-    match std::env::var("PAGETRAY_NO_DELETE") {
-        Ok(value) if !value.is_empty() && value != "0" => {
-            Err(Failure::new(REFUSED, text("out-no-delete")))
-        }
-        _ => Ok(()),
-    }
 }

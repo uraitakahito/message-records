@@ -1,7 +1,7 @@
 //! 手の道（Smithy の定義の外）のうち、DB の写しと記録の物。0.8.x の server の `GET /api/backup`・`GET /api/logs` と同じ振る舞い
 //! （castlist の server の crates/server/src/hand.rs と同じ作り）。
 //! - `GET /api/backup`: 動かしたまま、DB の揃ったバックアップを 1 つの SQLite の file で返す
-//!   （`(umask 077 && curl -fsS -o ~/pagetray-backups/pagetray-<日時>.db http://127.0.0.1:8806/api/backup)`。
+//!   （`(umask 077 && curl -fsS -o ~/message-records-backups/message-records-<日時>.db http://127.0.0.1:8806/api/backup)`。
 //!   置き場と mode は docs の run.md の「DB の写しを取る」）。
 //! - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す。記録の置き場が無ければ 404 `NotFound`
 //!   （0.8.x の server と同じく 404）。
@@ -44,7 +44,7 @@ async fn backup(State(db): State<Arc<Db>>) -> Response {
                 (header::CONTENT_TYPE, "application/vnd.sqlite3"),
                 (
                     header::CONTENT_DISPOSITION,
-                    "attachment; filename=\"pages.db\"",
+                    "attachment; filename=\"message-records.db\"",
                 ),
             ],
             Body::from_stream(ReaderStream::new(file)),

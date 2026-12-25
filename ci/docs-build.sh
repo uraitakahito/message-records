@@ -20,7 +20,7 @@ rm -rf book
 # 原文（日本語）は site の root に出る。
 mdbook build
 # 訳は /<言葉>/ に出る。po/<言葉>.po に訳の無い所は、原文のまま出る。
-MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/pagetray/en/ mdbook build -d book/en
+MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/message-records/en/ mdbook build -d book/en
 # 図の印（<figure data-archify="<名>"></figure>）を、Archify で描いた SVG（docs/figures/<名>.svg）に差し替える。
 # SVG が無い・元（下書きと JSON）より古いと、ここで落ちる。
 perl ../ci/docs-figures.pl
@@ -52,7 +52,7 @@ fi
 # Redoc は ci/docs-redoc.sh が置いた物のままか（手で直していないか）を、先に見る。OpenAPI が定義と合うかは ci/gen.sh --check が見る。
 ../ci/docs-redoc.sh --check
 mkdir -p book/api-reference book/en/api-reference
-cp -R api-reference/index.html api-reference/init.js api-reference/style.css api-reference/pagetray.openapi.json api-reference/redoc book/api-reference/
+cp -R api-reference/index.html api-reference/init.js api-reference/style.css api-reference/message-records.openapi.json api-reference/redoc book/api-reference/
 cp api-reference/en/index.html book/en/api-reference/index.html
 # 手で書いた決まり（docs/api-guide/src/guide.md）を、日本語と英語（po/en.po の訳）の Markdown にして、ページの隣に置く。
 # init.js が OpenAPI の頭の説明（info.description）に入れ、Redoc が描く。章の link（../cli.html など）は、ページから見た道で書いてある。
@@ -68,7 +68,7 @@ cp api-guide/book/en/guide.md book/en/api-reference/guide.md
 # 出した物に、要る物があるか。
 # api.html は、前の「API の仕様」の章の道を「API」のページへ送るだけの物（book.toml の output.html.redirect）。
 for f in index.html run.html cli.html api.html glossary.html db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html en/api.html \
-  api-reference/index.html api-reference/guide.md api-reference/pagetray.openapi.json api-reference/redoc/redoc.standalone.js \
+  api-reference/index.html api-reference/guide.md api-reference/message-records.openapi.json api-reference/redoc/redoc.standalone.js \
   en/api-reference/index.html en/api-reference/guide.md; do
   [ -s "book/$f" ] || { echo "docs/book/$f が無い" >&2; exit 1; }
 done

@@ -1,4 +1,4 @@
-//! 画面は pagetray に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
+//! 画面は message-records に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
 //! API（`/api/` の下と `/healthz`）・新着の知らせ・手の道（backup・logs）は、今までどおり。
 //! 2.x のページと file の道（3.0.0 で artifact-shelf に移した）が 404 なことは tests/removed.rs が見る。
 mod common;

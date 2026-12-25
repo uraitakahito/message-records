@@ -2,6 +2,20 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 5.0.0
+
+API の版: 無い。HTTP の path・引数・欄・誤りの型の名（`X-Amzn-Errortype`）は替わらない。替わるのは、生成した層が返す 400 の文の中の型の id（`ai.pagetray#Segment` → `ai.messagerecords#Segment`）だけ。定義の namespace と service の名を替えたので、大きい版を上げた。
+
+名を pagetray から message-records に替えた（AI-110。持つ物が、3.0.0 からメッセージの記録だけになったため）。DB の中身は替わらず、移行の SQL は足していない。上げ方は [動かす](docs/src/run.md) の「5.0.0 に上げる」（前の container と volume には触らず、DB を新しい volume に、新しい file の名で写す）。
+
+- **名**: image `ghcr.io/uraitakahito/message-records`・container の名 `message-records.box`・volume `message-records-data-v1`・DB の file の既定 `/data/message-records.db`・server の binary `message-records-server`・CLI `message-records`・crate `message-records-sdk`・`message-records-client`・定義 `model/model/message-records.smithy`（namespace `ai.messagerecords`、service `MessageRecords`）・OpenAPI `docs/api-reference/message-records.openapi.json`。host の口 `127.0.0.1:8806` は替わらない。
+- **環境変数**: `PAGETRAY_*` を `MESSAGE_RECORDS_*` に替えた（server の `MESSAGE_RECORDS_DB`・`MESSAGE_RECORDS_LISTEN`・`MESSAGE_RECORDS_CASTLIST_URL`、CLI の `MESSAGE_RECORDS_URL`・`MESSAGE_RECORDS_LANG`）。前の名は読まない。server は、前の名の `PAGETRAY_DB`・`PAGETRAY_LISTEN`・`PAGETRAY_CASTLIST_URL` のどれかが付いていると、DB を開く前に名を挙げて止まる（前の起こし方のまま上げると、既定の新しい file の名で空の DB を開いて起きてしまうため）。CLI の前の名は、roster がメンバーの shell に付けて渡すので、付いていても止めない。
+- **CLI**: `PAGETRAY_NO_DELETE`（`api` の `DELETE` を、送る前に止める）を外した。置き場に消す操作は 3.0.0 から無く、`DELETE` は置き場が 405 で断る。
+- 試験の中に残っていた前の環境変数（`PAGETRAY_CASTLIST_LINK_URL`。2.0.0 から読んでいない）を消した。
+- docs: 画面のサーバーの名を、今の lightboard に直した（前の名 callboard のままだった。概要の図も）。docs の URL は `https://uraitakahito.github.io/message-records/` に替わり、前の URL は開かなくなる。release を出す章から、1.0.0 の切り替えの節（済んだ手順）を消した。
+- `.claude/roles/config.jsonc`: roster の guard に、新しい名（`message-records.box`・`message-records-data*`）の項目を足し、前の名の項目と並べた（環境の名は、前の名の物を片付けるまで `pagetray` のまま）。
+- CI の image の試験は、前の版（v1.0.0）が書いた volume を開く時に、前の file の名（`/data/pages.db`）を名指す。
+
 ## 4.2.2
 
 API の版: 無い。API の形は変わらない。

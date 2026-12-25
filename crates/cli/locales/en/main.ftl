@@ -1,14 +1,14 @@
-# Text the CLI (pagetray) prints (English). Japanese lives in ../ja/main.ftl (same keys and the same variable names; a test checks both).
+# Text the CLI (message-records) prints (English). Japanese lives in ../ja/main.ftl (same keys and the same variable names; a test checks both).
 # One message per line (key = text). Wording follows the server's locales/en/main.ftl and the glossary of the docs (docs/po/en.po).
 # Two big parts: the help text (the first two sections; the code builds those keys from the command tree, src/help.rs) and
 # the output text (the last section; the code names those keys literally, src/i18n.rs text and text_with).
 
 ## Help: command descriptions (help-<command path>) and argument descriptions (help-<command path>-<argument id>).
-## The top command is help-pagetray, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
+## The top command is help-message-records, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
 
-help-pagetray = Operate the store of AI-to-AI message records (pagetray)
+help-message-records = Operate the store of AI-to-AI message records (message-records)
 help-url = URL of the store
-help-lang = Language (when omitted, decided from the environment variables PAGETRAY_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
+help-lang = Language (when omitted, decided from the environment variables MESSAGE_RECORDS_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
 
 help-status = Check that the store is alive and show the server version
 help-status-json = Print as JSON
@@ -31,7 +31,7 @@ help-completion-shell = Shell name
 value-fields = NAME=VALUE
 
 ## Output text (messages printed to stdout and stderr; out-<what the message says>). The code names these keys literally (src/i18n.rs text and text_with).
-## The code adds the leading "pagetray: " and the newline at the end of a line. Output that spans lines is split into one key per line.
+## The code adds the leading "message-records: " and the newline at the end of a line. Output that spans lines is split into one key per line.
 ## A message is not reused by filling in the name of a thing or its counter (word order differs by language, so each thing has its own messages).
 
 # Asking the store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the store gives.
@@ -46,21 +46,20 @@ out-content-type-not-header = Cannot make a header from the type of the body (--
 out-answer-unreadable-in-time = Cannot read the answer from the store: not finished within 10 seconds
 out-answer-unreadable = Cannot read the answer from the store: { $error }
 out-answer-stalled = Nothing arrived from the store for { $seconds } seconds (it stopped midway)
-out-unknown-operation = The store ({ $url }) does not know an operation that this CLI (pagetray { $version }) calls (the store is an older version). Upgrade the store so that the versions match
+out-unknown-operation = The store ({ $url }) does not know an operation that this CLI (message-records { $version }) calls (the store is an older version). Upgrade the store so that the versions match
 
 # Every command (src/main.rs, src/output.rs)
 out-cannot-start = Cannot start: { $error }
 out-cannot-write-output = Cannot write the output: { $error }
 out-stdin-unreadable = Cannot read stdin: { $error }
 out-file-unreadable = Cannot read the file ({ $file }): { $error }
-out-no-delete = PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)
 
 # status
 out-status-refused = The store did not answer that it is alive
 out-status-store = Store: { $url } ({ $state })
 out-status-alive = alive
 out-status-server-version = Server version: { $version }
-out-status-cli-version = pagetray version: { $version }
+out-status-cli-version = message-records version: { $version }
 
 # backup
 out-backup-refused = The store did not return a copy of the DB

@@ -18,11 +18,11 @@
   },
   "plugins": {
     "rust-server-codegen": {
-      "service": "ai.pagetray#Pagetray",
-      "module": "pagetray_sdk",
+      "service": "ai.messagerecords#MessageRecords",
+      "module": "message_records_sdk",
       "moduleVersion": "0.0.0",
-      "moduleDescription": "pagetray の定義（model/）から smithy-rs が作った server の骨。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleDescription": "message-records の定義（model/）から smithy-rs が作った server の骨。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["message-records"],
       "license": "MIT",
       "codegen": {"http-1x": true, "publicConstrainedTypes": false}
     },
@@ -31,19 +31,19 @@
       "module": "castlist_client",
       "moduleVersion": "0.0.0",
       "moduleDescription": "castlist の定義（model/castlist/。castlist の release の tag から取った物）から smithy-rs が作った呼ぶ側の crate。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleAuthors": ["message-records"],
       "license": "MIT"
     },
-    "rust-client-codegen::pagetray-client": {
-      "service": "ai.pagetray#Pagetray",
-      "module": "pagetray_client",
+    "rust-client-codegen::message-records-client": {
+      "service": "ai.messagerecords#MessageRecords",
+      "module": "message_records_client",
       "moduleVersion": "0.0.0",
-      "moduleDescription": "pagetray の定義（model/）から smithy-rs が作った呼ぶ側の crate（人が打つ CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleDescription": "message-records の定義（model/）から smithy-rs が作った呼ぶ側の crate（人が打つ CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["message-records"],
       "license": "MIT"
     },
     "openapi": {
-      "service": "ai.pagetray#Pagetray",
+      "service": "ai.messagerecords#MessageRecords",
       "protocol": "aws.protocols#restJson1",
       "version": "3.1.0"
     }

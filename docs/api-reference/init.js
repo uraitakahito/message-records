@@ -1,5 +1,5 @@
 // 「API」のページ（index.html・en/index.html）の Redoc を起こす。
-// 描く OpenAPI は、#redoc-container の data-spec-url（同じ site の pagetray.openapi.json）。
+// 描く OpenAPI は、#redoc-container の data-spec-url（同じ site の message-records.openapi.json）。
 // その頭の説明（info.description）に、data-guide-url の Markdown（手で書いた決まり。docs/api-guide/ から
 // ci/docs-build.sh が日本語と英語で作る guide.md）を入れる。Redoc は、その中の見出し（# と ##）を左の欄に並べる。
 // 字は端末の字（外から字を取らない。ページの Content-Security-Policy が止める）。

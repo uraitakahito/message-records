@@ -8,7 +8,7 @@ const CHAPTERS = ['index', 'run', 'cli', 'glossary', 'development', 'release', '
 const FIGURES = ['db'];
 /** 図（Archify で描いた SVG を、ci/docs-figures.pl が埋めた物）のある章。図を足したら、ここにも足す。 */
 const ARCHIFY_FIGURES = ['index'];
-/** 「API」のページに出る、定義（model/model/pagetray.smithy）の操作。定義に操作を足したら、ここにも足す。 */
+/** 「API」のページに出る、定義（model/model/message-records.smithy）の操作。定義に操作を足したら、ここにも足す。 */
 const OPERATIONS = ['PutMessage', 'ListMessages', 'GetMessageFacets', 'GetHealth'];
 /** Redoc の左の欄の下の印（cdn.redoc.ly の画像）を、ページの Content-Security-Policy が止めた時の、console の断りの頭。 */
 const REDOCLY_LOGO = 'https://cdn.redoc.ly/redoc/logo-mini.svg';

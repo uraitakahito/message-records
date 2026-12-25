@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 確かめた CLI の binary（ci/check-cli.sh を通った物）を、release に付ける tar にする。
-#   <出す folder>/pagetray-<tag>-aarch64-apple-darwin.tar.gz と、その .sha256
+#   <出す folder>/message-records-<tag>-aarch64-apple-darwin.tar.gz と、その .sha256
 # tar に入れるのは ci/cli-contents.txt の file だけ（binary・LICENSE・許しの文）。許しの文は ci/about-cli.sh が作って確かめる。
 # tar は GNU tar の旗で作り、持ち主も GNU tar の出力で見るので、Linux で流す（CI の job `cli` と release の `check-cli`）。
 # 作った人の名が残らないように、持ち主を root/wheel（0/0）に固定し、拡張属性を入れない。作った tar を読み直して確かめる。
@@ -11,7 +11,7 @@ binary=${1:?使い方: ci/pack-cli.sh <binary> <tag> <出す folder>}
 tag=${2:?tag（v0.3.0 など）}
 out=${3:?出す folder}
 here=$(cd "$(dirname "$0")" && pwd)
-name="pagetray-${tag}-aarch64-apple-darwin.tar.gz"
+name="message-records-${tag}-aarch64-apple-darwin.tar.gz"
 
 stage=$(mktemp -d)
 # macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
@@ -22,11 +22,11 @@ finish() {
   exit 0
 }
 trap 'status=$?; rm -rf "$stage"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
-cp "$binary" "$stage/pagetray"
+cp "$binary" "$stage/message-records"
 cp "$here/../LICENSE" "$stage/LICENSE"
 "$here/about-cli.sh" "$stage"
-chmod 755 "$stage/pagetray"
-chmod 644 "$stage/LICENSE" "$stage/pagetray.third-party.txt" "$stage/rust-std-COPYRIGHT.html" "$stage/third-party-holders.txt"
+chmod 755 "$stage/message-records"
+chmod 644 "$stage/LICENSE" "$stage/message-records.third-party.txt" "$stage/rust-std-COPYRIGHT.html" "$stage/third-party-holders.txt"
 mkdir -p "$out"
 # shellcheck disable=SC2046
 tar -czf "$out/$name" \
@@ -47,7 +47,7 @@ owners=$(tar -tvzf "$out/$name" | awk '{print $2}' | LC_ALL=C sort -u)
 # 入れた binary が、確かめた物と同じか。
 mkdir "$stage/check"
 tar -xzf "$out/$name" -C "$stage/check"
-cmp -s "$binary" "$stage/check/pagetray" || ng "tar の中の binary が、確かめた物と違う"
+cmp -s "$binary" "$stage/check/message-records" || ng "tar の中の binary が、確かめた物と違う"
 if [ "$fail" -ne 0 ]; then
   rm -f "$out/$name"
   echo "tar の確かめに落ちた。release に付けない。" >&2

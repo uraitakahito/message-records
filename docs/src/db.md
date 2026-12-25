@@ -24,7 +24,7 @@ erDiagram
 2.x の DB にあった、ページと file の表は、3.0.0 の移行 `0003_drop_artifacts.sql` で落とした（ページと file は [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した）。指す側から先に落とす: `page_targets`（見た物）・`pages_fts`（全文の索引と、その影の表）→ `pages`（ページ）→ `files`（file）→ `files_removed`・`removed`（消した番号）。索引（`pages_created`・`pages_waiting`・`pages_sender`・`page_targets_target`・`files_created`・`files_sender`）は、表と一緒に消える。
 
 - `senders` は落とさない。2.x でページと file の送り手として足した行も残る。
-- **file の大きさ**: `VACUUM` は移行の取引の中では流せないので、移行では流さない。落とした表の空いた所は DB の file の中に残り（次に書く物が使う）、file は小さくならない。`GET /api/backup` の写しは `VACUUM INTO` で作るので、写しは小さい（[動かす](run.md) の「3.0.0 に上げる」は、この写しを新しい volume に入れる）。
+- **file の大きさ**: `VACUUM` は移行の取引の中では流せないので、移行では流さない。落とした表の空いた所は DB の file の中に残り（次に書く物が使う）、file は小さくならない。`GET /api/backup` の写しは `VACUUM INTO` で作るので、写しは小さい（小さくしたい時は、写しを取って、[動かす](run.md) の「写しから戻す」で戻す）。
 - 当てた後の DB は、2.x の image では開かない（2.x の server は、自分の知らない移行 3 を当てた DB を断る）。
 
 ## `senders` — 送り手

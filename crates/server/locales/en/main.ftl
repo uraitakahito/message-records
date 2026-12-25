@@ -1,4 +1,4 @@
-# Messages the pagetray server returns to callers (English). Keys are `<where>-<what>`. Japanese lives in ../ja/main.ftl
+# Messages the message-records server returns to callers (English). Keys are `<where>-<what>`. Japanese lives in ../ja/main.ftl
 # (same keys and the same variable names; a test checks both). Wording follows callboard's glossary (its docs/src/ui.md).
 
 ## Guard layer (src/guard.rs)
@@ -16,7 +16,7 @@ logs-missing = There is no log directory
 
 ## Errors common to every operation (src/errors.rs)
 
-internal = pagetray failed internally (see the log)
+internal = message-records failed internally (see the log)
 busy = Busy. Wait a moment and send again
 
 ## Write arguments and the project, key and id of a route (src/checks.rs, messages.rs)
@@ -51,4 +51,4 @@ token-other-sort = Pass a nextToken from an answer with the same sort
 
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
-usage = Usage: pagetray-server (/pagetray-server inside the image; starts from environment variables such as PAGETRAY_DB and PAGETRAY_LISTEN; takes no arguments)
+usage = Usage: message-records-server (/message-records-server inside the image; starts from environment variables such as MESSAGE_RECORDS_DB and MESSAGE_RECORDS_LISTEN; takes no arguments)

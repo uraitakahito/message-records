@@ -9,12 +9,12 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use common::{App, error_type, get, refused, temp_db};
 use http_body_util::BodyExt;
-use pagetray_server::runlog::RunLog;
+use message_records_server::runlog::RunLog;
 use sqlx::SqlitePool;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use tower::ServiceExt;
 
-/// DB の folder の中の、バックアップの一時の file の名（`pages.db.backup-…`）。
+/// DB の folder の中の、バックアップの一時の file の名（`message-records.db.backup-…`）。
 fn leftovers(db: &Path) -> Vec<String> {
     std::fs::read_dir(db.parent().unwrap())
         .unwrap()
@@ -70,7 +70,7 @@ async fn backup_is_a_whole_sqlite_file_with_the_messages_and_their_senders() {
     );
     assert_eq!(
         headers.get(header::CONTENT_DISPOSITION).unwrap(),
-        "attachment; filename=\"pages.db\""
+        "attachment; filename=\"message-records.db\""
     );
     assert!(bytes.starts_with(b"SQLite format 3\0"));
     // 送り始めたら、一時の file は消す。
@@ -117,7 +117,7 @@ async fn backup_of_an_empty_store_is_a_sqlite_file_too() {
 /// 時間切れは答えの頭までを数え、本文を送る間は数えない（大きな DB の file を送る途中で切らない）。
 #[tokio::test]
 async fn backup_body_is_not_cut_by_the_request_timeout() {
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(message_records_server::Config {
         timeout: Duration::from_millis(500),
         ..Default::default()
     })
@@ -152,9 +152,9 @@ async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
          from i",
     )
     .await;
-    let short = pagetray_server::app_with(
+    let short = message_records_server::app_with(
         app.db.clone(),
-        pagetray_server::Config {
+        message_records_server::Config {
             timeout: Duration::from_millis(1),
             ..Default::default()
         },
@@ -193,7 +193,7 @@ async fn logs_are_the_marks_and_the_lines_as_text() {
     let dir = temp_db("logs").with_file_name("logs");
     let log = RunLog::at(dir.clone());
     log.start("9.9.9");
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(message_records_server::Config {
         runlog: Some(log),
         ..Default::default()
     })
@@ -216,7 +216,7 @@ async fn logs_are_the_marks_and_the_lines_as_text() {
     let (status, headers, body) = app.send(request).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     refused(&headers, &body, "Forbidden");
-    common::remove_db(&dir.with_file_name("pages.db"));
+    common::remove_db(&dir.with_file_name("message-records.db"));
 }
 
 /// 記録の置き場を付けない道筋（Router を直に呼ぶ試験）では、`GET /api/logs` は 404 `NotFound`（0.8.x の server と同じく 404）。

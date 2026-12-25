@@ -1,4 +1,4 @@
-pagetray を呼ぶ側（[roster](https://github.com/uraitakahito/roster)・[callboard](https://github.com/uraitakahito/callboard)・[CLI](../cli.html) の `pagetray` など）が頼ってよい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前空間 `ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。
+message-records を呼ぶ側（[roster](https://github.com/uraitakahito/roster)・[lightboard](https://github.com/uraitakahito/lightboard)・[CLI](../cli.html) の `message-records` など）が頼ってよい形を書く。API は Smithy の定義（`model/model/message-records.smithy`。名前空間 `ai.messagerecords`）から作る。protocol は `aws.protocols#restJson1`。
 
 守るのは、データ（メッセージの記録と、その送り手）と、そこから決まる振る舞い（書き足しは届く順に依らない・状態は前へだけ進む など）。
 
@@ -7,7 +7,7 @@ pagetray を呼ぶ側（[roster](https://github.com/uraitakahito/roster)・[call
 - 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語版では英語。
 - OpenAPI に載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・logs）・守りの層・書き足しの決まりは、手で書いた章にだけある。
 - 手で書いた章の原文は `docs/api-guide/src/guide.md`（英語は `docs/po/en.po` の訳）。`ci/docs-build.sh` が日本語と英語の Markdown にして、このページの OpenAPI の頭の説明に入れる。
-- OpenAPI の JSON は `docs/api-reference/pagetray.openapi.json`。`ci/gen.sh` が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](../development.html) の「定義と生成」）。
+- OpenAPI の JSON は `docs/api-reference/message-records.openapi.json`。`ci/gen.sh` が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](../development.html) の「定義と生成」）。
 
 # 共通の決まり
 
@@ -20,7 +20,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 欄と引数の名 | camelCase（`sessionIssuer`・`sessionRef`・`sentAt`・`deliveredAt`・`replyTo`・`createdAt`・`updatedAt`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（SSE・backup・logs）の誤りも、同じ形で返す（logs の 404 `NotFound` も）。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・知っている道の違う method の 405・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
-| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](../cli.html) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](../development.html) の「外に出す文」） |
+| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](../cli.html) と roster と lightboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](../development.html) の「外に出す文」） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す |
 | 状態の数 | 決まっている物は `@http` の `code`。答えで替わる物だけ `@httpResponseCode`（`PutMessage` の 201・200） |
 | 決まった字の欄 | メッセージの記録の `state` などは、enum でなく `@pattern` の字で書く（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って落ちる） |
@@ -41,32 +41,32 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 手の道（Smithy の外）: 新着の知らせ `GET /api/events`（SSE）・`GET /api/backup`・`GET /api/logs`。画面の道は無い（2.0.0 で外した。下の「画面」）。
 
 - `/api/` の下の道は、みな生成した層か、名指した手の道に行く。名指していない道（2.x のページの本文 `/{project}/{key}/{kind}-{n}.html`・file の中身 `/{project}/{key}/files/…` も）は、生成した層が 404 `UnknownOperationException` で答える。
-- `GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開いてから名を消し（作る・開く・名を消すは別の task でするので、写しを作る間に時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める合図で、写しを作る途中に process が終わった時だけは残り得る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="pages.db"`）で読みながら送る。読む接続で作る（写しを作る間、書く物を待たせない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。時間切れは答えの頭まで（写しを作る間）を数え、送る間は数えない（下の「守りの層」）。写しを作るのに 5 秒を過ぎれば 503 `Unavailable`。
+- `GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開いてから名を消し（作る・開く・名を消すは別の task でするので、写しを作る間に時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める合図で、写しを作る途中に process が終わった時だけは残り得る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="message-records.db"`）で読みながら送る。読む接続で作る（写しを作る間、書く物を待たせない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。時間切れは答えの頭まで（写しを作る間）を数え、送る間は数えない（下の「守りの層」）。写しを作るのに 5 秒を過ぎれば 503 `Unavailable`。
 - `GET /api/logs`: `text/plain; charset=utf-8` で、終わり方の印と、古い順の記録（中身の形は [動かす](../run.html) の「落ちた後に調べる」。行の形は仕様に入らない）。記録の置き場が無い時（Router を直に呼ぶ試験）は 404（形は restJson1 の `NotFound`）。
 
 # 送り手
 
-メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](../glossary.html)（セッションの本当の id と名を持つ、pagetray を動かす環境の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
+メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](../glossary.html)（セッションの本当の id と名を持つ、message-records を動かす環境の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
 
-- castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 `PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても読まない。形の違う値でも起きる）。
+- castlist の居場所は `MESSAGE_RECORDS_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす binary（`message-records-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 `MESSAGE_RECORDS_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても読まない。形の違う値でも起きる）。
 - 聞くのは `ResolveSessions`（`POST /api/sessions/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
 - HTTP の client は、`aws-smithy-http-client` の hyper の作りの、TLS の無い HTTP/1.1（`Builder::new().build_http()`。features は `default-client` だけ。`default-client` は証明書を読む crate（`rustls-native-certs`・`rustls-pki-types`）を引くが、TLS の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は使い回さない（`pool_max_idle_per_host(0)`。1 度ごとにつなぐので、castlist が閉じた古い接続で落ちることがない）。
-- 待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の `operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の `Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決める）。
+- 待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の `operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の `Unavailable` は `@retryable` だが、送り直すかは message-records の呼び手が決める）。
 - castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` の付いた書く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付けない。
 - 答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・セッションの `id` が `ai.common#SessionId` の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。
 
-| castlist の答え | pagetray の答え | 残す物 |
+| castlist の答え | message-records の答え | 残す物 |
 |---|---|---|
 | 送り手を知っている | 201 か 200。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`） | 記録と、送り手の行（答えた時刻は残す字の 24 字） |
 | 送り手を知らない（`session` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/sessionRef`） | 何も残さない（書き足しなら何も替えない） |
 | つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist returned <status>`・`cannot read the answer`・`the answer has an unexpected shape`・`the answer lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない） | 何も残さない |
-| castlist が無い（`PAGETRAY_CASTLIST_URL` が空） | 201 か 200。`sender` は `issuer`・`ref` だけ | 記録と、答えの欄の空の送り手の行 |
+| castlist が無い（`MESSAGE_RECORDS_CASTLIST_URL` が空） | 201 か 200。`sender` は `issuer`・`ref` だけ | 記録と、答えの欄の空の送り手の行 |
 
 呼び手は、`fieldList` に `/sessionRef` のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
 
 - 知らない送り手を 400 にするのは、castlist の `PutEvent` が、引けない `by` を 400 `ValidationException` にするのと同じにするため（誤りの型を増やさない）。
 - 送り手の行は足すだけ（trigger が書き換えと消すのを断る）で、記録の送り手を入れるたびに 1 行（同じ送り手でもまとめない）。記録と同じ取引で足す。2.x のページと file の送り手の行は、3.0.0 の移行でページと file の表を落とした後も残る（足すだけの表なので消さない）。
-- `sender` は `ai.pagetray#Sender`（`ref` は castlist と同じ `ai.common#SessionRef`、`session` は `ai.common#SessionSummary`）。server の骨は、答えにだけ使う形の決まり（`SessionSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
+- `sender` は `ai.messagerecords#Sender`（`ref` は castlist と同じ `ai.common#SessionRef`、`session` は `ai.common#SessionSummary`）。server の骨は、答えにだけ使う形の決まり（`SessionSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
 
 # 送り手の古い名
 
@@ -80,11 +80,11 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 - 古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う」。`fieldList` の path は古い名（`actorRef` があれば `/actorRef`、無ければ `/actorIssuer`）。
 - 断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行書き（`operation=PutMessage issuer=<送り手の issuer か ->`。ref の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` で見る）。呼ぶ側に古い名が残っていないかを、この数で見る。
-- 定義（`model/model/pagetray.smithy`）には、断るために古い名の引数を `@deprecated` のまま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。
+- 定義（`model/model/message-records.smithy`）には、断るために古い名の引数を `@deprecated` のまま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。
 
 # メッセージの記録（PutMessage・ListMessages）
 
-ほかの道具（roster。AI の担当どうしのメッセージを NATS で配る）が、「誰が誰に何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。callboard の `/messages` が、この記録を見せる。置き場は**見せるだけ**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そのまま残して返す。消す操作は無い。
+ほかの道具（roster。AI の担当どうしのメッセージを NATS で配る）が、「誰が誰に何を送り、いつ届いたか」の記録の写しを置き場に置く（1.1.0 から）。lightboard の `/messages` が、この記録を見せる。置き場は**見せるだけ**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼ぶ側が書いた字を、そのまま残して返す。消す操作は無い。
 
 ## 置く・書き足す（PutMessage）
 
@@ -148,10 +148,10 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 記録
 
-`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。
+`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.messagerecords#Message`）。
 
 - いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。
-- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`・`sender`（`ai.pagetray#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の 5 つの欄が無い（`null` でなく、欄が無い）。
+- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`・`sender`（`ai.messagerecords#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の 5 つの欄が無い（`null` でなく、欄が無い）。
 - 本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。
 
 ## 探す（ListMessages）
@@ -169,7 +169,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 絞り込みの候補と件数（GetMessageFacets）
 
-callboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」に使う数（1.2.0 から）。`GET /api/messages/facets` の答えは、5 つの並び。どの並びも `{"value":…,"count":…}` の並びで、**置き場の全部を数える**（引数では絞らない）。件数が 0 の値は出さない。
+lightboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」に使う数（1.2.0 から）。`GET /api/messages/facets` の答えは、5 つの並び。どの並びも `{"value":…,"count":…}` の並びで、**置き場の全部を数える**（引数では絞らない）。件数が 0 の値は出さない。
 
 | 欄 | 中身 |
 |---|---|
@@ -194,18 +194,18 @@ callboard のメッセージの一覧の画面が、絞り込みの列と「ま�
 
 # 画面
 
-pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。
+message-records は画面を持たない（2.0.0 で外した）。メッセージの一覧は、lightboard（castlist・artifact-shelf・message-records などの記録を見る画面のサーバー）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。
 
-- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
+- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。画面のサーバーへ送る redirect も無い（古い URL は閉じる）。
 
 # 起こし方
 
-起こす binary は `pagetray-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に `/pagetray-server` の名で入る（[release を出す](../release.html)）。
+起こす binary は `message-records-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に `/message-records-server` の名で入る（[release を出す](../release.html)）。
 
 - 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。
-- 環境変数: `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）・`PAGETRAY_CASTLIST_URL`（上の「送り手」）。
+- 環境変数: `MESSAGE_RECORDS_DB`（既定 `/data/message-records.db`）・`MESSAGE_RECORDS_LISTEN`（既定 `0.0.0.0:8080`）・`MESSAGE_RECORDS_CASTLIST_URL`（上の「送り手」）。
 - 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
-- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](../run.html) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`pagetray <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。
+- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](../run.html) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`message-records <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。
 - 問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書き、stdout には出さない（下の「守りの層」）。
 - SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる（印は `signal` と `stopped`）。知らせの流れは聞き手が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 秒（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と見分けられる）。ただし backup の写しを作っている間に合図が来ると、DB を閉じるのは写しを作り終えるまで待つ（その分は上限に入らない）。
 - 記録の書き手は `crates/server/src/runlog.rs`。
@@ -222,19 +222,19 @@ pagetray は画面を持たない（2.0.0 で外した）。メッセージの�
 | 3 | Host と Origin | `Host`（port を外して）が 127.0.0.1・localhost でない要求と、`GET`・`HEAD` のほかで `Origin` の付いた要求は、403 `Forbidden`。例外は無い（`Origin` が置き場自身の `http://<Host>` でも、`Origin: null` でも 403） |
 | 3 | HEAD | `GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃える） |
 | 4 | 時間切れ | 答えの頭まで 5 秒（`REQUEST_TIMEOUT`）を過ぎれば 503 `Unavailable`（待っている物は捨てる）。本文を送る間は数えないので、大きな backup の file や新着の知らせの流れを途中で切らない。試験は `Config` で短くする。接続を待つ長さ（書く `WRITE_WAIT` 2 秒・読む `READ_WAIT` 3 秒）は、これより短くする（混んでいる時に「混んでいる」の 503 が先に答える。`crates/server/tests/guard.rs` で止めている） |
-| 5 | 本文の上限 | 16 MiB（`MAX_BODY`。2.x のページと file の上限のまま。メッセージの記録の本文は、ずっと小さい）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB は守りの層を通る（その先で、生成した層が本文の形を見る）。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同じ host の中の roster・CLI・callboard なので、5 秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある） |
+| 5 | 本文の上限 | 16 MiB（`MAX_BODY`。2.x のページと file の上限のまま。メッセージの記録の本文は、ずっと小さい）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB は守りの層を通る（その先で、生成した層が本文の形を見る）。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同じ host の中の roster・CLI・lightboard なので、5 秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある） |
 
 # データ
 
-- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の表を落とす（当てた後は 2.x の image で開けない。[動かす](../run.html) の「3.0.0 に上げる」は、新しい volume に写して上げる）。
+- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の表を落とす（当てた後は 2.x の image で開けない）。
 - 接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。
 - 0.8.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](../release.html) の「切り替え（済み）」）。
 - `_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 
 # 定義の取り方
 
-- pagetray の定義は `model/model/pagetray.smithy`（名前空間 `ai.pagetray`）。共通の形 `ai.common` は castlist の `model/model/common.smithy` を使う。
+- message-records の定義は `model/model/message-records.smithy`（名前空間 `ai.messagerecords`）。共通の形 `ai.common` は castlist の `model/model/common.smithy` を使う。
 - `ci/gen.sh` が、castlist の release の tag（今は `v5.1.1`）の `common.smithy`・`castlist.smithy`・`sessions.smithy` を `model/castlist/` に取り、`ci/gen.sh` に固めた SHA-256 と合うかを見てから置く。tag と 3 つの digest は `ci/gen.sh` の 1 か所に書く。取った定義は commit するので、`ci/gen.sh --check` は castlist に取りに行かず、入れてある物が digest と合うかを見る。
-- 1 つの Smithy の build から、3 つの crate を作る: pagetray の server の骨（`crates/pagetray-sdk/`。smithy-rs の codegen-server 0.1.40・`http-1x`・`publicConstrainedTypes: false`）と、castlist を呼ぶ crate（`crates/castlist-client/`。codegen-client 0.1.40 の `rust-client-codegen`。http 1 の形）と、pagetray を呼ぶ crate（`crates/pagetray-client/`。同じ `rust-client-codegen` を、`model/smithy-build.json` の `rust-client-codegen::pagetray-client`（`<plugin>::<名>`）の名でもう 1 度使う）。castlist を呼ぶ crate は送り手を castlist に聞く処理（上の「送り手」）で、pagetray を呼ぶ crate は人が打つ CLI（[CLI](../cli.html)）で使う。
-- 呼ぶ側の 2 つの crate の既定の features から、https の client（rustls・aws-lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。pagetray が castlist を呼ぶのも、CLI が pagetray を呼ぶのも同じ host の中の `http://` だけなので、TLS の crate を build しない。HTTP の client は、使う側が設定で渡す（TLS の無い HTTP/1.1。上の「送り手」）。castlist を 1 度呼べること・1 秒の時間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の castlist で止める。
-- 例（`@httpRequestTests`・`@httpResponseTests`）の id は、castlist の定義と 1 つの model に入るので重なれない。pagetray の物は頭に `Pagetray` を付ける。
+- 1 つの Smithy の build から、3 つの crate を作る: message-records の server の骨（`crates/message-records-sdk/`。smithy-rs の codegen-server 0.1.40・`http-1x`・`publicConstrainedTypes: false`）と、castlist を呼ぶ crate（`crates/castlist-client/`。codegen-client 0.1.40 の `rust-client-codegen`。http 1 の形）と、message-records を呼ぶ crate（`crates/message-records-client/`。同じ `rust-client-codegen` を、`model/smithy-build.json` の `rust-client-codegen::message-records-client`（`<plugin>::<名>`）の名でもう 1 度使う）。castlist を呼ぶ crate は送り手を castlist に聞く処理（上の「送り手」）で、message-records を呼ぶ crate は人が打つ CLI（[CLI](../cli.html)）で使う。
+- 呼ぶ側の 2 つの crate の既定の features から、https の client（rustls・aws-lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。message-records が castlist を呼ぶのも、CLI が message-records を呼ぶのも同じ host の中の `http://` だけなので、TLS の crate を build しない。HTTP の client は、使う側が設定で渡す（TLS の無い HTTP/1.1。上の「送り手」）。castlist を 1 度呼べること・1 秒の時間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の castlist で止める。
+- 例（`@httpRequestTests`・`@httpResponseTests`）の id は、castlist の定義と 1 つの model に入るので重なれない。message-records の物は頭に `MessageRecords` を付ける。

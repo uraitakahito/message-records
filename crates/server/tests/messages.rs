@@ -1,7 +1,7 @@
 //! メッセージの記録（処理より先に書く）: 置く・書き足す PutMessage（`PUT /api/projects/{project}/messages/{id}`）と、
 //! 探す ListMessages（`GET /api/messages`）と、絞り込みの候補と件数 GetMessageFacets
 //! （`GET /api/messages/facets`）と、新着の知らせ（`event: message-record`）。
-//! pagetray は、roster が配ったメッセージの記録を写して見せるだけ（配らない・状態を自分で決めない）。
+//! message-records は、roster が配ったメッセージの記録を写して見せるだけ（配らない・状態を自分で決めない）。
 //! 決まりは docs/api-guide/src/guide.md（「API」のページ）の「メッセージの記録」。
 mod common;
 
@@ -129,7 +129,7 @@ async fn the_first_put_creates_and_the_next_appends() {
     assert_eq!(made["text"], "本文");
     assert_eq!(made["sentAt"], "2026-11-24T00:00:00Z");
     assert_eq!(made["state"], "waiting");
-    // 初めて受けた時刻と、最後に書き足された時刻は、置いた時は同じ（pagetray の今）。
+    // 初めて受けた時刻と、最後に書き足された時刻は、置いた時は同じ（message-records の今）。
     assert_eq!(made["createdAt"], made["updatedAt"]);
     assert!(made["createdAt"].as_str().unwrap().ends_with('Z'), "{made}");
 
@@ -201,7 +201,7 @@ async fn every_field_reads_back() {
             "2026-11-24T00:00:01.500Z".to_owned()
         )
     );
-    // どの状態も受ける（pagetray は状態の移りを見ない。見せるだけ）。
+    // どの状態も受ける（message-records は状態の移りを見ない。見せるだけ）。
     for (i, state) in [
         "waiting",
         "delivered",
@@ -1028,13 +1028,13 @@ async fn bad_list_arguments_are_refused() {
     assert!(json["nextToken"].is_string(), "{json}");
 }
 
-/// 探す SQL（`pagetray_server::search::message_plans()`。条件を 1 つずつと、重ねた物）が、messages を索引なしに端から読まない。
+/// 探す SQL（`message_records_server::search::message_plans()`。条件を 1 つずつと、重ねた物）が、messages を索引なしに端から読まない。
 /// 条件の無い一覧と nextToken は、送った時刻の索引（messages_sent）の順に読み、行を並べ替える一時の表を作らない。
 /// project の条件は、一意の索引（project と id）で引いてよい（引いた行は並べ替える）。
 #[tokio::test]
 async fn the_list_sql_reads_messages_by_an_index() {
     let app = App::start().await;
-    let plans = pagetray_server::search::message_plans();
+    let plans = message_records_server::search::message_plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     let ordered = ["plain", "oldest", "after", "after_oldest"];
     for name in ordered.iter().chain(&[

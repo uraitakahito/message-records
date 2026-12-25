@@ -6,7 +6,7 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use common::{remove_db, temp_db};
-use pagetray_server::db::{Db, OpenError};
+use message_records_server::db::{Db, OpenError};
 use sha2::{Digest, Sha256, Sha384};
 use sqlx::migrate::MigrateError;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};

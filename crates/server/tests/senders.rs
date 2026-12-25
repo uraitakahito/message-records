@@ -13,7 +13,7 @@ use common::castlist::{
 };
 use common::{App, error_type, json_request, message, message_uri, scalar};
 use http_body_util::BodyExt;
-use pagetray_server::castlist::Castlist;
+use message_records_server::castlist::Castlist;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -60,7 +60,7 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
             "resolvedAt": AS_OF,
         })
     );
-    // 答えた時刻（asOf）は、pagetray の残す字（24 字）で残す。
+    // 答えた時刻（asOf）は、message-records の残す字（24 字）で残す。
     assert_eq!(
         app.senders().await,
         [(
@@ -333,7 +333,7 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
     assert_eq!(fake.requests().len(), 10);
 }
 
-// --- castlist の居場所（PAGETRAY_CASTLIST_URL）---
+// --- castlist の居場所（MESSAGE_RECORDS_CASTLIST_URL）---
 
 const API: &str = "http://castlist.box:8080";
 
@@ -367,7 +367,7 @@ fn only_http_host_and_port_is_taken() {
         let api = Castlist::configure(Some(ng)).map(|_| ());
         assert!(
             api.as_ref()
-                .is_err_and(|e| e.contains("PAGETRAY_CASTLIST_URL") && e.contains(ng)),
+                .is_err_and(|e| e.contains("MESSAGE_RECORDS_CASTLIST_URL") && e.contains(ng)),
             "{ng}: {api:?}"
         );
     }

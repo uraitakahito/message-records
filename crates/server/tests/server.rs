@@ -1,4 +1,4 @@
-//! 受け入れの試験: 本物の binary（pagetray-server）を空いた port で起こし、HTTP で叩く（castlist の server の
+//! 受け入れの試験: 本物の binary（message-records-server）を空いた port で起こし、HTTP で叩く（castlist の server の
 //! tests/server.rs と同じ形）。守りの層の誤りの形・HEAD・本文の上限・backup・止め方・起きた行は、hyper を通した本物の答えでも見る。
 
 mod common;
@@ -71,7 +71,7 @@ fn 上限を_1_byte_超える本文は_payload_too_large_で断る() {
     // 本文まで送ると書く側が切られる）。
     let answer = server.send_text(&format!(
         "PUT /api/projects/p/messages/m-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        pagetray_server::MAX_BODY + 1
+        message_records_server::MAX_BODY + 1
     ));
     assert_eq!(answer.status, 413, "{}", answer.head);
     assert_eq!(
@@ -109,7 +109,7 @@ fn backup_は_置いた記録の入った_sqlite_の_file_を返す() {
     );
     assert_eq!(
         answer.header("content-disposition").as_deref(),
-        Some("attachment; filename=\"pages.db\"")
+        Some("attachment; filename=\"message-records.db\"")
     );
     assert!(
         answer.body.starts_with(b"SQLite format 3\0"),
@@ -226,7 +226,7 @@ fn 起きた行は版と待ち受ける所と_db_を出す() {
         .unwrap_or_else(|| panic!("{out}"));
     assert!(
         line.contains(&format!(
-            "pagetray {} listen=127.0.0.1:{} db={}",
+            "message-records {} listen=127.0.0.1:{} db={}",
             env!("CARGO_PKG_VERSION"),
             server.port,
             db.display()
@@ -239,17 +239,13 @@ fn 起きた行は版と待ち受ける所と_db_を出す() {
     remove_db(&db);
 }
 
-/// castlist を設定すると、起きた行に聞く先が出る。画面の link の頭（`PAGETRAY_CASTLIST_LINK_URL`）は、2.0.0 で画面と
-/// 一緒に無くしたので、書いてあっても読まず、出さない。
+/// castlist を設定すると、起きた行に聞く先が出る。
 #[test]
 fn castlist_を設定すると_起きた行に聞く先が出る() {
     let db = temp_db("start-castlist");
     let mut server = Server::start_with(
         &db,
-        &[
-            ("PAGETRAY_CASTLIST_URL", "http://127.0.0.1:8802"),
-            ("PAGETRAY_CASTLIST_LINK_URL", "http://localhost:8802"),
-        ],
+        &[("MESSAGE_RECORDS_CASTLIST_URL", "http://127.0.0.1:8802")],
     );
     let out = server.stdout();
     let line = out

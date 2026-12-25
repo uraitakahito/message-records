@@ -165,7 +165,7 @@ mod tests {
         (
             "out-unknown-operation",
             &[("url", "http://127.0.0.1:8801"), ("version", "2.0.0")],
-            "置き場（http://127.0.0.1:8801）が、この CLI（pagetray 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
+            "置き場（http://127.0.0.1:8801）が、この CLI（message-records 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
         ),
         // main.rs
         ("out-cannot-start", &[("error", "E")], "動かせない: E"),
@@ -193,7 +193,7 @@ mod tests {
         (
             "out-status-cli-version",
             &[("version", "2.0.0")],
-            "pagetray の版: 2.0.0",
+            "message-records の版: 2.0.0",
         ),
         (
             "out-backup-refused",
@@ -250,11 +250,6 @@ mod tests {
                 ("path", "/api/x"),
             ],
             "置き場が 404 NotFound を返した: GET /api/x",
-        ),
-        (
-            "out-no-delete",
-            &[],
-            "PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）",
         ),
     ];
 

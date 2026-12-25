@@ -1,7 +1,7 @@
 # 検索（Pagefind）の索引。ci/docs-build.sh が、docs/ の中で pagefind を起こす。
 # 日本語（/）と英語（/en/）を 1 度に索引にする。引く時は、開いているページの lang の索引が使われる。
 site: book
-# 本文だけを索引にする（上の帯の題「pagetray」を、結果の題にしないため）。
+# 本文だけを索引にする（上の帯の題「message-records」を、結果の題にしないため）。
 root_selector: main
 # 図の原文（Mermaid の字）と、図（Archify）の中の字は入れない（図の中身は、図の下の「図: …」の段落が言う）。
 exclude_selectors:

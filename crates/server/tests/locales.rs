@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use pagetray_server::i18n::{Lang, text_in};
+use message_records_server::i18n::{Lang, text_in};
 
 /// 訳の file の「鍵 → 文」。注（#）と空の行を除く（文は 1 行に書く決まり）。
 fn messages(lang: &str) -> BTreeMap<String, String> {
@@ -139,7 +139,11 @@ const JA: &[Copied] = &[
     ),
     ("guard-unreadable-body", &[], "本文が読めない"),
     ("logs-missing", &[], "記録の置き場が無い"),
-    ("internal", &[], "pagetray の中で失敗した（記録を見る）"),
+    (
+        "internal",
+        &[],
+        "message-records の中で失敗した（記録を見る）",
+    ),
     ("busy", &[], "混んでいる。少し待ってから送り直す"),
     // ここから下は、handler の文（AI-48 の段 P2 で鍵へ移した）。castlist に聞けない訳は、訳ごとに 1 文に分けた
     // （移す前は「castlist に聞けない（{訳}）。少し待ってから送り直す」に訳を埋めていた）。
@@ -227,7 +231,7 @@ const JA: &[Copied] = &[
     (
         "usage",
         &[],
-        "使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）",
+        "使い方: message-records-server（image の中では /message-records-server。環境変数 MESSAGE_RECORDS_DB・MESSAGE_RECORDS_LISTEN などで起きる。引数は取らない）",
     ),
 ];
 

@@ -1,6 +1,6 @@
 name: docs
 
-# docs/ のドキュメント（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。
+# docs/ のドキュメント（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/message-records/）に出す。
 #   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図が動くかを見るだけ（job docs）。出さない。
 #   - release の workflow（release.yml）が image と CLI を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
 #     tag の push では、ここは動かない。release の check・check-cli・push が落ちれば呼ばれず、出ていない版のドキュメントは出ない（t-kt48）。

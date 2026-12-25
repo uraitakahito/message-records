@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 定義（model/）から、server の骨（crates/pagetray-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
-# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）と、ドキュメントの「API」のページが読む OpenAPI
-# （docs/api-reference/pagetray.openapi.json）を作り直す。
+# 定義（model/）から、server の骨（crates/message-records-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
+# message-records を呼ぶ crate（crates/message-records-client/。人が打つ CLI が使う）と、ドキュメントの「API」のページが読む OpenAPI
+# （docs/api-reference/message-records.openapi.json）を作り直す。
 # 生成した物は repo に入れ、手で直さない。
 #   ci/gen.sh           castlist の定義（model/castlist/）を下の tag から取り直し、3 つの crate と OpenAPI を作り直して置き換える
 #   ci/gen.sh --check   castlist から取った定義が下の digest と合うか、作り直した物と入れてある物が同じかを見る（CI が流す）。違えば exit 1。
@@ -13,7 +13,7 @@
 #                       service から操作を外すことも壊す変わりとして止める（RemovedOperationBinding）。3.0.0 で 11 の操作を外した時に通ったのは、
 #                       古い定義を空として読んでいたため（AI-70 で直した。ci/test-gen-diff.sh が見る）
 #                       castlist から取った定義（model/castlist/）は、比べる tag と CASTLIST_TAG が同じなら比べる。
-#                       ai.common の変わりは pagetray の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは pagetray の API の変わりではない。
+#                       ai.common の変わりは message-records の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは message-records の API の変わりではない。
 #                       ai.castlist の項目の並べ替え（DANGER の ChangedMemberOrder。restJson1 の JSON には効かない。v1.0.0 から v2.3.1 に
 #                       ai.castlist#ActorRow の物が 1 つある）は、model/model/diff-suppressions.smithy の suppressions で外す（t-9j3q）。
 #                       その file は消さない（tag に入った後に消すと RemovedMetadata の DANGER で落ちる。やめる時は空の配列にする）。
@@ -21,7 +21,7 @@
 #                       CASTLIST_TAG を上げた時（比べる tag の CASTLIST_TAG と違う時）は、古い側の model/castlist/ を今の物に置き換えて比べ、
 #                       castlist の定義の差は比べない（castlist の版と review で見る。castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せない。t-2gjz）。
 #                       ただし、自分の定義が use する ai.common の形と、それが参照する形（1 段だけ）は、2 つの tag の common.smithy の
-#                       定義の字（doc の行を除く）を比べ、違えば落とす（置き換えで見えなくなる、pagetray の API に出る差を止める）
+#                       定義の字（doc の行を除く）を比べ、違えば落とす（置き換えで見えなくなる、message-records の API に出る差を止める）
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
 #                       model/smithy-build.json の Maven の依存か取り先（.maven.repositories）を変えたら流し、一緒に commit する
 #                       （Smithy の CLI が、取り先の並びの順に聞く）
@@ -74,7 +74,7 @@ JAR_MAX_TIME=120
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # 作る crate: 生成器の plugin の名（同じ plugin を 2 度使う物は、smithy-build.json の `<plugin>::<名>` の名）と、置き場。
-crates="rust-server-codegen:crates/pagetray-sdk rust-client-codegen:crates/castlist-client pagetray-client:crates/pagetray-client"
+crates="rust-server-codegen:crates/message-records-sdk rust-client-codegen:crates/castlist-client message-records-client:crates/message-records-client"
 check=false
 diff_mode=false
 lock_mode=false
@@ -185,7 +185,7 @@ arch=$(uname -m)
 [ "$arch" = arm64 ] && arch=aarch64
 platform="$os-$arch"
 want=$(sha_for "$platform") || ng "Smithy の CLI の無い platform: $platform"
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/pagetray-smithy/$SMITHY_VERSION-$platform"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/message-records-smithy/$SMITHY_VERSION-$platform"
 cli="$cache/smithy-cli-$platform"
 smithy="$cli/bin/smithy"
 # zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る（t-24ys。台帳 #1306）。
@@ -442,13 +442,13 @@ for pair in $crates; do
   if [ "$plugin" = rust-server-codegen ]; then
     { echo '#![allow(dead_code)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   fi
-  # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。pagetray が castlist を呼ぶのも、人が打つ CLI が
-  # pagetray を呼ぶのも、同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features
+  # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。message-records が castlist を呼ぶのも、人が打つ CLI が
+  # message-records を呼ぶのも、同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features
   # （rustls・default-https-client）も消す（TLS の crate を build せず、license の見張りにも入れない）。features を残すと、
   # workspace の member の features はみな Cargo.lock の解決に入るので、build しない古い rustls（0.21。features の
   # rustls が引く）の名が Cargo.lock に載り、GitHub の弱点の知らせと、Dependabot の上げられない回が出た（t-x5y5）。
   # HTTP の client は、使う側（crates/server・crates/cli）が設定で渡す。
-  if [ "$plugin" = rust-client-codegen ] || [ "$plugin" = pagetray-client ]; then
+  if [ "$plugin" = rust-client-codegen ] || [ "$plugin" = message-records-client ]; then
     manifest="$made/Cargo.toml"
     for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \
       'rustls = \["aws-smithy-runtime/tls-rustls"\]' \
@@ -477,23 +477,23 @@ for pair in $crates; do
 done
 # 7. OpenAPI（ドキュメントの「API」のページが読む。docs/src/development.md の「定義と生成」）。
 # 生成器 smithy-openapi（model/smithy-build.json の openapi）が作る 1 つの JSON を、字の並びを jq でそろえて
-# docs/api-reference/pagetray.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
-openapi_made="$build/smithy/source/openapi/Pagetray.openapi.json"
-openapi_out="$root/docs/api-reference/pagetray.openapi.json"
-[ -f "$openapi_made" ] || ng "OpenAPI が作られていない（model/build/smithy/source/openapi/Pagetray.openapi.json が無い）"
+# docs/api-reference/message-records.openapi.json に置く。crate と同じく repo に入れ、手で直さない。
+openapi_made="$build/smithy/source/openapi/MessageRecords.openapi.json"
+openapi_out="$root/docs/api-reference/message-records.openapi.json"
+[ -f "$openapi_made" ] || ng "OpenAPI が作られていない（model/build/smithy/source/openapi/MessageRecords.openapi.json が無い）"
 jq --indent 2 . "$openapi_made" >"$work/openapi.json" || ng "作った OpenAPI を JSON として読めない"
 if $check; then
   if ! diff "$work/openapi.json" "$openapi_out" >"$work/diff.txt" 2>&1; then
     head -50 "$work/diff.txt" >&2
-    echo "NG: docs/api-reference/pagetray.openapi.json が定義と合わない。ci/gen.sh を流して、作り直した物を commit する" >&2
+    echo "NG: docs/api-reference/message-records.openapi.json が定義と合わない。ci/gen.sh を流して、作り直した物を commit する" >&2
     bad=1
   else
-    echo "docs/api-reference/pagetray.openapi.json は定義（model/）と合っている"
+    echo "docs/api-reference/message-records.openapi.json は定義（model/）と合っている"
   fi
 else
   mkdir -p "$(dirname "$openapi_out")"
   cp "$work/openapi.json" "$openapi_out"
-  echo "作り直した: docs/api-reference/pagetray.openapi.json"
+  echo "作り直した: docs/api-reference/message-records.openapi.json"
 fi
 [ "$bad" = 0 ] || exit 1
 finish

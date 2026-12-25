@@ -1,5 +1,5 @@
 //! 出力の字の言語（AI-48）: stdout・stderr に出す文が、決めた言語で出る。同じ commit の server に向けて打つ。
-//! - 英語（`PAGETRAY_LANG=en`）: 置き場の断り・使い方の誤り・status・応えない置き場。
+//! - 英語（`MESSAGE_RECORDS_LANG=en`）: 置き場の断り・使い方の誤り・status・応えない置き場。
 //!   かなと漢字が無い（値として埋まる字を除く）。
 //! - 日本語: 行をまたぐ出力（status）の行の並びが、鍵へ移す前と同じ（1 行ごとの字は、src/i18n.rs の写しの表が見る）。
 #![allow(clippy::disallowed_methods)]
@@ -8,7 +8,7 @@ mod common;
 
 use common::{Ran, Server, canned, closed_url, run_with};
 
-const EN: &[(&str, &str)] = &[("PAGETRAY_LANG", "en")];
+const EN: &[(&str, &str)] = &[("MESSAGE_RECORDS_LANG", "en")];
 
 fn en(url: &str, args: &[&str]) -> Ran {
     run_with(url, args, EN, None)
@@ -36,7 +36,7 @@ fn 英語で_置き場の断りは_置き場の文を英語の枠に入れて出
     assert_eq!(ran.code, 1, "{}", ran.stderr);
     assert_eq!(
         ran.stderr,
-        "pagetray: The store did not answer that it is alive (503 Unavailable): Busy now\n"
+        "message-records: The store did not answer that it is alive (503 Unavailable): Busy now\n"
     );
     assert!(
         heads.recv().unwrap().contains("accept-language: en\r\n"),
@@ -61,7 +61,7 @@ fn 英語で_本物の_server_の英語の誤りが_英語の枠に入る() {
     );
     assert_eq!(
         ran.stderr,
-        "pagetray: The store returned 400 ValidationException: GET /api/messages?nextToken=ff\n"
+        "message-records: The store returned 400 ValidationException: GET /api/messages?nextToken=ff\n"
     );
     no_japanese(&ran.stdout);
 }
@@ -72,11 +72,11 @@ fn 英語で_使い方の誤り() {
     for (args, want) in [
         (
             &["api", "api/messages"][..],
-            "pagetray: The path must start with / (such as /api/messages): api/messages\n",
+            "message-records: The path must start with / (such as /api/messages): api/messages\n",
         ),
         (
             &["api", "/api/messages", "-f", "nope"],
-            "pagetray: Write --field as NAME=VALUE: nope\n",
+            "message-records: Write --field as NAME=VALUE: nope\n",
         ),
     ] {
         let ran = en(&s.url, args);
@@ -88,7 +88,7 @@ fn 英語で_使い方の誤り() {
         (ran.code, ran.stderr.as_str()),
         (
             2,
-            "pagetray: The store URL must start with http:// (only a store running on the same machine as this command is supported): ftp://127.0.0.1\n"
+            "message-records: The store URL must start with http:// (only a store running on the same machine as this command is supported): ftp://127.0.0.1\n"
         )
     );
 }
@@ -102,7 +102,7 @@ fn 英語で_status_と_応えない置き場() {
     assert_eq!(
         ran.stdout,
         format!(
-            "Store: {} (alive)\nServer version: {version}\npagetray version: {version}\n",
+            "Store: {} (alive)\nServer version: {version}\nmessage-records version: {version}\n",
             s.url
         )
     );
@@ -111,8 +111,9 @@ fn 英語で_status_と_応えない置き場() {
     let ran = en(&url, &["status"]);
     assert_eq!(ran.code, 3);
     assert!(
-        ran.stderr
-            .starts_with(&format!("pagetray: The store ({url}) does not respond: ")),
+        ran.stderr.starts_with(&format!(
+            "message-records: The store ({url}) does not respond: "
+        )),
         "{}",
         ran.stderr
     );
@@ -127,7 +128,7 @@ fn 日本語で_行をまたぐ出力の並びは_鍵へ移す前と同じ() {
     assert_eq!(
         ran.stdout,
         format!(
-            "置き場: {}（生きている）\nサーバーの版: {version}\npagetray の版: {version}\n",
+            "置き場: {}（生きている）\nサーバーの版: {version}\nmessage-records の版: {version}\n",
             s.url
         )
     );
