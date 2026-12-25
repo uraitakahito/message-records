@@ -37,7 +37,7 @@
     // NATS で続ける。volume を消すと、置かれたメッセージの記録が消える。起こし方は docs の「動かす」
     // （docs/src/run.md。https://uraitakahito.github.io/message-records/run.html）。
     // 5.0.0 で名を pagetray から message-records に替えた（AI-110）。環境の名は、roster の設定の同じ名の環境と項目を合わせるので、
-    // 入れ替えが済み、前の名の物を片付けるまで pagetray のまま。項目は新しい名と前の名を並べ、どちらで動いている間も守る。
+    // 前の名の volume を消すまで pagetray のまま。前の container pagetray.box は片付けで消し、その項目も外した（roster と同じ）。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
     // - 項目は命令の語で当て、末尾に * の語は前方一致（message-records-data* は volume の message-records-data-v1 と、
     //   -v の値 message-records-data-v1:/data に当たる。pagetray-data* は前の volume の pagetray-data-v2・pagetray-data-v1 に当たる）。
@@ -48,7 +48,6 @@
     "pagetray": {
       "guard": "tpm",
       // container の名は message-records.box（同じ network の container（lightboard）が DNS の domain box で名で引く）。
-      // 前の名 pagetray.box と、その前の名 pagetray の項目も残す（前の名で動かしている間と、前の名で起こし直す試みを止めるため）。
       "match": [
         "--name message-records.box",
         "container start message-records.box",
@@ -56,18 +55,6 @@
         "container kill message-records.box",
         "container delete message-records.box",
         "container rm message-records.box",
-        "--name pagetray.box",
-        "container start pagetray.box",
-        "container stop pagetray.box",
-        "container kill pagetray.box",
-        "container delete pagetray.box",
-        "container rm pagetray.box",
-        "--name pagetray",
-        "container start pagetray",
-        "container stop pagetray",
-        "container kill pagetray",
-        "container delete pagetray",
-        "container rm pagetray",
         "container volume delete message-records-data*",
         "container volume rm message-records-data*",
         "container volume delete pagetray-data*",
