@@ -1,12 +1,12 @@
 //! 操作に共通の誤りの作り方（castlist の server の crates/server/src/errors.rs と同じ形）。
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use pagetray_sdk::error::{
+use message_records_sdk::error::{
     GetMessageFacetsError, InternalError, ListMessagesError, PutMessageError, Unavailable,
     ValidationException,
 };
 
-use pagetray_sdk::model::ValidationExceptionField;
+use message_records_sdk::model::ValidationExceptionField;
 
 use crate::db::WriteError;
 use crate::i18n::text;

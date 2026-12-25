@@ -1,7 +1,7 @@
 //! 新着の知らせ（SSE。`GET /api/events`。手の道）。メッセージの記録を置く・書き足すたび（替わらなかった時も）に、その記録を
 //! 1 件送る。
 //!
-//! - 中身は、API の答えと同じ camelCase の記録（`ai.pagetray#Message`）。
+//! - 中身は、API の答えと同じ camelCase の記録（`ai.messagerecords#Message`）。
 //! - event の名は `message-record`（`message` にはしない。EventSource の既定の event の型と同じ名で、名の無い event と
 //!   同じ受け手に届くため）。2.x にあったページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・`review`）は、
 //!   3.0.0 で artifact-shelf に移した。
@@ -15,7 +15,7 @@ use aws_smithy_types::DateTime;
 use aws_smithy_types::date_time::Format;
 use axum::extract::State;
 use axum::response::sse::{Event, KeepAlive, Sse};
-use pagetray_sdk::model::{Message, Sender};
+use message_records_sdk::model::{Message, Sender};
 use serde_json::{Map, Value, json};
 use tokio::sync::broadcast;
 use tokio_stream::wrappers::BroadcastStream;

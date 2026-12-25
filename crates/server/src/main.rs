@@ -1,10 +1,10 @@
-//! pagetray の server を起こす binary（`pagetray-server`）。release の image（Containerfile）に /pagetray-server の名で入る。
+//! message-records の server を起こす binary（`message-records-server`）。release の image（Containerfile）に /message-records-server の名で入る。
 //! 手で動かして見るのにも使う（本物の binary を起こす試験は tests/server.rs など）。
 //!
-//! - `PAGETRAY_DB`（既定 `/data/pages.db`）を開き、`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）で待ち受ける。
-//! - castlist の設定（`PAGETRAY_CASTLIST_URL`）の形が違う時は、記録の置き場も DB も作らずに、
-//!   stderr に訳を書いて 1 で終わる。
-//! - 記録の置き場は DB の隣の `logs/`（[`pagetray_server::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
+//! - `MESSAGE_RECORDS_DB`（既定 `/data/message-records.db`）を開き、`MESSAGE_RECORDS_LISTEN`（既定 `0.0.0.0:8080`）で待ち受ける。
+//! - castlist の設定（`MESSAGE_RECORDS_CASTLIST_URL`）の形が違う時と、server が前の名（pagetray。5.0.0 で替えた）で
+//!   読んでいた環境変数（[`OLD_NAMES`]）が付いている時は、記録の置き場も DB も作らずに、stderr に訳を書いて 1 で終わる。
+//! - 記録の置き場は DB の隣の `logs/`（[`message_records_server::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる
 //!   （待つのは [`SHUTDOWN_WAIT`] まで）。
 use std::future::IntoFuture;
@@ -13,10 +13,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use pagetray_server::castlist::Castlist;
-use pagetray_server::db::Db;
-use pagetray_server::runlog::{self, RunLog};
-use pagetray_server::{Config, REQUEST_TIMEOUT, app_with};
+use message_records_server::castlist::Castlist;
+use message_records_server::db::Db;
+use message_records_server::runlog::{self, RunLog};
+use message_records_server::{Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
 
@@ -24,15 +24,24 @@ use tokio_util::sync::CancellationToken;
 async fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !args.is_empty() {
-        eprintln!("{}", pagetray_server::usage());
+        eprintln!("{}", message_records_server::usage());
         return ExitCode::from(2);
     }
-    let path = PathBuf::from(env_or("PAGETRAY_DB", "/data/pages.db"));
+    // 前の名の環境変数は読まない。黙って既定の DB の path で起きると、前の名で DB を指していた起こし方が空の DB で動くので、止める。
+    let old = old_names(std::env::vars_os().filter_map(|(name, _)| name.into_string().ok()));
+    if !old.is_empty() {
+        eprintln!(
+            "message-records: 前の名の環境変数（{}）は、5.0.0 から読まない。MESSAGE_RECORDS_ で始まる名に替えてから起こす",
+            old.join("・")
+        );
+        return ExitCode::FAILURE;
+    }
+    let path = PathBuf::from(env_or("MESSAGE_RECORDS_DB", "/data/message-records.db"));
     // 形の違う castlist の設定は、記録の置き場も DB も作らずに断る（castlist の URL が無ければ、付随する id だけを残す）。
     let castlist = match Castlist::from_env() {
         Ok(castlist) => castlist,
         Err(e) => {
-            eprintln!("pagetray: {e}");
+            eprintln!("message-records: {e}");
             return ExitCode::FAILURE;
         }
     };
@@ -47,13 +56,13 @@ async fn main() -> ExitCode {
     match serve(&path, castlist, &log).await {
         Ok(()) => {
             log.stopped();
-            tracing::info!("pagetray stopped");
+            tracing::info!("message-records stopped");
             ExitCode::SUCCESS
         }
         Err(e) => {
             // 誤りで終わった印を残す。残さないと、次の起動で SIGKILL と見分けられない。
             log.failed(&e.to_string());
-            tracing::error!("pagetray: {e}");
+            tracing::error!("message-records: {e}");
             ExitCode::FAILURE
         }
     }
@@ -65,7 +74,7 @@ async fn serve(
     castlist: Option<Castlist>,
     log: &RunLog,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let listen = env_or("PAGETRAY_LISTEN", "0.0.0.0:8080");
+    let listen = env_or("MESSAGE_RECORDS_LISTEN", "0.0.0.0:8080");
     // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視する。
     // 合図が来たら新しい問い合わせを断り、新着の知らせの流れを閉じ（閉じないと、聞き手が切るまで待ち続ける）、
     // 走っている物を終えてから閉じる。
@@ -81,7 +90,7 @@ async fn serve(
     let listener = tokio::net::TcpListener::bind(&listen).await?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
     tracing::info!(
-        "pagetray {} listen={} db={}{}",
+        "message-records {} listen={} db={}{}",
         env!("CARGO_PKG_VERSION"),
         listener.local_addr()?,
         path.display(),
@@ -136,4 +145,18 @@ const SHUTDOWN_WAIT: Duration = Duration::from_secs(3);
 
 fn env_or(name: &str, default: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| default.to_owned())
+}
+
+/// server が前の名（pagetray）で読んでいた環境変数（5.0.0 で `MESSAGE_RECORDS_*` に替えた）。CLI の前の名
+/// （`PAGETRAY_URL`・`PAGETRAY_LANG`・`PAGETRAY_NO_DELETE`）は見ない。roster がメンバーの shell に付けて渡すので、
+/// その shell から起こした時に止まらないように。
+const OLD_NAMES: [&str; 3] = ["PAGETRAY_CASTLIST_URL", "PAGETRAY_DB", "PAGETRAY_LISTEN"];
+
+/// 付いている環境変数の名のうち、[`OLD_NAMES`] に当たる物を並べて返す。
+fn old_names(names: impl Iterator<Item = String>) -> Vec<String> {
+    let mut old: Vec<String> = names
+        .filter(|name| OLD_NAMES.contains(&name.as_str()))
+        .collect();
+    old.sort();
+    old
 }

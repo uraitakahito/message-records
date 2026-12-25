@@ -1,15 +1,15 @@
 //! メッセージの記録: 置く・書き足す（PutMessage。`PUT /api/projects/{project}/messages/{id}`）と、探す（ListMessages。
 //! `GET /api/messages`）と、絞り込みの候補と件数（GetMessageFacets。`GET /api/messages/facets`）。
 //!
-//! pagetray は、ほかの道具（roster）が配ったメッセージの「誰が誰に何を送り、いつ届いたか」を写して見せるだけ。
+//! message-records は、ほかの道具（roster）が配ったメッセージの「誰が誰に何を送り、いつ届いたか」を写して見せるだけ。
 //! 配らず、時刻を比べて状態を決めず、期限を持たない（状態は、呼ぶ側が書いた字をそのまま残す）。
 //! 値の形（字の長さ・名の形・状態の字）は定義が見てあるので、ここでは定義の形では言えない決まりを見る。
 use std::sync::Arc;
 
-use pagetray_sdk::error::{GetMessageFacetsError, ListMessagesError, PutMessageError};
-use pagetray_sdk::input::{GetMessageFacetsInput, ListMessagesInput, PutMessageInput};
-use pagetray_sdk::model::FacetCount;
-use pagetray_sdk::output::{GetMessageFacetsOutput, ListMessagesOutput, PutMessageOutput};
+use message_records_sdk::error::{GetMessageFacetsError, ListMessagesError, PutMessageError};
+use message_records_sdk::input::{GetMessageFacetsInput, ListMessagesInput, PutMessageInput};
+use message_records_sdk::model::FacetCount;
+use message_records_sdk::output::{GetMessageFacetsOutput, ListMessagesOutput, PutMessageOutput};
 
 use crate::castlist::Castlist;
 use crate::checks::{ask, check, is_dot, stamp_of};

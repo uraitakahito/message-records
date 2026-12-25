@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# release に付ける CLI（pagetray。macOS・arm64）を作る。CI の job `cli` と release の workflow の `check-cli` が、同じこの script を使う。
-#   ci/build-cli.sh          macOS の arm64 の binary を作る: target/aarch64-apple-darwin/release/pagetray
-#   ci/build-cli.sh --host   打った機械の OS・CPU の binary を作る: target/release/pagetray
+# release に付ける CLI（message-records。macOS・arm64）を作る。CI の job `cli` と release の workflow の `check-cli` が、同じこの script を使う。
+#   ci/build-cli.sh          macOS の arm64 の binary を作る: target/aarch64-apple-darwin/release/message-records
+#   ci/build-cli.sh --host   打った機械の OS・CPU の binary を作る: target/release/message-records
 #                            （版を --version で見て、CLI の試験で打つ物。macOS の binary は Linux では動かないため）
 #
 # macOS の binary も Linux の runner で作る（GitHub の macOS の runner は取り合いで、付かずに止まることがあるので使わない）。
@@ -17,12 +17,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export RUSTFLAGS="--remap-path-prefix=$HOME=/h --remap-path-prefix=$PWD=/src"
-# 出す CLI は crates/cli（package pagetray・binary pagetray）。
+# 出す CLI は crates/cli（package message-records・binary message-records）。
 if [ "${1:-}" = "--host" ]; then
-  cargo build --release --locked -p pagetray
-  echo "作った: target/release/pagetray"
+  cargo build --release --locked -p message-records
+  echo "作った: target/release/message-records"
 else
   export MACOSX_DEPLOYMENT_TARGET=11.0
-  cargo zigbuild --release --locked -p pagetray --target aarch64-apple-darwin
-  echo "作った: target/aarch64-apple-darwin/release/pagetray"
+  cargo zigbuild --release --locked -p message-records --target aarch64-apple-darwin
+  echo "作った: target/aarch64-apple-darwin/release/message-records"
 fi

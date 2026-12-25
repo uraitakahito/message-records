@@ -17,7 +17,8 @@ fn status_reports_the_server_version() {
         ran.stdout
     );
     assert!(
-        ran.stdout.contains(&format!("pagetray の版: {version}")),
+        ran.stdout
+            .contains(&format!("message-records の版: {version}")),
         "{}",
         ran.stdout
     );
@@ -32,7 +33,8 @@ fn status_reports_the_server_version() {
 
 #[test]
 fn a_store_that_is_down_exits_3() {
-    let backup = std::env::temp_dir().join(format!("pagetray-{}-down.db", std::process::id()));
+    let backup =
+        std::env::temp_dir().join(format!("message-records-{}-down.db", std::process::id()));
     for args in [
         &["status"][..],
         &["api", "/api/messages"],
@@ -110,11 +112,11 @@ fn completion_scripts_name_the_command() {
     for shell in ["bash", "zsh", "fish"] {
         let ran = s.run(&["completion", shell]);
         assert_eq!(ran.code, 0, "{shell}");
-        assert!(ran.stdout.contains("pagetray"), "{shell}");
+        assert!(ran.stdout.contains("message-records"), "{shell}");
     }
     assert_eq!(
         s.run(&["--version"]).stdout,
-        format!("pagetray {}\n", env!("CARGO_PKG_VERSION"))
+        format!("message-records {}\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -140,8 +142,8 @@ fn every_command_is_in_the_book() {
     assert_eq!(top, ["status", "backup", "api", "completion"], "{top:?}");
     for command in top {
         assert!(
-            section.contains(&format!("`pagetray {command}")),
-            "docs/src/cli.md に pagetray {command} が無い"
+            section.contains(&format!("`message-records {command}")),
+            "docs/src/cli.md に message-records {command} が無い"
         );
     }
 }

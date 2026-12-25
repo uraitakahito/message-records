@@ -43,7 +43,7 @@ libs=$(printf '%s\n' "$info" | sed -n 's/^dylib: //p' | LC_ALL=C sort)
 
 # --- 3. 版 ---
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../Cargo.toml" | head -1)
-want="pagetray $version"
+want="message-records $version"
 got=$("$host" --version)
 [ "$got" = "$want" ] || ng "--version が「${got}」（Cargo.toml の版なら「${want}」）"
 LC_ALL=C grep -a -q -F "$version" "$binary" || ng "macOS の binary に、版の字「${version}」が無い"

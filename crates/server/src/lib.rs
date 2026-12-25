@@ -1,6 +1,6 @@
-//! pagetray の server。
+//! message-records の server。
 //!
-//! 定義（model/）から作った骨（crates/pagetray-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
+//! 定義（model/）から作った骨（crates/message-records-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 手の道（Smithy の定義の外）の新着の知らせ（[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。
 //! 画面は無い（2.0.0 で外した。画面は callboard が持つ）。
 //! 起こす binary（src/main.rs）は、記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
@@ -29,9 +29,9 @@ use std::time::Duration;
 use axum::Router;
 use axum::middleware;
 use axum::routing::get;
-use pagetray_sdk::error::GetHealthError;
-use pagetray_sdk::output::GetHealthOutput;
-use pagetray_sdk::{Pagetray, PagetrayConfig};
+use message_records_sdk::error::GetHealthError;
+use message_records_sdk::output::GetHealthOutput;
+use message_records_sdk::{MessageRecords, MessageRecordsConfig};
 use tokio_util::sync::CancellationToken;
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
@@ -82,7 +82,7 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
     let events = Events::new(config.closing.clone());
     // 送り手の古い名で来た要求の数（`/healthz` が答える）。
     let legacy = Legacy::default();
-    let generated = Pagetray::builder(PagetrayConfig::builder().build())
+    let generated = MessageRecords::builder(MessageRecordsConfig::builder().build())
         .get_health({
             let legacy = legacy.clone();
             move |input| get_health(legacy.clone(), input)
@@ -146,7 +146,7 @@ pub fn usage() -> String {
 
 async fn get_health(
     legacy: Legacy,
-    _input: pagetray_sdk::input::GetHealthInput,
+    _input: message_records_sdk::input::GetHealthInput,
 ) -> Result<GetHealthOutput, GetHealthError> {
     Ok(GetHealthOutput {
         status: "ok".to_owned(),

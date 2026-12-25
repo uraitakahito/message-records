@@ -5,7 +5,7 @@
 //!
 //! | 字 | 鍵 | 例 |
 //! |---|---|---|
-//! | いちばん上の命令の説明 | `help-pagetray` | |
+//! | いちばん上の命令の説明 | `help-message-records` | |
 //! | 命令の説明 | `help-<命令の道>` | `help-backup` |
 //! | 引数の説明 | `help-<命令の道>-<引数の id>`（いちばん上の命令の引数は `help-<引数の id>`） | `help-backup-output`・`help-url` |
 //! | 引数の値の名 | `value-<引数の id>`（この鍵が在る引数だけ差し替える。命令によらない） | `value-output` |
@@ -280,7 +280,11 @@ mod tests {
             }
         }
         for lang in [Lang::En, Lang::Ja] {
-            check(&localize(crate::Cli::command(), lang), lang, "pagetray");
+            check(
+                &localize(crate::Cli::command(), lang),
+                lang,
+                "message-records",
+            );
         }
     }
 }

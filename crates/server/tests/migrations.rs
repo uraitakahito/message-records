@@ -6,7 +6,7 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use common::{remove_db, temp_db};
-use pagetray_server::db::{Db, OpenError};
+use message_records_server::db::{Db, OpenError};
 use sha2::{Digest, Sha256, Sha384};
 use sqlx::migrate::MigrateError;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
@@ -255,7 +255,7 @@ async fn a_database_from_1_0_gets_the_messages_table_and_loses_the_page_tables()
     remove_db(&path);
 }
 
-/// pagetray 2.1.x の DB（移行は 0001 と 0002）に、ページ・file・見た物・消した番号・メッセージの記録・送り手の行があっても、
+/// message-records 2.1.x の DB（移行は 0001 と 0002）に、ページ・file・見た物・消した番号・メッセージの記録・送り手の行があっても、
 /// 開く時に 0003 を当てて、ページと file の表（[`DROPPED`]）と索引を落とす（続けて 0004 も当てる）。メッセージの記録と送り手（ページや file だけが
 /// 指していた行も）は、そのまま残る。外のキーも崩れない。
 #[tokio::test]
@@ -342,7 +342,7 @@ async fn a_database_from_2_1_drops_pages_and_files_and_keeps_messages_and_sender
     remove_db(&path);
 }
 
-/// pagetray 3.x の DB（移行は 0001〜0003）に送り手とメッセージの記録の行があっても、開く時に 0004 を当てて、送り手の列の名を
+/// message-records 3.x の DB（移行は 0001〜0003）に送り手とメッセージの記録の行があっても、開く時に 0004 を当てて、送り手の列の名を
 /// `actor_*` から `session_*` に替える。行の数と中身は替わらず、索引は `senders_actor` から `senders_session` に替わり、
 /// 書き換えを断る trigger も残る。外のキーも崩れない。
 #[tokio::test]

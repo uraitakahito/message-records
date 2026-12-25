@@ -1,5 +1,5 @@
 LICENSE
-pagetray
-pagetray.third-party.txt
+message-records
+message-records.third-party.txt
 rust-std-COPYRIGHT.html
 third-party-holders.txt

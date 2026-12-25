@@ -30,45 +30,22 @@ fn two_messages(s: &Server) {
 
 /// 試験ごとの、一時の file の path。
 fn temp(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("pagetray-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("message-records-{}-{name}", std::process::id()))
 }
 
-/// `PAGETRAY_NO_DELETE` が付いていれば、`api` の DELETE は置き場に頼まずに止まる（3.0.0 で消す操作は無くなったが、
-/// 消す道を呼ばせない決まりとして残す）。読む・置くは止まらない。空と 0 は、付いていない扱い。
+/// `api` の DELETE は、置き場までそのまま届く（消す操作は 3.0.0 で無くなったので、置き場が断る。GET のある道は 405）。
+/// 前の pagetray の CLI は、`PAGETRAY_NO_DELETE` で DELETE を止めていたが、守る物が無いので 5.0.0 で外した。
 #[test]
-fn no_delete_in_the_environment_stops_api_deletes() {
+fn api_deletes_reach_the_server_which_refuses_them() {
     let s = Server::start();
-    let env = [("PAGETRAY_NO_DELETE", "1")];
-    for args in [
-        vec!["api", "-X", "DELETE", "/api/messages", "-f", "project=p"],
-        vec![
-            "api",
-            "--method",
-            "delete",
-            "/api/messages",
-            "-f",
-            "project=p",
-        ],
-    ] {
-        let ran = run_with(&s.url, &args, &env, None);
-        assert_eq!(ran.code, 1, "{args:?}");
-        assert!(ran.stderr.contains("PAGETRAY_NO_DELETE"), "{}", ran.stderr);
-        assert_eq!(ran.stdout, "", "{args:?}");
-    }
-    assert_eq!(
-        run_with(&s.url, &["api", "/api/messages"], &env, None).code,
-        0
-    );
-    // 付いていなければ、置き場まで届く（消す操作は無いので、置き場が断る。GET のある道は 405）。
     let ran = run_with(
         &s.url,
         &["api", "-X", "DELETE", "/api/messages"],
-        &[("PAGETRAY_NO_DELETE", "0")],
+        &[("PAGETRAY_NO_DELETE", "1")],
         None,
     );
     assert_eq!(ran.code, 1, "{}", ran.stderr);
     assert!(ran.stderr.contains("405"), "{}", ran.stderr);
-    assert!(!ran.stderr.contains("PAGETRAY_NO_DELETE"), "{}", ran.stderr);
 }
 
 #[test]
@@ -353,7 +330,7 @@ fn backup_stopped_by_a_signal_leaves_no_partial_file() {
         let child = Command::new(common::binary())
             .args(["backup", "-o", file.to_str().unwrap()])
             .env_clear()
-            .env("PAGETRAY_URL", &url)
+            .env("MESSAGE_RECORDS_URL", &url)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()

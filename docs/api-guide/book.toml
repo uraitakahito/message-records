@@ -2,7 +2,7 @@
 # ci/docs-build.sh が日本語と英語（MDBOOK_BOOK__LANGUAGE=en）の Markdown を作り、api-reference の guide.md に置く。
 # Redoc がそれを OpenAPI の頭の説明として描く（docs/api-reference/init.js）。訳はドキュメントと同じ ../po/en.po。
 [book]
-title = "pagetray API"
+title = "message-records API"
 language = "ja"
 src = "src"
 

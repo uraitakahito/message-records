@@ -1,13 +1,13 @@
-題: pagetray とまわりの道具
-帯 mq: メッセージを配る（pagetray の外）
+題: message-records とまわりの道具
+帯 mq: メッセージを配る（message-records の外）
 帯 store: 記録の写しを持つ
 帯 view: 記録を見る
 箱 mq.from: roster | 送り手の側 | 今 | @0
 箱 mq.nats: NATS | JetStream | 今 | @1
 箱 mq.to: roster | 受け手の側 | 今 | @2
-箱 store.srv: pagetray.box | 127.0.0.1:8806 | 新 | @1
-箱 store.db: SQLite | pagetray-data-v2 | 今 | @2
-箱 view.cb: callboard | /messages の画面 | 今 | @1
+箱 store.srv: message-records.box | 127.0.0.1:8806 | 新 | @1
+箱 store.db: SQLite | message-records-data-v1 | 今 | @2
+箱 view.cb: lightboard | /messages の画面 | 今 | @1
 線 mq.from -> mq.nats: 送る
 線 mq.nats -> mq.to: 配る
 線 mq.from -> store.srv: 写し（送った）

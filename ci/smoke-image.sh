@@ -12,7 +12,7 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 image=$1
-name=pagetray-smoke
+name=message-records-smoke
 url=http://127.0.0.1:8806
 tmp=${RUNNER_TEMP:-/tmp}
 
@@ -120,7 +120,9 @@ curl -fsS -X POST -H 'Content-Type: text/html' --data-binary '<title>prev</title
   | jq -e '.n == "1" and .path == "/ci/K-1/result-1.html"' >/dev/null
 docker stop "$name-prev" >/dev/null
 docker rm "$name-prev" >/dev/null
-docker run -d --name "$name-next" -p 127.0.0.1:8806:8080 -v "$name-prev-data:/data" "$image"
+# 前の版（前の名 pagetray）は /data/pages.db に書く。5.0.0 の既定の file の名（message-records.db）では空の DB を開いて
+# 何も確かめないので、file を名指す（上げる時は、run.md の「5.0.0 に上げる」で file の名ごと写す）。
+docker run -d --name "$name-next" -p 127.0.0.1:8806:8080 -v "$name-prev-data:/data" -e MESSAGE_RECORDS_DB=/data/pages.db "$image"
 up
 # ページは落とした（道も無い）。メッセージの記録は置ける。
 test "$(code "$url/api/pages?project=ci")" = 404

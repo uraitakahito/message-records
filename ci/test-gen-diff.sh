@@ -20,7 +20,7 @@ finish() {
 }
 trap 'status=$?; rm -rf "$work"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 # repo ごとに違う所: 書き替える定義の file と、壊す変わり 3 つの書き替え（perl の s///。1 つ目に当たった所だけ替える）。
-model=model/model/pagetray.smithy
+model=model/model/message-records.smithy
 add_required='s/(\noperation GetHealth \{\n    input := \{)\}/$1\n        \@required\n        addedForTest: String\n    }/'
 change_type='s/(\n        status): String\n/$1: Integer\n/'
 remove_operation='s/(\n    operations: \[\n        GetHealth\n)        \w+\n/$1/'

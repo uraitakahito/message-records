@@ -8,7 +8,7 @@ name: release
 #   - docs: push が通った時だけ、docs の workflow（docs.yml）を呼び、ドキュメントを GitHub Pages に出す
 # とする。確かめが 1 つでも落ちれば、push は動かず、何も外に出ない（ドキュメントも、出ていない版の物は出さない）。image も CLI も手で出さない（docs/src/release.md の「release を出す」）。
 #
-# image は server（crates/server）の Containerfile で作り、API の形で動くかを見る。release に付ける CLI は crates/cli（binary pagetray）。
+# image は server（crates/server）の Containerfile で作り、API の形で動くかを見る。release に付ける CLI は crates/cli（binary message-records）。
 # tag に「-rc.」の付く物（v<版>-rc.<n>）は、GitHub の pre-release にする。
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
       # label は、もう public な値の 3 つだけ（ci/check-image.sh が名を突き合わせる）。ARG・--build-arg・--secret は使わない。
       - name: image を作る
         run: |
-          docker build --provenance=false --sbom=false -f Containerfile -t pagetray:release \
+          docker build --provenance=false --sbom=false -f Containerfile -t message-records:release \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.version=${GITHUB_REF_NAME#v}" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
@@ -63,13 +63,13 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/out"
-          ci/check-image.sh pagetray:release | tee "$RUNNER_TEMP/out/image-report.md"
+          ci/check-image.sh message-records:release | tee "$RUNNER_TEMP/out/image-report.md"
       - name: 空の image の中で起き、API で置いて読めて、断る答えが restJson1 の形で、止めて起こし直しても残るか
-        run: ci/smoke-image.sh pagetray:release
+        run: ci/smoke-image.sh message-records:release
       - name: 確かめた image を file にする
         id: save
         run: |
-          docker save pagetray:release | gzip > "$RUNNER_TEMP/out/image.tar.gz"
+          docker save message-records:release | gzip > "$RUNNER_TEMP/out/image.tar.gz"
           echo "sha256=$(sha256sum "$RUNNER_TEMP/out/image.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -123,14 +123,14 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/out"
-          ci/check-cli.sh target/aarch64-apple-darwin/release/pagetray target/release/pagetray | tee "$RUNNER_TEMP/out/cli-report.md"
+          ci/check-cli.sh target/aarch64-apple-darwin/release/message-records target/release/message-records | tee "$RUNNER_TEMP/out/cli-report.md"
       - name: 同じ source の host の binary を、同じ commit のサーバーに向けて打つ
-        run: PAGETRAY_TEST_BIN="$PWD/target/release/pagetray" cargo test --locked -p pagetray
+        run: MESSAGE_RECORDS_TEST_BIN="$PWD/target/release/message-records" cargo test --locked -p message-records
       - name: 確かめた macOS の binary を tar にする（中身の一覧と持ち主も見る）
         id: pack
         run: |
-          ci/pack-cli.sh target/aarch64-apple-darwin/release/pagetray "$GITHUB_REF_NAME" "$RUNNER_TEMP/out"
-          echo "sha256=$(cut -d' ' -f1 "$RUNNER_TEMP/out/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256")" >> "$GITHUB_OUTPUT"
+          ci/pack-cli.sh target/aarch64-apple-darwin/release/message-records "$GITHUB_REF_NAME" "$RUNNER_TEMP/out"
+          echo "sha256=$(cut -d' ' -f1 "$RUNNER_TEMP/out/message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checked-cli
@@ -165,8 +165,8 @@ jobs:
           WANT_CLI: ${{ needs.check-cli.outputs.sha256 }}
         run: |
           echo "$WANT  out/image.tar.gz" | sha256sum -c -
-          echo "$WANT_CLI  cli/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz" | sha256sum -c -
-          (cd cli && sha256sum -c "pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256")
+          echo "$WANT_CLI  cli/message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz" | sha256sum -c -
+          (cd cli && sha256sum -c "message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256")
           gunzip -c out/image.tar.gz | docker load
       - name: ghcr.io に置く（同じ tag が無いと分かった時だけ）
         id: push
@@ -175,7 +175,7 @@ jobs:
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           ci/check-image-absent.sh "$IMAGE:$GITHUB_REF_NAME"
-          docker tag pagetray:release "$IMAGE:$GITHUB_REF_NAME"
+          docker tag message-records:release "$IMAGE:$GITHUB_REF_NAME"
           docker push "$IMAGE:$GITHUB_REF_NAME"
           digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_REF_NAME" | grep -m1 "^$IMAGE@" | cut -d@ -f2)
           test -n "$digest"
@@ -184,7 +184,7 @@ jobs:
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
-          docker rmi "$IMAGE:$GITHUB_REF_NAME" pagetray:release
+          docker rmi "$IMAGE:$GITHUB_REF_NAME" message-records:release
           docker pull "$IMAGE@$DIGEST"
           docker logout ghcr.io
       - name: release を作る
@@ -205,7 +205,7 @@ jobs:
             echo
             cat out/image-report.md
             echo
-            echo "CLI（macOS・arm64）: \`pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz\`"
+            echo "CLI（macOS・arm64）: \`message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz\`"
             echo
             echo "sha256: \`$CLI_SHA256\`"
             echo
@@ -216,8 +216,8 @@ jobs:
           prerelease=()
           case "$GITHUB_REF_NAME" in *-rc.*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${prerelease[@]}" \
-            "cli/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz" \
-            "cli/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256"
+            "cli/message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz" \
+            "cli/message-records-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256"
   docs:
     # ドキュメントは、image と CLI を置き release を作れた時だけ出す。push が落ちれば呼ばない（t-kt48）。
     # 呼ばれる側の job deploy が pages・id-token を使うので、ここで渡す（呼ばれる側は、ここで渡した物より広くはなれない）。

@@ -1,7 +1,7 @@
 //! DB のメッセージの記録の行（[`crate::db::MessageRow`]）を、定義の `Message` にする（ListMessages の行・PutMessage の答え・
 //! 新着の知らせで同じ形。[`message`]・[`put_message_output`]）。送り手の欄は、ある時だけ。
-use pagetray_sdk::model::{Message, Sender, SessionSummary};
-use pagetray_sdk::output::PutMessageOutput;
+use message_records_sdk::model::{Message, Sender, SessionSummary};
+use message_records_sdk::output::PutMessageOutput;
 
 use crate::datetime;
 use crate::db::MessageRow;
