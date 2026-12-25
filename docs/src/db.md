@@ -78,8 +78,8 @@ erDiagram
 | `route_id` | text | 可 | 道の id（API の `routeId`。道を開いた頼みの id。4.2.0 の移行 `0006_message_route.sql` で足した列で、前の行と、書かずに置いた物は空。下の 4 つの列もみな同じ）。記録がまだ空の時だけ入れる |
 | `cause_id` | text | 可 | 元の頼みの id（API の `causeId`。この送りを出す元になった頼み）。記録がまだ空の時だけ入れる |
 | `cause_by` | text | 可 | 道への入り方（API の `causeBy`。`opened`・`reply`・`named`・`picked`・`outside`。形は API が見る）。記録がまだ空の時だけ入れる |
-| `relayed_at` | text | 可 | `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（API の `relayedAt`。送った後の書き足しで入る）。記録がまだ空の時だけ入れる |
-| `pm_input_at` | text | 可 | `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（API の `pmInputAt`）。記録がまだ空の時だけ入れる |
+| `relayed_at` | text | 可 | `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（API の `relayedAt`。送った後の書き足しで入る）。記録がまだ空の時だけ入れる |
+| `ceo_input_at` | text | 可 | `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（API の `ceoInputAt` と、前の名 `pmInputAt`）。記録がまだ空の時だけ入れる。5.1.0 の移行 `0007_ceo_input_at.sql` が、前の名 `pm_input_at` から名を替えた（値は動かさない） |
 
 - 主キー: `(id)`
 - 一意: `(project, message_id)`

@@ -90,5 +90,10 @@ pub fn ser_message(
             .key("pmInputAt")
             .date_time(var_13, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
+    if let Some(var_14) = &input.ceo_input_at {
+        object
+            .key("ceoInputAt")
+            .date_time(var_14, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
     Ok(())
 }

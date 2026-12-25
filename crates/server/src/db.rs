@@ -60,14 +60,14 @@ fn route_fits(row: &MessageRow) -> bool {
     row.cause_by.as_deref() != Some("outside") || (row.route_id.is_none() && row.cause_id.is_none())
 }
 
-/// メッセージの道の欄（4.2.0。API の `routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`）。時刻は形を見た字。
+/// メッセージの道の欄（4.2.0。API の `routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`（前の名 `pmInputAt`））。時刻は形を見た字。
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NewRoute<'a> {
     pub route_id: Option<&'a str>,
     pub cause_id: Option<&'a str>,
     pub cause_by: Option<&'a str>,
     pub relayed_at: Option<&'a str>,
-    pub pm_input_at: Option<&'a str>,
+    pub ceo_input_at: Option<&'a str>,
 }
 
 /// 置く・書き足すメッセージの記録の中身（形は定義と handler が見てある。時刻は [`stamp`] の字）。
@@ -118,7 +118,7 @@ pub struct MessageRow {
     pub cause_id: Option<String>,
     pub cause_by: Option<String>,
     pub relayed_at: Option<String>,
-    pub pm_input_at: Option<String>,
+    pub ceo_input_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
     pub session_issuer: Option<String>,
@@ -133,7 +133,7 @@ pub struct MessageRow {
 pub const MESSAGE_ROW: &str =
     "select m.id, m.project, m.message_id, m.key, m.heading, m.from_name, m.to_name, m.text,
         m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.to_project,
-        m.route_id, m.cause_id, m.cause_by, m.relayed_at, m.pm_input_at, m.created_at, m.updated_at,
+        m.route_id, m.cause_id, m.cause_by, m.relayed_at, m.ceo_input_at, m.created_at, m.updated_at,
         s.session_issuer, s.session_ref, s.session_id, s.session_name, s.session_kind, s.resolved_at
  from messages m left join senders s on s.id = m.sender_id";
 
@@ -405,7 +405,7 @@ impl Db {
                          cause_id = coalesce(cause_id, ?11),
                          cause_by = coalesce(cause_by, ?12),
                          relayed_at = coalesce(relayed_at, ?13),
-                         pm_input_at = coalesce(pm_input_at, ?14)
+                         ceo_input_at = coalesce(ceo_input_at, ?14)
                      where id = ?1",
                 )
                 .bind(id)
@@ -421,7 +421,7 @@ impl Db {
                 .bind(message.route.cause_id)
                 .bind(message.route.cause_by)
                 .bind(message.route.relayed_at)
-                .bind(message.route.pm_input_at)
+                .bind(message.route.ceo_input_at)
                 .execute(&mut *tx)
                 .await?;
                 id
@@ -434,7 +434,7 @@ impl Db {
                 sqlx::query_scalar(
                     "insert into messages(project, message_id, key, heading, from_name, to_name, text, sent_at, state,
                                           delivered_at, via, deliveries, reply_to, created_at, updated_at, sender_id, to_project,
-                                          route_id, cause_id, cause_by, relayed_at, pm_input_at)
+                                          route_id, cause_id, cause_by, relayed_at, ceo_input_at)
                      values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)
                      returning id",
                 )
@@ -458,7 +458,7 @@ impl Db {
                 .bind(message.route.cause_id)
                 .bind(message.route.cause_by)
                 .bind(message.route.relayed_at)
-                .bind(message.route.pm_input_at)
+                .bind(message.route.ceo_input_at)
                 .fetch_one(&mut *tx)
                 .await?
             }

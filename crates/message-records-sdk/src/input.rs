@@ -63,10 +63,12 @@ pub struct PutMessageInput {
     pub cause_id: ::std::option::Option<::std::string::String>,
     /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub cause_by: ::std::option::Option<::std::string::String>,
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+    pub ceo_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl PutMessageInput {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -162,13 +164,17 @@ impl PutMessageInput {
     pub fn cause_by(&self) -> ::std::option::Option<&str> {
         self.cause_by.as_deref()
     }
-    /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.relayed_at.as_ref()
     }
-    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+    /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub fn pm_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.pm_input_at.as_ref()
+    }
+    /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+    pub fn ceo_input_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.ceo_input_at.as_ref()
     }
 }
 impl crate::constrained::Constrained for crate::input::PutMessageInput {
@@ -599,6 +605,7 @@ pub(crate) mod put_message_input_internal {
         >,
         pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) ceo_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -817,7 +824,7 @@ pub(crate) mod put_message_input_internal {
             self.cause_by = input.map(|v| v.into());
             self
         }
-        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
         pub(crate) fn set_relayed_at(
             mut self,
             input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
@@ -825,12 +832,20 @@ pub(crate) mod put_message_input_internal {
             self.relayed_at = input.map(|v| v.into());
             self
         }
-        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+        /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
         pub(crate) fn set_pm_input_at(
             mut self,
             input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
         ) -> Self {
             self.pm_input_at = input.map(|v| v.into());
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+        pub(crate) fn set_ceo_input_at(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.ceo_input_at = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
@@ -1027,6 +1042,7 @@ pub(crate) mod put_message_input_internal {
                     .map(|v: crate::model::MessageRouteCause| v.into()),
                 relayed_at: self.relayed_at,
                 pm_input_at: self.pm_input_at,
+                ceo_input_at: self.ceo_input_at,
             })
         }
     }
@@ -1127,6 +1143,7 @@ pub mod put_message_input {
         pub(crate) cause_by: ::std::option::Option<::std::string::String>,
         pub(crate) relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) ceo_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -1242,7 +1259,7 @@ pub mod put_message_input {
             self.cause_by = input;
             self
         }
-        /// `ask-pm` の行だけ: TPM が Product Manager に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
         pub fn relayed_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -1250,12 +1267,20 @@ pub mod put_message_input {
             self.relayed_at = input;
             self
         }
-        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる。
+        /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
         pub fn pm_input_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.pm_input_at = input;
+            self
+        }
+        /// `answer` の行だけ: answer の前の、TPM の居場所への最後の人の入力の時刻（UTC・ミリ秒まで。5.1.0 から）。記録がまだ空なら入れる。 `pmInputAt` と両方を書くなら同じ時刻にする（違えば 400）。
+        pub fn ceo_input_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.ceo_input_at = input;
             self
         }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
@@ -1292,6 +1317,7 @@ pub mod put_message_input {
                 cause_by: self.cause_by,
                 relayed_at: self.relayed_at,
                 pm_input_at: self.pm_input_at,
+                ceo_input_at: self.ceo_input_at,
             })
         }
     }

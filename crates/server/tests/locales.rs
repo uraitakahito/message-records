@@ -157,6 +157,11 @@ const JA: &[Copied] = &[
         "causeBy が outside の時は、routeId と causeId を置けない",
     ),
     (
+        "input-at-conflict",
+        &[],
+        "ceoInputAt と pmInputAt（前の名）は同じ物。両方書くなら同じ時刻にする",
+    ),
+    (
         "session-pair",
         &[],
         "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",

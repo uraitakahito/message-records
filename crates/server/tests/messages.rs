@@ -223,7 +223,7 @@ async fn every_field_reads_back() {
     }
 }
 
-/// 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`。4.2.0）: 書いた物は読める。書かない物（前の版の呼び手）は
+/// 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`（5.1.0 から `ceoInputAt` も）。4.2.0）: 書いた物は読める。書かない物（前の版の呼び手）は
 /// 欄が無い。どれも記録がまだ空なら書き足しで入り、もう入っていれば替わらない（`relayedAt` は送った後の書き足しで入る）。
 /// `routeId` で絞ると、project をまたいで同じ道の物だけが送った時刻の順に出る。
 #[tokio::test]
@@ -244,7 +244,7 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
     assert_eq!(asked["causeBy"], "opened");
     assert!(asked.get("causeId").is_none(), "{asked}");
     assert!(asked.get("relayedAt").is_none(), "{asked}");
-    // TPM が PM に伝えた時刻は、後から書き足す。2 度目は替わらない。
+    // TPM が CEO に伝えた時刻は、後から書き足す。2 度目は替わらない。
     let relayed = append(
         &app,
         "ai",
@@ -284,6 +284,7 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
     )
     .await;
     assert_eq!(answer["pmInputAt"], "2026-11-24T00:02:50Z");
+    assert_eq!(answer["ceoInputAt"], "2026-11-24T00:02:50Z");
     // 答えから出た次の頼み（ほかの project の記録）。
     let next = place(
         &app,
@@ -309,7 +310,14 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
     .await;
     assert!(outside.get("routeId").is_none(), "{outside}");
     let plain = place(&app, "ai", "p-1", waiting()).await;
-    for name in ["routeId", "causeId", "causeBy", "relayedAt", "pmInputAt"] {
+    for name in [
+        "routeId",
+        "causeId",
+        "causeBy",
+        "relayedAt",
+        "pmInputAt",
+        "ceoInputAt",
+    ] {
         assert!(plain.get(name).is_none(), "{name}: {plain}");
     }
     assert_eq!(
@@ -327,6 +335,7 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
         ("b-2", json!({ "causeBy": "outside", "causeId": route })),
         ("b-3", json!({ "relayedAt": "2026-11-24T00:00:00.0001Z" })),
         ("b-4", json!({ "pmInputAt": "2026-11-24T00:00:00.0001Z" })),
+        ("b-7", json!({ "ceoInputAt": "2026-11-24T00:00:00.0001Z" })),
         ("b-5", json!({ "causeBy": "maybe" })),
         ("b-6", json!({ "routeId": "a b" })),
     ] {
@@ -1486,6 +1495,95 @@ async fn next(body: &mut Body) -> (Option<String>, Value) {
     }
 }
 
+/// 答えた時刻（5.1.0）: 入りは `ceoInputAt` と前の名 `pmInputAt` のどちらでも受け、片方ならそれ・両方が同じ時刻ならそれ・
+/// 違えば 400 で何も替えない（同じ時刻の書き方の違いは同じと見る）。出し（置いた答え・一覧の行）は、両方の名に同じ値を載せる。
+/// 書き足しは、どちらの名で来ても、記録がまだ空の時だけ入る。
+#[tokio::test]
+async fn the_input_time_is_taken_by_either_name_and_returned_under_both() {
+    let app = App::start().await;
+    let answer = |at: Value| {
+        with(
+            with(
+                waiting(),
+                json!({ "heading": "answer", "sentAt": "2026-11-24T00:03:00Z" }),
+            ),
+            at,
+        )
+    };
+    let both = |made: &Value, at: &str| {
+        assert_eq!(
+            (&made["ceoInputAt"], &made["pmInputAt"]),
+            (&json!(at), &json!(at)),
+            "{made}"
+        );
+    };
+    for (id, at, want) in [
+        (
+            "c-1",
+            json!({ "pmInputAt": "2026-11-24T00:02:50Z" }),
+            "2026-11-24T00:02:50Z",
+        ),
+        (
+            "c-2",
+            json!({ "ceoInputAt": "2026-11-24T00:02:51Z" }),
+            "2026-11-24T00:02:51Z",
+        ),
+        (
+            "c-3",
+            json!({ "ceoInputAt": "2026-11-24T00:02:52Z", "pmInputAt": "2026-11-24T00:02:52Z" }),
+            "2026-11-24T00:02:52Z",
+        ),
+        (
+            "c-4",
+            json!({ "ceoInputAt": "2026-11-24T00:02:53.000Z", "pmInputAt": "2026-11-24T00:02:53Z" }),
+            "2026-11-24T00:02:53Z",
+        ),
+    ] {
+        let made = place(&app, "ai", id, answer(at)).await;
+        both(&made, want);
+        let listed = list(&app, "heading=answer").await;
+        let row = listed["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == id)
+            .unwrap_or_else(|| panic!("{id} が一覧に無い: {listed}"));
+        both(row, want);
+    }
+    // 違う時刻の両方は 400 で、置かない（新しい id）・替えない（ある id）。
+    let conflict =
+        json!({ "ceoInputAt": "2026-11-24T00:02:54Z", "pmInputAt": "2026-11-24T00:02:55Z" });
+    for id in ["c-5", "c-2"] {
+        let (status, _, json) = put(&app, "ai", id, "", answer(conflict.clone())).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{id}: {json}");
+        assert!(
+            json["message"]
+                .as_str()
+                .is_some_and(|m| m.contains("ceoInputAt") && m.contains("pmInputAt")),
+            "{json}"
+        );
+    }
+    assert_eq!(app.count("messages").await, 4);
+    // 書き足し: 空の記録には、どちらの名でも入る。入った後は、どちらの名でも替わらない。
+    place(&app, "ai", "c-6", answer(json!({}))).await;
+    let filled = append(
+        &app,
+        "ai",
+        "c-6",
+        answer(json!({ "ceoInputAt": "2026-11-24T00:02:56Z" })),
+    )
+    .await;
+    both(&filled, "2026-11-24T00:02:56Z");
+    let kept = append(
+        &app,
+        "ai",
+        "c-6",
+        answer(json!({ "pmInputAt": "2026-11-24T00:02:59Z" })),
+    )
+    .await;
+    both(&kept, "2026-11-24T00:02:56Z");
+}
+
 /// 置く・書き足すたびに（替わらなかった時も）、`event: message-record` で、一覧の 1 件と同じ形の記録を流す。断った物は流さない。
 #[tokio::test]
 async fn every_put_is_pushed_as_a_message_event() {
@@ -1515,12 +1613,14 @@ async fn every_put_is_pushed_as_a_message_event() {
             &json["routeId"],
             &json["causeBy"],
             &json["relayedAt"],
-            &json["pmInputAt"]
+            &json["pmInputAt"],
+            &json["ceoInputAt"]
         ),
         (
             &json!("m-0"),
             &json!("named"),
             &json!("2026-11-24T00:00:01.5Z"),
+            &json!("2026-11-24T00:00:02Z"),
             &json!("2026-11-24T00:00:02Z")
         )
     );

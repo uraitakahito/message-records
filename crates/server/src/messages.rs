@@ -31,6 +31,20 @@ pub(crate) fn sort_name(oldest: bool) -> &'static str {
     if oldest { "sentAt" } else { "-sentAt" }
 }
 
+/// 答えた時刻（`ceoInputAt` と前の名 `pmInputAt`。同じ物）を 1 つにする。形を見てから比べる: 片方ならそれ・
+/// 両方が同じ時刻ならそれ・違えば誤りの文（400。何も替えない）。前の名は C4 で外す。
+fn input_at(
+    ceo: Option<&aws_smithy_types::DateTime>,
+    pm: Option<&aws_smithy_types::DateTime>,
+) -> Result<Option<String>, String> {
+    let ceo = ceo.map(|t| stamp_of("ceoInputAt", t)).transpose()?;
+    let pm = pm.map(|t| stamp_of("pmInputAt", t)).transpose()?;
+    match (ceo, pm) {
+        (Some(ceo), Some(pm)) if ceo != pm => Err(text("input-at-conflict")),
+        (ceo, pm) => Ok(ceo.or(pm)),
+    }
+}
+
 /// メッセージの記録を 1 件置く・書き足す。
 /// 検査の順: 引数と本文（400）→ 付随する id（400）→ castlist（400・503。「送った側」の書き込みだけ）→ DB。
 /// 「送った」の記録と「渡した」の記録は、別の process が、別々に・順を問わずに写す。だから、送り手として残すのは
@@ -80,11 +94,7 @@ pub async fn put_message(
         .map(|t| stamp_of("relayedAt", t))
         .transpose()
         .map_err(PutFailure::Invalid)?;
-    let pm_input_at = input
-        .pm_input_at
-        .as_ref()
-        .map(|t| stamp_of("pmInputAt", t))
-        .transpose()
+    let ceo_input_at = input_at(input.ceo_input_at.as_ref(), input.pm_input_at.as_ref())
         .map_err(PutFailure::Invalid)?;
     let query = query.filter(|_| message_from_sender(&input.state));
     let sender = ask(castlist.as_ref(), query).await?;
@@ -109,7 +119,7 @@ pub async fn put_message(
                 cause_id: input.cause_id.as_deref(),
                 cause_by: input.cause_by.as_deref(),
                 relayed_at: relayed_at.as_deref(),
-                pm_input_at: pm_input_at.as_deref(),
+                ceo_input_at: ceo_input_at.as_deref(),
             },
             sender: sender.as_ref(),
         })

@@ -357,6 +357,7 @@ mod put_message_test {
                             cause_by: ::std::option::Option::None,
                             relayed_at: ::std::option::Option::None,
                             pm_input_at: ::std::option::Option::None,
+                            ceo_input_at: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutMessageOutput {
@@ -387,6 +388,7 @@ mod put_message_test {
                             cause_by: ::std::option::Option::None,
                             relayed_at: ::std::option::Option::None,
                             pm_input_at: ::std::option::Option::None,
+                            ceo_input_at: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -469,6 +471,7 @@ mod put_message_test {
                             cause_by: ::std::option::Option::None,
                             relayed_at: ::std::option::Option::None,
                             pm_input_at: ::std::option::Option::None,
+                            ceo_input_at: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutMessageOutput {
@@ -499,6 +502,7 @@ mod put_message_test {
                             cause_by: ::std::option::Option::None,
                             relayed_at: ::std::option::Option::None,
                             pm_input_at: ::std::option::Option::None,
+                            ceo_input_at: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -546,6 +550,7 @@ mod put_message_test {
             cause_by: ::std::option::Option::None,
             relayed_at: ::std::option::Option::None,
             pm_input_at: ::std::option::Option::None,
+            ceo_input_at: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -606,6 +611,7 @@ mod put_message_test {
             cause_by: ::std::option::Option::None,
             relayed_at: ::std::option::Option::None,
             pm_input_at: ::std::option::Option::None,
+            ceo_input_at: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -831,6 +837,7 @@ mod list_messages_test {
                 cause_by: ::std::option::Option::None,
                 relayed_at: ::std::option::Option::None,
                 pm_input_at: ::std::option::Option::None,
+                ceo_input_at: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::Some("abc".to_owned()),
         };

@@ -22,21 +22,26 @@ pub fn ser_put_message_output_output(
     if let Some(var_2) = &input.cause_id {
         object.key("causeId").string(var_2.as_str());
     }
+    if let Some(var_3) = &input.ceo_input_at {
+        object
+            .key("ceoInputAt")
+            .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
     {
         object.key("createdAt").date_time(
             &input.created_at,
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_3) = &input.delivered_at {
+    if let Some(var_4) = &input.delivered_at {
         object
             .key("deliveredAt")
-            .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_4, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
-    if let Some(var_4) = &input.deliveries {
+    if let Some(var_5) = &input.deliveries {
         object.key("deliveries").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_4).into()),
+            ::aws_smithy_types::Number::NegInt((*var_5).into()),
         );
     }
     {
@@ -48,33 +53,33 @@ pub fn ser_put_message_output_output(
     {
         object.key("id").string(input.id.as_str());
     }
-    if let Some(var_5) = &input.key {
-        object.key("key").string(var_5.as_str());
+    if let Some(var_6) = &input.key {
+        object.key("key").string(var_6.as_str());
     }
-    if let Some(var_6) = &input.pm_input_at {
+    if let Some(var_7) = &input.pm_input_at {
         object
             .key("pmInputAt")
-            .date_time(var_6, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_7, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
     {
         object.key("project").string(input.project.as_str());
     }
-    if let Some(var_7) = &input.relayed_at {
+    if let Some(var_8) = &input.relayed_at {
         object
             .key("relayedAt")
-            .date_time(var_7, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_8, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
-    if let Some(var_8) = &input.reply_to {
-        object.key("replyTo").string(var_8.as_str());
+    if let Some(var_9) = &input.reply_to {
+        object.key("replyTo").string(var_9.as_str());
     }
-    if let Some(var_9) = &input.route_id {
-        object.key("routeId").string(var_9.as_str());
+    if let Some(var_10) = &input.route_id {
+        object.key("routeId").string(var_10.as_str());
     }
-    if let Some(var_10) = &input.sender {
+    if let Some(var_11) = &input.sender {
         #[allow(unused_mut)]
-        let mut object_11 = object.key("sender").start_object();
-        crate::protocol_serde::shape_sender::ser_sender(&mut object_11, var_10)?;
-        object_11.finish();
+        let mut object_12 = object.key("sender").start_object();
+        crate::protocol_serde::shape_sender::ser_sender(&mut object_12, var_11)?;
+        object_12.finish();
     }
     {
         object.key("sentAt").date_time(
@@ -91,8 +96,8 @@ pub fn ser_put_message_output_output(
     {
         object.key("to").string(input.to.as_str());
     }
-    if let Some(var_12) = &input.to_project {
-        object.key("toProject").string(var_12.as_str());
+    if let Some(var_13) = &input.to_project {
+        object.key("toProject").string(var_13.as_str());
     }
     {
         object.key("updatedAt").date_time(
@@ -100,8 +105,8 @@ pub fn ser_put_message_output_output(
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_13) = &input.via {
-        object.key("via").string(var_13.as_str());
+    if let Some(var_14) = &input.via {
+        object.key("via").string(var_14.as_str());
     }
     Ok(())
 }
