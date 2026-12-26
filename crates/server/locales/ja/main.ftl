@@ -12,6 +12,7 @@ guard-unreadable-body = 本文が読めない
 
 ## 手の道（src/hand.rs）
 
+backup-from-page = browser の中のページからのバックアップの頼みは受けない
 logs-missing = 記録の置き場が無い
 
 ## どの操作にも共通の誤り（src/errors.rs）

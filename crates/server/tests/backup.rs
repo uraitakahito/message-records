@@ -6,7 +6,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use axum::body::Body;
-use axum::http::{Request, StatusCode, header};
+use axum::http::{Method, Request, StatusCode, header};
 use common::{App, error_type, get, refused, temp_db};
 use http_body_util::BodyExt;
 use message_records_server::runlog::RunLog;
@@ -186,6 +186,114 @@ async fn backup_from_outside_the_host_is_forbidden() {
     let (status, headers, body) = app.send(request).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     refused(&headers, &body, "Forbidden");
+}
+
+/// 読む接続をみな握っておく（バックアップは読む接続で作るので、作ろうとすれば待って 503 になる）。
+async fn hold_reads(app: &App) -> Vec<sqlx::pool::PoolConnection<sqlx::Sqlite>> {
+    let mut held = Vec::new();
+    for _ in 0..message_records_server::db::READS {
+        held.push(app.db.read().acquire().await.unwrap());
+    }
+    held
+}
+
+fn backup_with(method: Method, headers: &[(&str, &str)]) -> Request<Body> {
+    let mut request = Request::builder()
+        .method(method)
+        .uri("/api/backup")
+        .header(header::HOST, common::HOST);
+    for (name, value) in headers {
+        request = request.header(*name, *value);
+    }
+    request.body(Body::empty()).unwrap()
+}
+
+/// 時間切れを短くした App（作ろうとする要求が、握った接続を待って早く 503 になる）。
+async fn short_timeout_app() -> App {
+    App::start_with(message_records_server::Config {
+        timeout: Duration::from_millis(500),
+        ..Default::default()
+    })
+    .await
+}
+
+/// browser の中のページからの要求（`Origin` か、`none` でない `Sec-Fetch-Site`。ほかの site・127.0.0.1 の別の口・同じ口の
+/// ページの `<img src=…/api/backup>` など）は、バックアップを作る前に 403 で断る（t-w33t。castlist 6.5.2 と同じ形）。
+/// 読む接続をみな握っておき、断る答えが待たずに返ることで、作ろうとしていないことを見る（作ろうとする要求は 503 になる。対照）。
+#[tokio::test]
+async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
+    let app = short_timeout_app().await;
+    let held = hold_reads(&app).await;
+    let forms: &[&[(&str, &str)]] = &[
+        &[("origin", "http://evil.example")],
+        &[("origin", "http://127.0.0.1:8806")],
+        &[("origin", "null")],
+        &[("sec-fetch-site", "cross-site")],
+        &[("sec-fetch-site", "Cross-Site")],
+        &[("sec-fetch-site", "same-site")],
+        &[("sec-fetch-site", "same-origin")],
+        &[("sec-fetch-site", "Same-Origin")],
+        &[("sec-fetch-site", "something-new")],
+        &[("sec-fetch-site", "")],
+        &[("sec-fetch-site", "none, same-site")],
+        &[("sec-fetch-site", "none"), ("sec-fetch-site", "same-site")],
+    ];
+    for form in forms {
+        for method in [Method::GET, Method::HEAD] {
+            let (status, headers, body) = app.send(backup_with(method.clone(), form)).await;
+            assert_eq!(status, StatusCode::FORBIDDEN, "{method} {form:?}");
+            assert_eq!(error_type(&headers), "Forbidden", "{method} {form:?}");
+            if method == Method::GET {
+                assert_eq!(
+                    refused(&headers, &body, "Forbidden"),
+                    "browser の中のページからのバックアップの頼みは受けない"
+                );
+            } else {
+                assert!(body.is_empty(), "{form:?}");
+            }
+        }
+    }
+    assert_eq!(leftovers(&app.path), Vec::<String>::new());
+    // 対照: 同じ握り方で、作ろうとする要求は待って 503 になる。
+    let (status, _, _) = app.send(get("/api/backup")).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    drop(held);
+}
+
+/// `HEAD` は、バックアップを作らずに GET と同じ header を返す（本文は空。t-w33t の前は作ってから本文を捨てていた）。
+#[tokio::test]
+async fn backup_head_answers_the_headers_without_making_one() {
+    let app = short_timeout_app().await;
+    let held = hold_reads(&app).await;
+    for form in [&[][..], &[("sec-fetch-site", "none")][..]] {
+        let (status, headers, body) = app.send(backup_with(Method::HEAD, form)).await;
+        assert_eq!(status, StatusCode::OK, "{form:?}");
+        assert_eq!(
+            headers.get(header::CONTENT_TYPE).unwrap(),
+            "application/vnd.sqlite3"
+        );
+        assert_eq!(
+            headers.get(header::CONTENT_DISPOSITION).unwrap(),
+            "attachment; filename=\"message-records.db\""
+        );
+        assert!(body.is_empty());
+    }
+    assert_eq!(leftovers(&app.path), Vec::<String>::new());
+    drop(held);
+}
+
+/// 人が打った URL（`Sec-Fetch-Site: none`。大文字も）は、今どおりバックアップを返す。`curl`・roster・CLI は `Origin` も
+/// `Sec-Fetch-Site` も付けない（上の試験の素の要求）。
+#[tokio::test]
+async fn backup_from_a_typed_url_is_served() {
+    let app = App::start().await;
+    for value in ["none", "None"] {
+        let (status, _, bytes) = app
+            .send(backup_with(Method::GET, &[("sec-fetch-site", value)]))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+        assert!(bytes.starts_with(b"SQLite format 3\0"), "{value}");
+    }
 }
 
 #[tokio::test]

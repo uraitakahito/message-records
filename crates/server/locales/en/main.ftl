@@ -12,6 +12,7 @@ guard-unreadable-body = Cannot read the body
 
 ## Hand-written routes (src/hand.rs)
 
+backup-from-page = Backups are not served to pages in the browser
 logs-missing = There is no log directory
 
 ## Errors common to every operation (src/errors.rs)
