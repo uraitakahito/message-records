@@ -2,6 +2,15 @@
 
 版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 5.1.3
+
+API の版: 無い。API の形は変わらない。`GET /api/backup` が、browser の中のページからの要求を断り、`HEAD` ではバックアップを作らなくなった（t-w33t。artifact-shelf 2.2.3・castlist 6.5.2・local-issues 0.2.1 と同じ形）。DB の移行は無い。
+
+- `GET /api/backup` は、`Sec-Fetch-Site` が無いか `none`（人が URL を打った）の時だけバックアップを作る。`Origin` の付いた要求と、`Sec-Fetch-Site` が `none` でない値（`same-origin`・`same-site`・`cross-site`・知らない値・空・`none` と並んだ値）の要求は、作る前に 403 `Forbidden`（文 `backup-from-page`。日本語は「browser の中のページからのバックアップの頼みは受けない」）で断る。前は断らず、ほかの site のページや 127.0.0.1 の別の口のページが `<img src="http://127.0.0.1:8806/api/backup">` を繰り返し読ませると、そのたびに DB をまるごと `VACUUM INTO` で写していた（中身はそのページから読めないが、CPU と volume の書き込みを使う）。`curl`・roster・CLI はどちらの header も付けないので、今どおり取れる。
+- `HEAD /api/backup` は、バックアップを作らずに header（`Content-Type: application/vnd.sqlite3`・`Content-Disposition`）だけを返す（前は GET と同じに作ってから本文を捨てていた）。守りの層が `HEAD` を `GET` に替える時に印を付け、手の道がそれを見る。
+- 試験: `tests/backup.rs` に、読む接続をみな握ったまま断る答えが待たずに返る（作ろうとしていない）こと・`HEAD` が header だけを返すこと・`none` は今どおり返ることを足した。`tests/locales.rs` に文の写し。
+- docs: API の手引きの手の道と守りの層の表。
+
 ## 5.1.2
 
 API の版: 無い。API の形は変わらない。

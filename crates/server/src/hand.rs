@@ -2,23 +2,25 @@
 //! （castlist の server の crates/server/src/hand.rs と同じ作り）。
 //! - `GET /api/backup`: 動かしたまま、DB の揃ったバックアップを 1 つの SQLite の file で返す
 //!   （`(umask 077 && curl -fsS -o ~/message-records-backups/message-records-<日時>.db http://127.0.0.1:8806/api/backup)`。
-//!   置き場と mode は docs の run.md の「DB の写しを取る」）。
+//!   置き場と mode は docs の run.md の「DB の写しを取る」）。browser の中のページからの要求は断り、`HEAD` では作らない
+//!   （castlist 6.5.2・artifact-shelf 2.2.3 と同じ形。t-w33t）。
 //! - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す。記録の置き場が無ければ 404 `NotFound`
 //!   （0.8.x の server と同じく 404）。
 //!
-//! 誤りは、生成した層と同じ restJson1 の形（`Unavailable`・`InternalError`・`NotFound`。[`crate::errors::reply`]）。
+//! 誤りは、生成した層と同じ restJson1 の形（`Forbidden`・`Unavailable`・`InternalError`・`NotFound`。[`crate::errors::reply`]）。
 use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
 use axum::extract::State;
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use tokio_util::io::ReaderStream;
 
 use crate::db::{BackupError, Db};
 use crate::errors::{Failure, reply};
+use crate::guard::Head;
 use crate::i18n::text;
 use crate::runlog::RunLog;
 
@@ -30,26 +32,55 @@ pub fn routes(db: Arc<Db>, runlog: Option<RunLog>) -> Router {
         .route("/api/logs", get(move || logs(runlog.clone())))
 }
 
+/// バックアップの答えの header。
+const BACKUP_HEADERS: [(header::HeaderName, &str); 2] = [
+    (header::CONTENT_TYPE, "application/vnd.sqlite3"),
+    (
+        header::CONTENT_DISPOSITION,
+        "attachment; filename=\"message-records.db\"",
+    ),
+];
+
+/// browser の中のページからの要求か: `Origin` が付いた、か `Sec-Fetch-Site` が `none` でない値で付いた（t-w33t）。
+/// browser は、ページから出した要求に `same-origin`・`same-site`・`cross-site` を付け、ページはこの header を替えられない。
+/// 人が打った URL だけが `none`。`curl`・roster・CLI はどちらも付けないので、今どおり通る（`Sec-Fetch-Mode` は Node の
+/// `fetch` も付けるので見ない）。知らない値・空・いくつも並んだ時も、`none` だけでなければ断る（閉じる側に倒す）。
+fn from_page(headers: &HeaderMap) -> bool {
+    headers.contains_key(header::ORIGIN)
+        || headers
+            .get_all("sec-fetch-site")
+            .iter()
+            .any(|v| !v.as_bytes().eq_ignore_ascii_case(b"none"))
+}
+
 /// バックアップを作って開いた file を送る（作り方は [`Db::backup`]）。守りの層の時間切れは送り始めるまで（写しを作る間）を
 /// 数えるので、作るのに 5 秒を過ぎれば 503 になる（一時の file は残らない）。送る間は数えないので、大きな DB でも切らない。
-async fn backup(State(db): State<Arc<Db>>) -> Response {
+/// - GET でも DB をまるごと写す重い仕事なので、browser の中のページからの要求（[`from_page`]）は、作る前に 403 `Forbidden` で
+///   断る（ほかの site のページや、127.0.0.1 の別の口のページに `<img src=…/api/backup>` を繰り返し読ませて、CPU と volume の
+///   書き込みを使わせない。中身はそのページから読めない）。守りの層は `GET`・`HEAD` の `Origin` を通すので、ここで見る。
+/// - `HEAD` には、バックアップを作らずに header だけを返す。
+async fn backup(
+    State(db): State<Arc<Db>>,
+    head: Option<axum::Extension<Head>>,
+    headers: HeaderMap,
+) -> Response {
+    if from_page(&headers) {
+        return reply(
+            StatusCode::FORBIDDEN,
+            "Forbidden",
+            &text("backup-from-page"),
+        );
+    }
+    if head.is_some() {
+        return BACKUP_HEADERS.into_response();
+    }
     let file = match db.backup().await {
         Ok(file) => Ok(tokio::fs::File::from_std(file)),
         Err(BackupError::Db(e)) => return Failure::db("backup", e).reply(),
         Err(BackupError::Io(e)) => Err(e),
     };
     match file {
-        Ok(file) => (
-            [
-                (header::CONTENT_TYPE, "application/vnd.sqlite3"),
-                (
-                    header::CONTENT_DISPOSITION,
-                    "attachment; filename=\"message-records.db\"",
-                ),
-            ],
-            Body::from_stream(ReaderStream::new(file)),
-        )
-            .into_response(),
+        Ok(file) => (BACKUP_HEADERS, Body::from_stream(ReaderStream::new(file))).into_response(),
         Err(e) => Failure::data("backup", &e).reply(),
     }
 }

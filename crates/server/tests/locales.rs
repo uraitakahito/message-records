@@ -139,6 +139,12 @@ const JA: &[Copied] = &[
     ),
     ("guard-unreadable-body", &[], "本文が読めない"),
     ("logs-missing", &[], "記録の置き場が無い"),
+    // 鍵へ移した後に足した文（5.1.3。t-w33t）。
+    (
+        "backup-from-page",
+        &[],
+        "browser の中のページからのバックアップの頼みは受けない",
+    ),
     (
         "internal",
         &[],
