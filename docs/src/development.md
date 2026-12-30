@@ -102,7 +102,9 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `docs/figures/` | 概要の図の元（下書き `<name>.draft` と、位置を直した `<name>.json`）と、[Archify](https://github.com/tt-a1i/archify) で描いた SVG（`<name>.svg`）。英語の図は `<name>-en` |
 | `ci/docs-figures.pl` | 作ったドキュメントの図の印を、`docs/figures/` の SVG に差し替える（`ci/docs-build.sh` が呼ぶ）。SVG が元より古いと落ちる |
 | `ci/docs-po.sh` | `en.po` を原文に合わせる。`--check` を付けると、合っているかを見るだけ |
-| `ci/docs-build.sh` | 日本語版を `docs/book/` に、英語版を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作り、「API」のページを `docs/book/api-reference/`・`docs/book/en/api-reference/` に置く（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
+| `ci/docs-build.sh` | 日本語版を `docs/book/` に、英語版を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作り、「API」のページを `docs/book/api-reference/`・`docs/book/en/api-reference/` に置く（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形）。mdbook は `ci/mdbook-build.sh` で流す |
+| `ci/mdbook-build.sh` | `mdbook build` を流し、作る間に ERROR・WARN の行が出たら落とす（mdbook は、include の先の file が無くても ERROR の行を出すだけで exit 0 で終わるため。SUMMARY.md に在って file の無い章は、`book.toml` の `create-missing = false` で mdbook が落ちる）。`ci/docs-build.sh` が、mdbook build の代わりに呼ぶ |
+| `ci/test-mdbook-build.sh` | 上の script の試験。偽の mdbook で、ERROR・WARN の行と exit を見る（CI の job `test`）。`--with-mdbook` を付けると、本物の mdbook で、欠けた本の写し（include の先が無い・章の file が無い）を `ci/docs-build.sh` が落とすかも見る（job `docs` と、push の前の確かめ） |
 
 道具は、workflow の `env` に書いた版を入れる（上げる時は、workflow の版と checksum を一緒に上げる）。
 
