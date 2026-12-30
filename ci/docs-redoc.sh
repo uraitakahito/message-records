@@ -68,5 +68,5 @@ while read -r from name want; do
   cp "$work/x/$from" "$dest/$name"
 done <<<"$FILES"
 check_placed
-echo "置いた: docs/api-reference/redoc/（Redoc $REDOC_VERSION）"
+echo "置いた: docs/api-reference/redoc/（Redoc ${REDOC_VERSION}）"
 finish
