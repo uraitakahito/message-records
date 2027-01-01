@@ -426,12 +426,12 @@ impl PutMessageFluentBuilder {
     pub fn get_cause_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_cause_by()
     }
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn relayed_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.inner = self.inner.relayed_at(input);
         self
     }
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn set_relayed_at(
         mut self,
         input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -439,7 +439,7 @@ impl PutMessageFluentBuilder {
         self.inner = self.inner.set_relayed_at(input);
         self
     }
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn get_relayed_at(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_relayed_at()
     }

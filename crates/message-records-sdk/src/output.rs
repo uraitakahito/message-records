@@ -81,7 +81,7 @@ pub struct PutMessageOutput {
     pub cause_id: ::std::option::Option<::std::string::String>,
     /// 道への入り方。書いて置いた時だけ。
     pub cause_by: ::std::option::Option<::std::string::String>,
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
     pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
     pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -180,7 +180,7 @@ impl PutMessageOutput {
     pub fn cause_by(&self) -> ::std::option::Option<&str> {
         self.cause_by.as_deref()
     }
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
     pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.relayed_at.as_ref()
     }
@@ -544,7 +544,7 @@ pub mod put_message_output {
             self.cause_by = input;
             self
         }
-        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+        /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
         pub fn relayed_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,

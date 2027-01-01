@@ -63,7 +63,7 @@ pub struct PutMessageInput {
     pub cause_id: ::std::option::Option<::std::string::String>,
     /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
     pub cause_by: ::std::option::Option<::std::string::String>,
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub relayed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
     pub pm_input_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -164,7 +164,7 @@ impl PutMessageInput {
     pub fn cause_by(&self) -> ::std::option::Option<&str> {
         self.cause_by.as_deref()
     }
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
     pub fn relayed_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.relayed_at.as_ref()
     }
@@ -824,7 +824,7 @@ pub(crate) mod put_message_input_internal {
             self.cause_by = input.map(|v| v.into());
             self
         }
-        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
         pub(crate) fn set_relayed_at(
             mut self,
             input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
@@ -1259,7 +1259,7 @@ pub mod put_message_input {
             self.cause_by = input;
             self
         }
-        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
         pub fn relayed_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
