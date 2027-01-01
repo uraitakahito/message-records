@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 # 作ったドキュメント（docs/book/）の図の印を、Archify で描いた SVG（docs/figures/<名>.svg）に差し替える。
 # ci/docs-build.sh が、ドキュメントを作った後・検索の索引を作る前に、docs/ の中で呼ぶ。
-#   原稿の印: <figure data-archify="<名>"></figure>（英語版では、訳（docs/po/en.po）が <名>-en に替える）
+#   原稿の印: <figure data-archify="<名>"></figure>（英語バージョンでは、訳（docs/po/en.po）が <名>-en に替える）
 #   埋めた形: <figure class="archify-figure"><svg …>…</svg></figure>（色は docs/theme/site.css がドキュメントの色に結ぶ）
 # 落ちる時: 印の SVG が無い・SVG の頭の注の hash が元（<名>.draft と <名>.json）の今の中身と違う（描き直し忘れ）・
 # 差し替えられない印が残った。CI は Archify を取りに行かない（commit した SVG を埋めるだけ）。
@@ -34,7 +34,7 @@ sub figure {
             or die "docs/$path に、元の file の注（sha256）が無い（roster figure svg で描いた物を置く）\n";
         my $now = sha256_hex(join('', map { "$_\n" . slurp("figures/$_") . "\n" } split(/ /, $names)));
         $now eq $hash or die "docs/$path が、元（$names）より古い。roster figure svg で描き直して、元と一緒に commit する\n";
-        # 根の svg だけを直す: 英語版では lang を en に。字が 9px を割らない幅（描く幅の 0.9 倍）より縮めない（狭い画面では横に送る）。
+        # 根の svg だけを直す: 英語バージョンでは lang を en に。字が 9px を割らない幅（描く幅の 0.9 倍）より縮めない（狭い画面では横に送る）。
         $svg =~ s{^(<svg\b[^>]*>)}{
             my $root = $1;
             $root =~ s/ lang="ja"/ lang="$lang"/;

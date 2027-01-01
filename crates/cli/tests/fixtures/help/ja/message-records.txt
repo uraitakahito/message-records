@@ -3,7 +3,7 @@ AI 同士のメッセージの記録の置き場（message-records）を操作�
 Usage: message-records [OPTIONS] <COMMAND>
 
 Commands:
-  status      置き場が生きているかと、サーバーの版を見る
+  status      置き場が生きているかと、サーバーのバージョンを見る
   backup      DB の写し（SQLite の file 1 つ）を取る
   api         置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
   completion  shell の補完の script を出す

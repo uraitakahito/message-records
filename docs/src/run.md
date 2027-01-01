@@ -17,7 +17,7 @@ message-records が持つのは、AI 同士のメッセージの記録の写し�
 
 5.0.0 で、名を pagetray から message-records に替えた（image・container・volume・DB の file・環境変数・CLI の名）。API の形と DB の中身は替わっていない。前の名で動かしている時は、下の「5.0.0 に上げる」。
 
-`roster` を使う Mac では、container と volume に触る命令を `roster infra run pagetray -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `pagetray` を「TPM に相談」の手続きで宣言している。環境の名は、前の名の物を片付けるまで前の名のまま）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.message-records-version`（roster の cli と合わせてある版）。
+`roster` を使う Mac では、container と volume に触る命令を `roster infra run pagetray -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `pagetray` を「TPM に相談」の手続きで宣言している。環境の名は、前の名の物を片付けるまで前の名のまま）。下の命令は、その頭を省いて書いてある。使うバージョンは、roster の `.message-records-version`（roster の cli と合わせてあるバージョン）。
 
 ## 送り手を castlist に聞く
 
@@ -61,11 +61,11 @@ container run -d --name message-records.box \
 
 1. `container list` で `message-records.box` が `running`。
 2. `lsof -nP -iTCP:8806 -sTCP:LISTEN` が `127.0.0.1:8806` だけを出す（`*:` で始まる行があれば LAN に開いている）。
-3. `curl -s http://127.0.0.1:8806/healthz` が `{"status":"ok","version":"<version>",…}` を返す（`version` が起こした版。3.1.0 からは `legacySenderQueries` も付く）。
+3. `curl -s http://127.0.0.1:8806/healthz` が `{"status":"ok","version":"<version>",…}` を返す（`version` が起こしたバージョン。3.1.0 からは `legacySenderQueries` も付く）。
 4. `container logs message-records.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`message-records <version> listen=0.0.0.0:8080 db=/data/message-records.db` で終わる行（0.7.0 から、どの行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` castlist=http://castlist.box:8080`）。
 5. `container stats --no-stream message-records.box` のメモリが数 MiB〜20 MiB ほど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で 50 MiB を超えることがある。起こし直すと戻る）。
 6. `curl -s 'http://127.0.0.1:8806/api/messages?maxResults=1'` が、一番新しいメッセージの記録を返す（roster が写していれば）。
-7. ほかの container から名 `message-records.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `message-records.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、版は戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
+7. ほかの container から名 `message-records.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `message-records.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
 
    ```sh
    container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
@@ -74,7 +74,7 @@ container run -d --name message-records.box \
 
 ## DB の写しを取る
 
-**版を上げる前と、volume に触る前**に取る。動かしたまま取れる。
+**バージョンを上げる前と、volume に触る前**に取る。動かしたまま取れる。
 
 ```sh
 mkdir -p -m 700 ~/message-records-backups
@@ -83,7 +83,7 @@ B=~/message-records-backups/message-records-$(date +%Y%m%d-%H%M).db
 sqlite3 "$B" 'select count(*) from messages'    # 開けて、件数が合うか
 ```
 
-- 置き場は `~/message-records-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメッセージの記録の本文）。CLI の `message-records backup -o <file>` も、4.0.1 より後の版は file を作る時から 600 にする（4.0.1 までは umask のままの mode なので、`(umask 077 && message-records backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
+- 置き場は `~/message-records-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメッセージの記録の本文）。CLI の `message-records backup -o <file>` も、4.0.1 より後のバージョンは file を作る時から 600 にする（4.0.1 までは umask のままの mode なので、`(umask 077 && message-records backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
 - 名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。
 
 写しには、メッセージの記録の本文がみな入っている。この repo にも CI にも置かない。
@@ -105,12 +105,12 @@ container start message-records.box
 
 - 動かす image は空で `cp` も無いので、file を volume に入れる時だけ、shell のある image を借りる（上は `Containerfile` の build の段と同じ物。何でもよい）。
 - 起こしたら「確かめる」をする。
-- 写しが前の名（pagetray）の版の物でもよい（file の名が `pages.db` でも、中身は同じ）。起きる時に、まだ当てていない移行を当てる（2.x の物なら、移行 0003 がページと file の表を落とす）。
+- 写しが前の名（pagetray）のバージョンの物でもよい（file の名が `pages.db` でも、中身は同じ）。起きる時に、まだ当てていない移行を当てる（2.x の物なら、移行 0003 がページと file の表を落とす）。
 - 写しが無ければ、空の volume で起こす（前の記録は戻らない。roster が写すのは、起こした後のメッセージから）。
 
 ## 落ちた後に調べる
 
-0.7.0 から、message-records は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` は container を起こし直すと頭から書き直されるが、こちらは起こし直しても、版を上げても残る。
+0.7.0 から、message-records は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` は container を起こし直すと頭から書き直されるが、こちらは起こし直しても、バージョンを上げても残る。
 
 | file | 中身 | 上限 |
 |---|---|---|
@@ -146,18 +146,18 @@ container run --rm -v message-records-data-v1:/data docker.io/library/rust:1.100
 - Mac を起こし直すと止まったままになる。`container system start` の後に `container start message-records.box` を打ち、「確かめる」をする。
 - volume（`message-records-data-v1`）は消さない。4.x までの `pagetray-data-v2`（と 2.x の `pagetray-data-v1`）も、消すのは TPM メンバーに相談してから。
 
-## 版を上げる
+## バージョンを上げる
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/message-records/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（前の名 pagetray の 4.x から 5.0.0 へは、下の「5.0.0 に上げる」の手順。移行が足された版は、当てた後に前の版へ戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起きない）。
-2. 新しい版の image を pull し、digest を release の値と見比べる。
-3. 「DB の写しを取る」をする。移行の足された版なら、続けて下の「移行のある版を、写しで試す」をし、数が合うのを見てから 4 へ進む。
-4. `container stop message-records.box`・`container delete message-records.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
-5. 駄目なら、`container delete message-records.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しから戻す）。
+1. [CHANGELOG.md](https://github.com/uraitakahito/message-records/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（前の名 pagetray の 4.x から 5.0.0 へは、下の「5.0.0 に上げる」の手順。移行が足されたバージョンは、当てた後に前のバージョンへ戻せない。1.0.0 から後の server は、自分より新しいバージョンが移行を足した DB では起きない）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる。
+3. 「DB の写しを取る」をする。移行の足されたバージョンなら、続けて下の「移行のあるバージョンを、写しで試す」をし、数が合うのを見てから 4 へ進む。
+4. `container stop message-records.box`・`container delete message-records.box` の後、新しいバージョンで「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
+5. 駄目なら、`container delete message-records.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しから戻す）。
 6. 古い image は `container image delete` で消す。
 
-## 移行のある版を、写しで試す
+## 移行のあるバージョンを、写しで試す
 
-移行の SQL を足した版（5.1.0 の `0007_ceo_input_at.sql` など）は、当てた後に前の版へ戻せない。上げる前に、「DB の写しを取る」で取った写し `$B` を、別の名の volume と container で新しい版に開かせ、移行の前と後の値を突き合わせる。動いている `message-records.box` と `message-records-data-v1` には触らない（試しの名は、roster の guard が守る名 `message-records.box`・`message-records-data*` に当たらない物にする）。
+移行の SQL を足したバージョン（5.1.0 の `0007_ceo_input_at.sql` など）は、当てた後に前のバージョンへ戻せない。上げる前に、「DB の写しを取る」で取った写し `$B` を、別の名の volume と container で新しいバージョンに開かせ、移行の前と後の値を突き合わせる。動いている `message-records.box` と `message-records-data-v1` には触らない（試しの名は、roster の guard が守る名 `message-records.box`・`message-records-data*` に当たらない物にする）。
 
 ```sh
 V=v<version>
@@ -176,13 +176,13 @@ sqlite3 "$B" 'select count(*) from messages'; sqlite3 "$B.try" 'select count(*) 
 ```
 
 - 上の 2 つの `sqlite3` の SQL は 5.1.0 の物（列 `pm_input_at` が `ceo_input_at` に名を替える）。ほかの移行では、その移行の替える物を突き合わせる。
-- `diff` が何も出さず（`same` と出る）、行の数も同じなら、試しを片付けてから「版を上げる」の 4 へ進む。違えば上げない（試しの物を残して、訳を調べる）。
+- `diff` が何も出さず（`same` と出る）、行の数も同じなら、試しを片付けてから「バージョンを上げる」の 4 へ進む。違えば上げない（試しの物を残して、訳を調べる）。
 - 片付け（名を書いて消す）: `container stop message-records-try.box`・`container delete message-records-try.box`・`container volume delete message-records-try`・`rm "$B.try" "$B.before" "$B.after"`（`$B` は戻すための控えなので残す）。
 - 8816 が使われていたら、別の port にする（`127.0.0.1:` は必ず書く）。
 
-## 5.0.0 に上げる（pagetray から改名した版）
+## 5.0.0 に上げる（pagetray から改名したバージョン）
 
-5.0.0 は、名を pagetray から message-records に替えた版（AI-110）。API の形と DB の中身は 4.2.x と同じで、移行の SQL は足していない。替わるのは次の物。host の口 `127.0.0.1:8806` は替わらないので、roster が記録を書く先は替えなくてよい。
+5.0.0 は、名を pagetray から message-records に替えたバージョン（AI-110）。API の形と DB の中身は 4.2.x と同じで、移行の SQL は足していない。替わるのは次の物。host の口 `127.0.0.1:8806` は替わらないので、roster が記録を書く先は替えなくてよい。
 
 | 物 | 4.x（pagetray） | 5.0.0（message-records） |
 |---|---|---|
@@ -215,5 +215,5 @@ sqlite3 "$B" 'select count(*) from messages'; sqlite3 "$B.try" 'select count(*) 
      sh -c 'rm -f /old/pages.db-wal /old/pages.db-shm && for s in "" -wal -shm; do [ ! -e "/new/message-records.db$s" ] || cp "/new/message-records.db$s" "/old/pages.db$s"; done; ls -l /old'
    ```
 
-   その後、`container start pagetray.box` で前の版を起こし、6 で向けた物も前の名に戻す。5.0.0 は移行を足していないので、4.2.x の image で開ける。
+   その後、`container start pagetray.box` で前のバージョンを起こし、6 で向けた物も前の名に戻す。5.0.0 は移行を足していないので、4.2.x の image で開ける。
 8. 落ち着いたら、`container delete pagetray.box`。前の volume `pagetray-data-v2` と前の image は、消す前に TPM メンバーに相談する。

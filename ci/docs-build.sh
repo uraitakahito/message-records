@@ -3,7 +3,7 @@
 # 「API」のページ（OpenAPI と、手で書いた決まり）を docs/book/api-reference/ と docs/book/en/api-reference/ に。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・perl・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
-# 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「ドキュメントを直す」。
+# バージョンは .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「ドキュメントを直す」。
 set -euo pipefail
 # mdbook build は、みな ci/mdbook-build.sh で流す（作る間に ERROR・WARN の行が出たら落とす。下で cd するので、先に道を取る）。
 ci=$(cd "$(dirname "$0")" && pwd)
@@ -82,18 +82,18 @@ if [ "$index" = 1 ]; then
     ls book/pagefind/pagefind."$lang"_*.pf_meta >/dev/null 2>&1 || { echo "検索の索引に $lang が無い" >&2; exit 1; }
   done
 fi
-# 英語版の本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
+# 英語バージョンの本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
 if perl -CSD -0777 -ne '
     next unless m{<main>(.*?)</main>}s;
     (my $text = $1) =~ s/<[^>]+>//g;
     for (split /\n/, $text) { if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_\n"; $n = 1 } }
     END { exit !$n }' book/en/*.html; then
-  echo "英語版に、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
+  echo "英語バージョンに、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
   exit 1
 fi
 # 「API」のページの英語の決まり（Markdown）も同じ。
 if perl -CSD -ne 'if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_"; $n = 1 } END { exit !$n }' book/en/api-reference/guide.md; then
-  echo "英語版の「API」のページの決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
+  echo "英語バージョンの「API」のページの決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
   exit 1
 fi
 echo "docs/book に作った"

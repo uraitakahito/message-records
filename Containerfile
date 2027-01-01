@@ -2,13 +2,13 @@
 # binary 1 つ・空の /data・/licenses（配る時に添える許しの文）だけを置く。
 # 入れるのは server（crates/server の message-records-server）。image の中の path は /message-records-server（ci/check-image.sh と
 # ci/image-contents.txt が見る）。
-# build の段の Rust の版は rust-toolchain.toml と合わせる（合わないと、build の中で別の版を取りに行く）。
+# build の段の Rust のバージョンは rust-toolchain.toml と合わせる（合わないと、build の中で別のバージョンを取りに行く）。
 # image は、Docker の公式の image の写し（Amazon の ECR Public）から取る。Docker Hub は、CI の runner の共用の login が断られると、
 # code と関わりなく build が落ちる（AI-92）。digest は Docker Hub の物と同じ。上げ方は docs/src/development.md。
 FROM public.ecr.aws/docker/library/rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS build
 RUN apk add --no-cache musl-dev curl
 # cargo-about（第三者の許しの文の一覧を作る道具）の release の binary。digest を確かめてから置く。
-# 版を上げる時は、版と 2 つの digest（release の *.sha256 の字）を一緒に替える（CLI の tar の分は、
+# バージョンを上げる時は、バージョンと 2 つの digest（release の *.sha256 の字）を一緒に替える（CLI の tar の分は、
 # ci.yml と release.yml の CARGO_ABOUT_VERSION・CARGO_ABOUT_DARWIN_SHA256。aarch64 の値は、ci.yml の
 # CARGO_ABOUT_LINUX_SHA256 と同じ値にする）。
 RUN set -eu; arch="$(uname -m)"; \

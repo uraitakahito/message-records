@@ -165,7 +165,7 @@ mod tests {
         (
             "out-unknown-operation",
             &[("url", "http://127.0.0.1:8801"), ("version", "2.0.0")],
-            "置き場（http://127.0.0.1:8801）が、この CLI（message-records 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
+            "置き場（http://127.0.0.1:8801）が、この CLI（message-records 2.0.0）の呼ぶ操作を知らない（置き場のバージョンが古い）。置き場を上げて、バージョンを合わせる",
         ),
         // main.rs
         ("out-cannot-start", &[("error", "E")], "動かせない: E"),
@@ -188,12 +188,12 @@ mod tests {
         (
             "out-status-server-version",
             &[("version", "2.0.0")],
-            "サーバーの版: 2.0.0",
+            "サーバーのバージョン: 2.0.0",
         ),
         (
             "out-status-cli-version",
             &[("version", "2.0.0")],
-            "message-records の版: 2.0.0",
+            "message-records のバージョン: 2.0.0",
         ),
         (
             "out-backup-refused",

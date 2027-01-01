@@ -4,7 +4,7 @@ message-records を呼ぶ側（[roster](https://github.com/uraitakahito/roster)�
 
 このページの上の章（「共通の決まり」から「定義の取り方」まで）は、手で書いた決まり。その下の操作ごとの道・引数・本文の欄・答え・誤りの形は、定義から作った OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物で、定義のとおりに見られる。
 
-- 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語版のドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語版では英語。
+- 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語バージョンのドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語バージョンでは英語。
 - OpenAPI に載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・logs）・守りの層・書き足しの決まりは、手で書いた章にだけある。
 - 手で書いた章の原文は `docs/api-guide/src/guide.md`（英語は `docs/po/en.po` の訳）。`ci/docs-build.sh` が日本語と英語の Markdown にして、このページの OpenAPI の頭の説明に入れる。
 - OpenAPI の JSON は `docs/api-reference/message-records.openapi.json`。`ci/gen.sh` が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](../development.html) の「定義と生成」）。
@@ -25,9 +25,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 状態の数 | 決まっている物は `@http` の `code`。答えで替わる物だけ `@httpResponseCode`（`PutMessage` の 201・200） |
 | 決まった字の欄 | メッセージの記録の `state` などは、enum でなく `@pattern` の字で書く（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って落ちる） |
 | 知らない欄と引数 | restJson1 は読み飛ばす。重ねられない引数を 2 度付ければ初めの物を使う |
-| 版 | 版の header と版だけを返す道は無い。形の版は、service の版（`GET /healthz` の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る |
+| バージョン | バージョンの header とバージョンだけを返す道は無い。形のバージョンは、service のバージョン（`GET /healthz` の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る |
 
-呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語と版で変わる: 上の表の「誤りの文の言語」）。
+呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語とバージョンで変わる: 上の表の「誤りの文の言語」）。
 
 # 操作
 
@@ -110,7 +110,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 | `routeId`・`causeId` | 任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送りを出す元になった頼み）。`id` と同じ形 |
 | `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` を持てば 400（別々の書き込みで揃っても。server。何も替えない） |
-| `relayedAt`・`ceoInputAt`・`pmInputAt` | 任意（4.2.0 から。`ceoInputAt` は 5.1.0 から）。`relayedAt` は `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行の、TPM が HUMAN に伝えた時刻（送った後の書き足しで入れる）。`ceoInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。`pmInputAt` は `ceoInputAt` の前の名で、同じ物（どちらで書いてもよい。両方を書くなら同じ時刻にする。違えば 400 で、何も替えない。前の名は後の版で外す）。どれも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
+| `relayedAt`・`ceoInputAt`・`pmInputAt` | 任意（4.2.0 から。`ceoInputAt` は 5.1.0 から）。`relayedAt` は `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行の、TPM が HUMAN に伝えた時刻（送った後の書き足しで入れる）。`ceoInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。`pmInputAt` は `ceoInputAt` の前の名で、同じ物（どちらで書いてもよい。両方を書くなら同じ時刻にする。違えば 400 で、何も替えない。前の名は後のバージョンで外す）。どれも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
 - 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・答えた時刻の 2 つの名の食い違い・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。
@@ -140,7 +140,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `via` | `state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無い） |
 | `deliveredAt` | まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ |
 | `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` | 初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない |
-| `toProject` | まだ空なら入れ、もう入っていれば替えない（前の版の呼び手の書き込みが先に届いても、後の書き込みで埋まる） |
+| `toProject` | まだ空なら入れ、もう入っていれば替えない（前のバージョンの呼び手の書き込みが先に届いても、後の書き込みで埋まる） |
 | `routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`（`pmInputAt`） | 欄ごとに、まだ空なら入れ、もう入っていれば替えない（`toProject` と同じ。4.2.0 から。`ceoInputAt` と `pmInputAt` は 1 つの欄で、どちらの名で来ても同じ） |
 | `sender` | 「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り手だけを残す。まだ空なら入れ、もう入っていれば替えない |
 | `createdAt`・`updatedAt` | `createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする（値が替わらなくても） |
@@ -153,7 +153,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 `PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-record`）の data は、同じメッセージの記録（`ai.messagerecords#Message`）。
 
 - いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足された時刻）。
-- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`・`pmInputAt`・`sender`（`ai.messagerecords#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の欄が無い（`null` でなく、欄が無い）。答えた時刻は、5.1.0 から `ceoInputAt` と前の名 `pmInputAt` の両方に同じ値を載せる（5.0.x までを読む呼び手のため。前の名は後の版で外す）。
+- 値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・`toProject`・`routeId`・`causeId`・`causeBy`・`relayedAt`・`ceoInputAt`・`pmInputAt`・`sender`（`ai.messagerecords#Sender`。上の「送り手」）。4.2.0 より前に置いた記録には、道の欄が無い（`null` でなく、欄が無い）。答えた時刻は、5.1.0 から `ceoInputAt` と前の名 `pmInputAt` の両方に同じ値を載せる（5.0.x までを読む呼び手のため。前の名は後のバージョンで外す）。
 - 本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、開く URL は無い）。
 
 ## 探す（ListMessages）
@@ -161,7 +161,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 引数 | 決まり |
 |---|---|
 | `project`・`key`・`to`・`from`・`state`・`heading` | 同じ値の物。形は置く時と同じ（違えば 400） |
-| `routeId` | 同じ道の id の物（4.2.0 から）。`project` を書かなければ、project をまたいで探す。道の欄の無い記録（4.2.0 より前の物）は出ない。4.2.0 より前の server は、この引数を読み捨てて、絞らずに返すので、呼ぶ側は `/healthz` の版を見てから使う |
+| `routeId` | 同じ道の id の物（4.2.0 から）。`project` を書かなければ、project をまたいで探す。道の欄の無い記録（4.2.0 より前の物）は出ない。4.2.0 より前の server は、この引数を読み捨てて、絞らずに返すので、呼ぶ側は `/healthz` のバージョンを見てから使う |
 | `q` | 前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物（`instr`。大小を分ける。全文の索引は使わない） |
 | `sort` | `-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
 | `maxResults`・`nextToken` | 上の「ページ送り」（keyset。印の頭は `messages` で、前のページの最後の行の `sentAt` と行の id。ほかの検索の印（2.x のページと file の検索の物も）・`sort` の違う印は 400） |
@@ -206,8 +206,8 @@ message-records は画面を持たない（2.0.0 で外した）。メッセー�
 
 - 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。
 - 環境変数: `MESSAGE_RECORDS_DB`（既定 `/data/message-records.db`）・`MESSAGE_RECORDS_LISTEN`（既定 `0.0.0.0:8080`）・`MESSAGE_RECORDS_CASTLIST_URL`（上の「送り手」）。
-- 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
-- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](../run.html) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`message-records <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。
+- 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後のバージョンの DB を含む。下の「データ」。記録の置き場に訳を残す）。
+- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](../run.html) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`message-records <バージョン> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。
 - 問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書き、stdout には出さない（下の「守りの層」）。
 - SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる（印は `signal` と `stopped`）。知らせの流れは聞き手が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 秒（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と見分けられる）。ただし backup の写しを作っている間に合図が来ると、DB を閉じるのは写しを作り終えるまで待つ（その分は上限に入らない）。
 - 記録の書き手は `crates/server/src/runlog.rs`。
@@ -231,7 +231,7 @@ message-records は画面を持たない（2.0.0 で外した）。メッセー�
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](../db.html)）。3.0.0 の移行 `0003_drop_artifacts.sql` が、2.x のページと file の表を落とす（当てた後は 2.x の image で開けない）。
 - 接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。
 - 0.8.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](../release.html) の「切り替え（済み）」）。
-- `_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
+- `_sqlx_migrations` に、`crates/server/migrations/` に無いバージョンか、中身の写しの違うバージョンがある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無いバージョンがこの server の最も新しいバージョンより後なら、後のバージョン（移行を足したバージョン）が書いた DB として、「この server より新しいバージョンの DB。…書いたバージョンの image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 
 # 定義の取り方
 

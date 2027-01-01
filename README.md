@@ -7,7 +7,7 @@ A local-only server that stores copies of AI-to-AI message records. How to run i
 - **日本語** — <https://uraitakahito.github.io/message-records/>
 - **English** — <https://uraitakahito.github.io/message-records/en/>
 
-5.0.0 で、名を pagetray から message-records に替えた（Renamed from pagetray in 5.0.0）。版ごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
+5.0.0 で、名を pagetray から message-records に替えた（Renamed from pagetray in 5.0.0）。バージョンごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

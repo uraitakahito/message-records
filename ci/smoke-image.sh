@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、メッセージの記録を置いて読めて、browser から来た書く要求を断り、画面の道と 2.x のページと
-# file の道は 404 で、止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、出した版
+# file の道は 404 で、止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、出したバージョン
 # （v1.0.0）が書いた volume を開いて（移行 0002 から後をみな当てて）読めるかも見る（ghcr.io の v1.0.0 の image を digest で取る）。
 # 使い方: ci/smoke-image.sh <image>
-#   置く道は `PUT /api/projects/{project}/messages/{id}`、版は `GET /healthz` の JSON、断る答えは restJson1 の形（X-Amzn-Errortype）。
+#   置く道は `PUT /api/projects/{project}/messages/{id}`、バージョンは `GET /healthz` の JSON、断る答えは restJson1 の形（X-Amzn-Errortype）。
 set -euo pipefail
 
 usage='使い方: ci/smoke-image.sh <image>'
@@ -23,7 +23,7 @@ up() {
   done
   return 1
 }
-# 後片付け: container の log を出してから、container と volume を消す（出した版の container $name-prev と、
+# 後片付け: container の log を出してから、container と volume を消す（出したバージョンの container $name-prev と、
 # その volume をこの image で開いた $name-next も）。
 cleanup() {
   for c in "$name" "$name-prev" "$name-next"; do
@@ -56,7 +56,7 @@ jq -e '.project == "ci" and .id == "m-1" and .state == "waiting"' "$tmp/put.json
 curl -fsS -X PUT "${json[@]}" \
   --data-binary '{"heading":"request","from":"t-1.swe.1","to":"tpm","text":"x","sentAt":"2026-11-24T00:00:00Z","state":"delivered","deliveredAt":"2026-11-24T00:00:01Z"}' \
   "$url/api/projects/ci/messages/m-1" | jq -e '.state == "delivered" and .text == "image の中で動く"' >/dev/null
-# 版は GetHealth の答え。
+# バージョンは GetHealth の答え。
 curl -fsS "$url/healthz" | jq -e '.status == "ok" and (.version | length > 0)' >/dev/null
 # browser から来た書く要求（Origin 付き）は、どれも断る。
 code() { curl -s -D "$tmp/answer-head.txt" -o "$tmp/answer.json" -w '%{http_code}' "$@"; }
@@ -107,7 +107,7 @@ curl -fsS "$url/api/messages?q=image" | jq -e '[.messages[].id] == ["m-1"]' >/de
 # backup は、SQLite の file 1 つ。
 curl -fsS -o "$tmp/backup.db" "$url/api/backup"
 head -c 16 "$tmp/backup.db" | grep -q 'SQLite format 3'
-# 出した版（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
+# 出したバージョン（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
 # 開く時に 0002（メッセージの記録の表）から後の移行をみな当てる（0003 はページと file の表を落とす）。
 # port は同じ物を使うので、先の container は止める。送り手は書かない（castlist の設定が要らない）。v1.0.0 の image の中の
 # server は 8080 で待ち受ける（port の割り当ては、host の側だけ）。
@@ -115,18 +115,18 @@ docker stop "$name" >/dev/null
 prev_image=ghcr.io/uraitakahito/pagetray@sha256:612ba0d335e67ca2c91765c58e573b30ab76ace6c844e936099f32cea87ec8cd
 docker run -d --name "$name-prev" -p 127.0.0.1:8806:8080 -v "$name-prev-data:/data" "$prev_image"
 up
-curl -fsS -X POST -H 'Content-Type: text/html' --data-binary '<title>prev</title><p>前の版が書いた</p>' \
+curl -fsS -X POST -H 'Content-Type: text/html' --data-binary '<title>prev</title><p>前のバージョンが書いた</p>' \
   "$url/api/projects/ci/keys/K-1/kinds/result/pages?role=tpm" \
   | jq -e '.n == "1" and .path == "/ci/K-1/result-1.html"' >/dev/null
 docker stop "$name-prev" >/dev/null
 docker rm "$name-prev" >/dev/null
-# 前の版（前の名 pagetray）は /data/pages.db に書く。5.0.0 の既定の file の名（message-records.db）では空の DB を開いて
+# 前のバージョン（前の名 pagetray）は /data/pages.db に書く。5.0.0 の既定の file の名（message-records.db）では空の DB を開いて
 # 何も確かめないので、file を名指す（上げる時は、run.md の「5.0.0 に上げる」で file の名ごと写す）。
 docker run -d --name "$name-next" -p 127.0.0.1:8806:8080 -v "$name-prev-data:/data" -e MESSAGE_RECORDS_DB=/data/pages.db "$image"
 up
 # ページは落とした（道も無い）。メッセージの記録は置ける。
 test "$(code "$url/api/pages?project=ci")" = 404
-curl -fsS -X PUT "${json[@]}" --data-binary "$(message '前の版の DB に置いた')" "$url/api/projects/ci/messages/m-1" \
+curl -fsS -X PUT "${json[@]}" --data-binary "$(message '前のバージョンの DB に置いた')" "$url/api/projects/ci/messages/m-1" \
   | jq -e '.id == "m-1"' >/dev/null
 test "$(curl -fsS "$url/api/messages?project=ci" | jq -r '[.messages[].id] | join(" ")')" = 'm-1'
 echo "image は動く: ${image}"

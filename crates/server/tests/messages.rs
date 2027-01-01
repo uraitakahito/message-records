@@ -223,7 +223,7 @@ async fn every_field_reads_back() {
     }
 }
 
-/// 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`（5.1.0 から `ceoInputAt` も）。4.2.0）: 書いた物は読める。書かない物（前の版の呼び手）は
+/// 道の欄（`routeId`・`causeId`・`causeBy`・`relayedAt`・`pmInputAt`（5.1.0 から `ceoInputAt` も）。4.2.0）: 書いた物は読める。書かない物（前のバージョンの呼び手）は
 /// 欄が無い。どれも記録がまだ空なら書き足しで入り、もう入っていれば替わらない（`relayedAt` は送った後の書き足しで入る）。
 /// `routeId` で絞ると、project をまたいで同じ道の物だけが送った時刻の順に出る。
 #[tokio::test]
@@ -393,7 +393,7 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
     assert_eq!(app.count("messages").await, 6);
 }
 
-/// 宛先の project（`toProject`）: 書いた物は読める。書かない物（前の版の呼び手）は欄が無い。記録がまだ空なら書き足しで入り、
+/// 宛先の project（`toProject`）: 書いた物は読める。書かない物（前のバージョンの呼び手）は欄が無い。記録がまだ空なら書き足しで入り、
 /// もう入っていれば替わらない。`.`・`..` は 400 で、何も替えない。
 #[tokio::test]
 async fn the_to_project_is_kept_when_written_and_filled_once() {
@@ -412,7 +412,7 @@ async fn the_to_project_is_kept_when_written_and_filled_once() {
     assert_eq!(made["toProject"], other);
     let plain = place(&app, "p", "o-2", waiting()).await;
     assert!(plain.get("toProject").is_none(), "{plain}");
-    // 受けた側の書き足し（前の版の roster は宛先を書かない）が先に来ても、送った側の書き込みで後から埋まる。
+    // 受けた側の書き足し（前のバージョンの roster は宛先を書かない）が先に来ても、送った側の書き込みで後から埋まる。
     let first = place(
         &app,
         "p",
