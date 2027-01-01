@@ -1874,9 +1874,9 @@ msgstr ""
 
 #: src/api-reference/index.md
 msgid ""
-"操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語バージョンのドキュメ"
+"操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語のページのドキュメ"
 "ントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）"
-"は英語。手で書いた章は、英語バージョンでは英語。"
+"は英語。手で書いた章は、英語のページでは英語。"
 msgstr ""
 "The description of each operation is the doc text written in the model, as "
 "is (Japanese). Even on the English page, those descriptions are in Japanese, "
@@ -5555,7 +5555,7 @@ msgstr "`ci/docs-build.sh`"
 
 #: src/development.md
 msgid ""
-"日本語バージョンを `docs/book/` に、英語バージョンを `docs/book/en/` に作り、検索の索引を "
+"日本語のドキュメントを `docs/book/` に、英語のドキュメントを `docs/book/en/` に作り、検索の索引を "
 "`docs/book/pagefind/` に作り、「API」のページを `docs/book/api-reference/`・"
 "`docs/book/en/api-reference/` に置く（`--no-index` を付けると索引だけを作らな"
 "い。pagefind の無い手元で、roster の `roster push` が push の前に流す形）。"
@@ -5651,7 +5651,7 @@ msgstr ""
 msgid ""
 "**コードの塊**: 訳に出るのは、コードの中の註（`#` の行）と、引用符の中の字だ"
 "け。命令の中の置き換えの名は訳せないので、`<version>` のように英字で書く。行"
-"の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語バージョンに"
+"の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語のページに"
 "日本語が残っていれば落ちる）。"
 msgstr ""
 "**Code blocks**: only comments (lines starting with `#`) and text inside "
@@ -5817,7 +5817,7 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"**図の英語**: 英語バージョンの図は、字を英語にした別の下書き（`<name>-en.draft`）から"
+"**図の英語**: 英語のページの図は、字を英語にした別の下書き（`<name>-en.draft`）から"
 "同じように描き、訳（`docs/po/en.po`）で、印の名を `<name>-en` に替える。日本"
 "語の図を直したら、英語の図も直す。"
 msgstr ""
@@ -6556,7 +6556,7 @@ msgstr ""
 "the documents and the code match it."
 
 #: src/glossary.md
-msgid "**語**: 文書で使う語。かっこの中は、英語バージョンと code で使う語。"
+msgid "**語**: 文書で使う語。かっこの中は、英語のページと code で使う語。"
 msgstr "**Term**: The term used in the documents and in the code."
 
 #: src/glossary.md
@@ -6890,7 +6890,7 @@ msgstr "API version"
 
 #: src/glossary.md
 msgid ""
-"0.8.x までの API の形のバージョンの数。どの答えにも header `Pagetray-Api` で付いてい"
+"0.8.x までの API の形のバージョン番号。どの答えにも header `Pagetray-Api` で付いてい"
 "た。1.0.0 からの API には無く、形の替わりは、定義の release の tag との "
 "`smithy diff`（`ci/gen.sh --diff`）が守る"
 msgstr ""

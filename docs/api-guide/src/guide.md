@@ -4,7 +4,7 @@ message-records を呼ぶ側（[roster](https://github.com/uraitakahito/roster)�
 
 このページの上の章（「共通の決まり」から「定義の取り方」まで）は、手で書いた決まり。その下の操作ごとの道・引数・本文の欄・答え・誤りの形は、定義から作った OpenAPI（3.1）を [Redoc](https://github.com/Redocly/redoc) で描いた物で、定義のとおりに見られる。
 
-- 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語バージョンのドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語バージョンでは英語。
+- 操作ごとの説明の文は、定義に書いた doc の字のまま（日本語）。英語のドキュメントから開いても説明は日本語で、Redoc の画面の字（`Responses` などの見出し）は英語。手で書いた章は、英語のページでは英語。
 - OpenAPI に載るのは定義の 4 つの操作（下の「操作」）と、その誤り。手の道（SSE・backup・logs）・守りの層・書き足しの決まりは、手で書いた章にだけある。
 - 手で書いた章の原文は `docs/api-guide/src/guide.md`（英語は `docs/po/en.po` の訳）。`ci/docs-build.sh` が日本語と英語の Markdown にして、このページの OpenAPI の頭の説明に入れる。
 - OpenAPI の JSON は `docs/api-reference/message-records.openapi.json`。`ci/gen.sh` が定義から作り、CI の `ci/gen.sh --check` が定義と合うかを見る（[開発](../development.html) の「定義と生成」）。
@@ -110,7 +110,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `toProject` | 任意（4.1.0 から）。宛先の project の名（ほかの project の受け手へ送った物だけ）。`key` と同じ形（`.`・`..` は 400） |
 | `routeId`・`causeId` | 任意（4.2.0 から）。道の id（道を開いた頼みの id）と、元の頼みの id（この送りを出す元になった頼み）。`id` と同じ形 |
 | `causeBy` | 任意（4.2.0 から）。道への入り方: `opened`（この頼みが道を開いた）・`reply`（返事の先で、その頼みの道に入った）・`named`（呼ぶ側が元の頼みを名指した）・`picked`（呼ぶ側が、使われていない頼み 1 つから選んだ）・`outside`（道に入らない送り）。書き足しを合わせた記録が `outside` なのに `routeId` か `causeId` を持てば 400（別々の書き込みで揃っても。server。何も替えない） |
-| `relayedAt`・`ceoInputAt`・`pmInputAt` | 任意（4.2.0 から。`ceoInputAt` は 5.1.0 から）。`relayedAt` は `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行の、TPM が HUMAN に伝えた時刻（送った後の書き足しで入れる）。`ceoInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の人の入力の時刻。`pmInputAt` は `ceoInputAt` の前の名で、同じ物（どちらで書いてもよい。両方を書くなら同じ時刻にする。違えば 400 で、何も替えない。前の名は後のバージョンで外す）。どれも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
+| `relayedAt`・`ceoInputAt`・`pmInputAt` | 任意（4.2.0 から。`ceoInputAt` は 5.1.0 から）。`relayedAt` は `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行の、TPM が HUMAN に伝えた時刻（送った後の書き足しで入れる）。`ceoInputAt` は `answer` の行の、answer の前の、TPM の居場所への最後の HUMAN の入力の時刻。`pmInputAt` は `ceoInputAt` の前の名で、同じ物（どちらで書いてもよい。両方を書くなら同じ時刻にする。違えば 400 で、何も替えない。前の名は後のバージョンで外す）。どれも `sentAt` と同じ形。置き場は、見出しとの組を見ない |
 
 - 字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。
 - 検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・答えた時刻の 2 つの名の食い違い・付随する id の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。

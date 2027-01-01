@@ -82,18 +82,18 @@ if [ "$index" = 1 ]; then
     ls book/pagefind/pagefind."$lang"_*.pf_meta >/dev/null 2>&1 || { echo "検索の索引に $lang が無い" >&2; exit 1; }
   done
 fi
-# 英語バージョンの本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
+# 英語のページの本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
 if perl -CSD -0777 -ne '
     next unless m{<main>(.*?)</main>}s;
     (my $text = $1) =~ s/<[^>]+>//g;
     for (split /\n/, $text) { if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_\n"; $n = 1 } }
     END { exit !$n }' book/en/*.html; then
-  echo "英語バージョンに、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
+  echo "英語のページに、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
   exit 1
 fi
 # 「API」のページの英語の決まり（Markdown）も同じ。
 if perl -CSD -ne 'if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_"; $n = 1 } END { exit !$n }' book/en/api-reference/guide.md; then
-  echo "英語バージョンの「API」のページの決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
+  echo "英語のページの「API」のページの決まりに、日本語が残っている（上の行）。docs/po/en.po で訳す。" >&2
   exit 1
 fi
 echo "docs/book に作った"
