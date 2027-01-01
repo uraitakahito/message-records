@@ -1,6 +1,6 @@
 # 変えたこと
 
-版ごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API の版の数も書いた。
+バージョンごとに、API の形（[docs/api-guide/src/guide.md](docs/api-guide/src/guide.md) と、定義から作る OpenAPI）が替わったかを書く。0.8.x までは、API のバージョンの数も書いた。
 
 ## 5.1.3
 

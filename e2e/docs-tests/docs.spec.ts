@@ -130,7 +130,7 @@ for (const { lang, root, rules } of LANGS) {
       await expect(page.locator('[data-section-id^="section/"]', { hasText: heading }).first()).toBeVisible();
       await expect(page.locator('#redoc-container')).toContainText(heading);
     }
-    // 定義の 4 つの操作が、左の欄と本文に出る。説明の文は定義の日本語のまま（英語版でも）。
+    // 定義の 4 つの操作が、左の欄と本文に出る。説明の文は定義の日本語のまま（英語のページでも）。
     for (const operation of OPERATIONS) {
       await expect(page.locator(`[data-section-id="operation/${operation}"]`)).toBeVisible();
     }
@@ -152,7 +152,7 @@ test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語�
   for (const word of ['置き場', '写し', '起こす']) {
     const hits = await search(page, word);
     await expect(hits.first(), word).toBeVisible();
-    // 日本語版の検索は、日本語の章だけを出す。
+    // 日本語のドキュメントの検索は、日本語の章だけを出す。
     for (const href of await hits.evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
       expect(href).not.toContain('/en/');
     }

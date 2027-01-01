@@ -27,7 +27,7 @@ pub const READS: u32 = 4;
 /// この server の移行（crates/server/migrations/）。
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
-/// この server の migrations の、最も新しい版。
+/// この server の migrations の、最も新しいバージョン。
 fn newest_migration() -> i64 {
     MIGRATOR.iter().map(|m| m.version).max().unwrap_or(0)
 }
@@ -193,12 +193,12 @@ impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             OpenError::Db(e) => write!(f, "DB を開けない: {e}"),
-            // 無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB（後の版から戻した時など）。
+            // 無いバージョンがこの server の最も新しいバージョンより後なら、後のバージョン（移行を足したバージョン）が書いた DB（後のバージョンから戻した時など）。
             OpenError::Migrate(MigrateError::VersionMissing(v)) if *v > newest_migration() => {
                 write!(
                     f,
-                    "この server より新しい版の DB（この server の migrations に無い移行 {v} を当ててある）。\
-                 開かずに止める。書いた版の image で起こす"
+                    "この server より新しいバージョンの DB（この server の migrations に無い移行 {v} を当ててある）。\
+                 開かずに止める。書いたバージョンの image で起こす"
                 )
             }
             OpenError::Migrate(e) => write!(f, "DB の移行に落ちた: {e}"),
@@ -258,7 +258,7 @@ async fn add_sender(tx: &mut SqliteConnection, sender: &NewSender) -> Result<i64
 
 impl Db {
     /// 開き、移行し、外のキーの崩れが無いかを見る。崩れがあれば開かない。
-    /// 後の版（移行を足した版）が書いた DB は、移行を当てずに断る（WAL で開くので、-wal と -shm は作る）。
+    /// 後のバージョン（移行を足したバージョン）が書いた DB は、移行を当てずに断る（WAL で開くので、-wal と -shm は作る）。
     pub async fn open(path: &Path) -> Result<Self, OpenError> {
         // どの接続にも: 外のキーを効かせ、置き換え（REPLACE）が行を消す時も trigger を動かす。
         // 一時の物は memory に置く（動かす image には /tmp が無い）。

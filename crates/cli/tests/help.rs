@@ -180,7 +180,7 @@ fn 補完の_script_に_決めた言語の_help_の字が入る() {
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     for text in [
         "DB の写し（SQLite の file 1 つ）を取る",
-        "置き場が生きているかと、サーバーの版を見る",
+        "置き場が生きているかと、サーバーのバージョンを見る",
     ] {
         assert!(ran.stdout.contains(text), "{text}");
     }

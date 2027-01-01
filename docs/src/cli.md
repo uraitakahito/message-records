@@ -23,7 +23,7 @@ message-records status
 
 | 命令 | すること |
 |---|---|
-| `message-records status` | 置き場が生きているかと、サーバーの版と CLI の版を出す（`GetHealth`。`--json` は `url`・`server`・`cli`） |
+| `message-records status` | 置き場が生きているかと、サーバーのバージョンと CLI のバージョンを出す（`GetHealth`。`--json` は `url`・`server`・`cli`） |
 | `message-records backup -o <file>` | DB の写し（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道） |
 | `message-records api <path>` | API を直に呼ぶ（手の道）。`-X <method>`・`-f <name>=<value>`・`--input <file>`・`--content-type <type>` |
 | `message-records completion <shell>` | shell の補完の script を出す（`bash`・`zsh`・`fish` など） |
@@ -34,7 +34,7 @@ message-records status
 message-records status
 message-records api /api/messages -f to=tpm -f state=waiting       # まだ届いていない、tpm 宛ての記録
 message-records api /api/messages/facets
-(umask 077 && message-records backup -o ~/message-records-backups/message-records-$(date +%Y%m%d-%H%M).db)    # 600 で作る（4.0.1 より後の版は umask 077 が無くても）。置き場は run.md の「DB の写しを取る」
+(umask 077 && message-records backup -o ~/message-records-backups/message-records-$(date +%Y%m%d-%H%M).db)    # 600 で作る（4.0.1 より後のバージョンは umask 077 が無くても）。置き場は run.md の「DB の写しを取る」
 ```
 
 ### DB の写し（`backup`）
@@ -98,7 +98,7 @@ MESSAGE_RECORDS_LANG=ja message-records status
 
 誤りの訳は stderr に 1 行で出る。stdout には、頼んだ物だけが出る。
 
-- API には版の header が無く、形の版は定義の release の tag との `smithy diff` が守る（[API](api-reference/index.html) のページの「共通の決まり」）。置き場の版が CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
+- API にはバージョンの header が無く、形のバージョンは定義の release の tag との `smithy diff` が守る（[API](api-reference/index.html) のページの「共通の決まり」）。置き場のバージョンが CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
 - 3.0.0 の CLI を 2.x の置き場（既定の port 8801）に向けるには、`--url http://127.0.0.1:8801` を付ける（`status`・`backup`・`api` は 2.x の置き場でも動く）。
 
 ## roster との関わり
