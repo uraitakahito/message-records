@@ -244,7 +244,7 @@ async fn the_route_fields_are_kept_filled_once_and_listed_by_route() {
     assert_eq!(asked["causeBy"], "opened");
     assert!(asked.get("causeId").is_none(), "{asked}");
     assert!(asked.get("relayedAt").is_none(), "{asked}");
-    // TPM が CEO に伝えた時刻は、後から書き足す。2 度目は替わらない。
+    // TPM が HUMAN に伝えた時刻は、後から書き足す。2 度目は替わらない。
     let relayed = append(
         &app,
         "ai",

@@ -290,7 +290,7 @@ operation PutMessage {
         /// 道への入り方。記録がまだ空なら入れる。`outside` の記録は `routeId`・`causeId` を持てない（合わせた記録で見る。server が 400）。
         causeBy: MessageRouteCause
 
-        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
+        /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。記録がまだ空なら入れる（後から書き足す）。
         relayedAt: DateTime
 
         /// `ceoInputAt` の前の名（同じ物。5.0.x までの呼び手のため。C4 で外す）。
@@ -319,7 +319,7 @@ operation PutMessage {
         /// 道への入り方。書いて置いた時だけ。
         causeBy: MessageRouteCause
 
-        /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
+        /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻（UTC・ミリ秒まで）。書いて置いた時だけ。
         relayedAt: DateTime
 
         /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
@@ -656,7 +656,7 @@ structure Message with [MessageFields] {
     /// 道への入り方。書いて置いた時だけ。
     causeBy: MessageRouteCause
 
-    /// `ask-ceo`（前の名 `ask-pm`。同じ物）の行だけ: TPM が CEO に伝えた時刻。書いて置いた時だけ。
+    /// `ask-human`（前の名 `ask-ceo`・`ask-pm`。同じ物）の行だけ: TPM が HUMAN に伝えた時刻。書いて置いた時だけ。
     relayedAt: DateTime
 
     /// `ceoInputAt` の前の名（同じ値を載せる。5.0.x までの呼び手のため。C4 で外す）。
