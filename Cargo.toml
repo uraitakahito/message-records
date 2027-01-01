@@ -1,4 +1,4 @@
-# AI 同士のメッセージの記録の置き場（message-records）。crate はみな crates/ の下にあり、バージョン・license などは下の [workspace.package] の 1 か所。
+# AI 同士のメッセージの記録の置き場（message-records）。crate は全て crates/ の下にあり、バージョン・license などは下の [workspace.package] の 1 か所。
 # server は crates/server（binary message-records-server。release の image（Containerfile）に入る。Smithy の定義 model/ から作った骨
 # crates/message-records-sdk/ を使う）。人が打つ CLI は crates/cli（binary message-records。release に付ける。定義から作った client
 # crates/message-records-client/ で呼ぶ）。
